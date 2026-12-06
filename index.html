@@ -6,113 +6,111 @@
   <title>每日一字 · 汉字字卡生成器</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Puter.js v2（零配置免费 AI 引擎） -->
-  <script src="https://js.puter.com/v2/"></script>
+  <!-- Hanzi Writer（汉字笔顺动态演示与描红练习） -->
+  <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
   <!-- html2canvas（高清 PNG 导出） -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
-    /* 基础字体与护眼滚动条 */
+    :root {
+      --bg-page: #EFECE6;
+      --bg-canvas: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --border-soft: #F0EBE1;
+      --text-main: #2C2C2C;
+      --text-muted: #787168;
+      --accent-amber: #D97706;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background-color: #EFECE6;
-      color: #2C2C2C;
+      overflow: hidden;
     }
 
     .font-kaiti {
-      font-family: "KaiTi", "STKaiti", "BiauKai", "Kaiti SC", "Songti SC", serif;
+      font-family: "KaiTi", "STKaiti", "BiauKai", "楷体", serif;
     }
 
-    /* 自定义细滚动条 */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #D6D0C4;
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #BDB5A6;
+    /* ================= 侧边栏平滑收起 ================= */
+    #sidebar-wrapper {
+      width: 350px;
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 20;
     }
 
-    /* ================= 左侧边栏平滑收起过渡 ================= */
-    #sidebar-aside {
-      transition: width 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-                  padding 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-                  opacity 0.25s ease,
-                  border-color 0.32s ease;
+    #sidebar-wrapper.collapsed {
+      width: 0px;
     }
 
-    #sidebar-aside.sidebar-collapsed {
-      width: 0 !important;
-      padding-left: 0 !important;
-      padding-right: 0 !important;
+    #sidebar-inner {
+      width: 350px;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+    }
+
+    #sidebar-wrapper.collapsed #sidebar-inner {
+      transform: translateX(-100%);
       opacity: 0;
-      border-right-width: 0 !important;
-      overflow: hidden !important;
       pointer-events: none;
     }
 
-    .sidebar-inner {
-      width: 316px;
+    /* 侧边栏自定义滚动条 */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
     }
-    @media (min-width: 1280px) {
-      .sidebar-inner {
-        width: 328px;
-      }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #D6CFC2;
+      border-radius: 999px;
     }
-    @media (max-width: 1023px) {
-      .sidebar-inner {
-        width: 100%;
-      }
-      #sidebar-aside.sidebar-collapsed {
-        height: 0 !important;
-        padding-top: 0 !important;
-        padding-bottom: 0 !important;
-        border-bottom-width: 0 !important;
-      }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
     }
 
-    /* ================= 16:9 固定逻辑分辨率 (1280×720) 等比缩放舞台 ================= */
-    .flashcard-scaler {
+    /* ================= 16:9 固定逻辑画布 (1280x720) ================= */
+    #flashcard-canvas {
       width: 1280px;
       height: 720px;
-      transform-origin: center center;
-      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-      flex-shrink: 0;
-    }
-
-    .flashcard-canvas {
-      width: 1280px;
-      height: 720px;
-      background-color: #FAF8F5;
+      background-color: var(--bg-canvas);
       border-radius: 24px;
-      box-shadow: 0 18px 48px rgba(44, 44, 44, 0.09), 0 3px 10px rgba(44, 44, 44, 0.04);
-      padding: 40px 44px;
+      box-shadow: 0 18px 48px rgba(44, 44, 44, 0.09);
+      padding: 36px 42px;
       display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 36px;
+      grid-template-columns: 30% 1fr;
+      gap: 34px;
+      transform-origin: center center;
       position: relative;
-      overflow: hidden;
       user-select: none;
     }
 
-    /* ================= 左侧核心主字田字格 ================= */
+    /* 田字格容器 */
     .tianzige-box {
       position: relative;
-      width: 246px;
-      height: 246px;
+      width: 236px;
+      height: 236px;
       background-color: #FFFDF9;
-      border: 3px solid #D97706;
-      border-radius: 22px;
+      border: 3px solid var(--accent-amber);
+      border-radius: 24px;
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+      touch-action: none;
     }
-
+    .tianzige-box:hover {
+      box-shadow: 0 8px 22px rgba(217, 119, 6, 0.14);
+    }
+    .tianzige-box.quiz-active {
+      box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.2), 0 8px 22px rgba(217, 119, 6, 0.14);
+      cursor: crosshair;
+    }
     .tianzige-box::before,
     .tianzige-box::after {
       content: "";
@@ -121,991 +119,1281 @@
     }
     .tianzige-box::before {
       width: 100%;
-      height: 0;
-      border-top: 2px dashed rgba(217, 119, 6, 0.24);
+      height: 1px;
+      border-top: 2px dashed rgba(217, 119, 6, 0.22);
     }
     .tianzige-box::after {
       height: 100%;
-      width: 0;
-      border-left: 2px dashed rgba(217, 119, 6, 0.24);
+      width: 1px;
+      border-left: 2px dashed rgba(217, 119, 6, 0.22);
     }
 
-    /* ================= 右侧 6列2行 上3下2居中网格 ================= */
-    .words-grid-6x2 {
+    /* 笔顺控制按钮 */
+    .stroke-ctrl-btn {
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #E5DEC9;
+      background-color: #FAF8F5;
+      color: #5C554B;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .stroke-ctrl-btn:hover {
+      background-color: #FEF3C7;
+      border-color: #F5CBA7;
+      color: #B45309;
+    }
+    .stroke-ctrl-btn.active {
+      background-color: #D97706;
+      border-color: #D97706;
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(217, 119, 6, 0.25);
+    }
+
+    /* 右侧 5 张词卡：6 列网格实现上 3 下 2 居中 */
+    .words-grid-6 {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       grid-template-rows: repeat(2, 1fr);
-      gap: 24px 22px;
+      gap: 22px;
       height: 100%;
     }
 
-    .word-card-item {
+    .word-card {
       grid-column: span 2;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 16px 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.035);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      overflow: hidden;
     }
-    .word-card-item[data-index="3"] {
+
+    .word-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 26px rgba(217, 119, 6, 0.12);
+      border-color: #F5CBA7;
+    }
+
+    .word-card:nth-child(4) {
       grid-column: 2 / span 2;
     }
-    .word-card-item[data-index="4"] {
+    .word-card:nth-child(5) {
       grid-column: 4 / span 2;
     }
 
-    /* ================= 朗读高亮与声波动效 ================= */
+    /* 词卡内部大字号护眼排版 */
+    .word-img-box {
+      width: 102px;
+      height: 102px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .word-pinyin {
+      font-size: 23px;
+      font-weight: 500;
+      color: #5A534A;
+      line-height: 1.25;
+      margin-bottom: 2px;
+      letter-spacing: 0.02em;
+    }
+    .word-hanzi {
+      font-family: "KaiTi", "STKaiti", "BiauKai", "楷体", serif;
+      font-size: 48px;
+      font-weight: 700;
+      color: #2C2C2C;
+      letter-spacing: 0.08em;
+      line-height: 1.18;
+      margin-bottom: 4px;
+    }
+    .word-hanzi.long-word {
+      font-size: 40px;
+      letter-spacing: 0.04em;
+    }
+    .word-en {
+      font-size: 19px;
+      color: #787168;
+      line-height: 1.25;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    /* 悬停提示标签 */
+    .card-sentence-hint {
+      position: absolute;
+      bottom: 8px;
+      font-size: 12px;
+      color: #B45309;
+      background: #FEF3C7;
+      padding: 2px 10px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+    .word-card:hover .card-sentence-hint {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 朗读高亮动画 */
     .speaking-active {
       border-color: #D97706 !important;
-      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22), 0 8px 22px rgba(217, 119, 6, 0.14) !important;
-      transform: translateY(-2px);
+      box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.22), 0 12px 26px rgba(217, 119, 6, 0.16) !important;
+      transform: scale(1.02);
     }
 
-    @keyframes soundBar {
-      0%, 100% { transform: scaleY(0.35); }
-      50% { transform: scaleY(1); }
+    /* 导出 PNG 时隐藏交互元素 & 切换为清晰楷体静态大字 */
+    #flashcard-canvas.exporting {
+      border-radius: 0 !important;
+      box-shadow: none !important;
     }
-    .sound-wave span {
+    #flashcard-canvas.exporting .speaker-btn,
+    #flashcard-canvas.exporting .card-sentence-hint,
+    #flashcard-canvas.exporting .hide-on-export {
+      display: none !important;
+    }
+    #flashcard-canvas.exporting #hanzi-writer-target {
+      display: none !important;
+    }
+    #flashcard-canvas.exporting .main-char-fallback {
+      display: flex !important;
+    }
+
+    /* 例句目标词高亮 */
+    .sentence-highlight {
+      background: #FEF3C7;
+      color: #B45309;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      margin: 0 2px;
       display: inline-block;
-      width: 2.5px;
-      height: 12px;
-      background-color: #D97706;
-      border-radius: 2px;
-      animation: soundBar 0.7s ease-in-out infinite;
-    }
-    .sound-wave span:nth-child(2) { animation-delay: 0.15s; height: 15px; }
-    .sound-wave span:nth-child(3) { animation-delay: 0.3s; height: 10px; }
-
-    /* 图片加载骨架屏闪烁 */
-    @keyframes shimmer {
-      0% { background-position: -200% 0; }
-      100% { background-position: 200% 0; }
-    }
-    .skeleton-shimmer {
-      background: linear-gradient(90deg, #F3EFE8 25%, #FAF8F5 50%, #F3EFE8 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.4s infinite;
     }
 
-    /* 导出模式隐藏交互元素 */
-    .exporting-mode .no-export {
-      opacity: 0 !important;
-      visibility: hidden !important;
+    /* 弹窗动画 */
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-animate {
+      animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 看图说句子：遮挡/模糊例句文字 */
+    .sentence-text-blur {
+      filter: blur(10px);
+      opacity: 0.35;
+      user-select: none;
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+    .sentence-text-clear {
+      filter: none;
+      opacity: 1;
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    /* 场景图加载柔和呼吸动画 */
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.65; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    .scene-loading-pulse {
+      animation: softPulse 1.8s ease-in-out infinite;
     }
   </style>
 </head>
-<body class="h-screen flex flex-col overflow-hidden">
+<body class="h-screen flex flex-col">
 
-  <!-- ================= 顶部固定导航栏 ================= -->
-  <header class="flex-shrink-0 bg-white/95 backdrop-blur border-b border-[#E6E0D5] px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-20">
-    <!-- 左侧品牌与边栏切换 -->
-    <div class="flex items-center gap-3">
+  <!-- ==================== 顶部固定导航栏 (64px) ==================== -->
+  <header class="h-16 bg-white/95 backdrop-blur border-b border-[#E5DEC9] px-4 flex items-center justify-between shrink-0 z-30">
+    <!-- 左侧：收起按钮 + 品牌标题 -->
+    <div class="flex items-center gap-3 min-w-0">
       <button
         id="btn-toggle-sidebar-top"
         onclick="toggleSidebar()"
+        class="px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#F3EDE2] border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] flex items-center gap-1.5 transition cursor-pointer shrink-0"
         title="收起/展开左侧控制面板"
-        class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-[#F6F3ED] hover:bg-amber-50 text-[#5C554B] hover:text-amber-800 border border-[#E6E0D5] hover:border-amber-300 text-xs font-medium transition active:scale-95 cursor-pointer"
       >
-        <span id="top-sidebar-icon" class="text-sm leading-none">◧</span>
-        <span id="top-sidebar-text" class="hidden sm:inline">收起边栏</span>
+        <span>◧</span>
+        <span id="top-toggle-label">收起边栏</span>
       </button>
 
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-amber-700 text-white flex items-center justify-center font-kaiti text-2xl font-bold shadow-sm">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-white font-kaiti text-xl font-bold flex items-center justify-center shadow-sm shrink-0">
         字
       </div>
-      <div>
-        <h1 class="text-base lg:text-lg font-bold text-[#2C2C2C] leading-tight">每日一字 · 汉字字卡生成器</h1>
-        <p class="text-xs text-[#7A7267] hidden md:block">16:9 护眼横屏 · 免费双 AI 引擎 · 点击字词慢速朗读</p>
+
+      <div class="truncate">
+        <h1 class="text-sm sm:text-base lg:text-lg font-bold text-[#2C2C2C] leading-tight truncate">
+          每日一字 · 汉字字卡生成器
+        </h1>
+        <p class="text-[11px] text-[#7A7267] hidden md:block truncate">
+          16:9 护眼横屏 · 笔顺动态演示与描红 · 点击词卡学例句与场景配图
+        </p>
       </div>
     </div>
 
-    <!-- 右侧操作工具栏 -->
-    <div class="flex flex-wrap items-center gap-2 lg:gap-2.5">
-      <!-- 语速选择 -->
-      <div class="flex items-center bg-[#F6F3ED] border border-[#E6E0D5] rounded-xl px-2.5 py-1.5 text-xs text-[#5C554B]">
-        <span class="mr-1.5 hidden sm:inline">语速:</span>
-        <select id="speech-rate" class="bg-transparent font-medium text-[#2C2C2C] focus:outline-none cursor-pointer">
-          <option value="0.5">0.5x 超慢跟读</option>
-          <option value="0.65" selected>0.65x 慢速教学</option>
-          <option value="0.8">0.8x 适中</option>
-          <option value="1.0">1.0x 正常</option>
-        </select>
-      </div>
+    <!-- 右侧：语速 + 朗读 + 重绘 + 导出 -->
+    <div class="flex items-center gap-2 shrink-0">
+      <select
+        id="speech-rate-select"
+        class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] text-xs font-medium text-[#5C554B] outline-none focus:border-amber-500 cursor-pointer"
+        title="调整普通话朗读语速"
+      >
+        <option value="0.55">0.55x 超慢速</option>
+        <option value="0.65" selected>0.65x 慢速教学</option>
+        <option value="0.75">0.75x 适中</option>
+        <option value="0.9">0.9x 正常</option>
+      </select>
 
-      <!-- 依次朗读全部 -->
-      <button id="btn-read-all" onclick="toggleReadAll()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs lg:text-sm font-medium transition active:scale-95 cursor-pointer">
-        <span id="read-all-icon">🔊</span>
-        <span id="read-all-text">依次朗读全部</span>
+      <button
+        id="btn-read-all"
+        onclick="readAllSequence()"
+        class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+      >
+        <span>🔊</span>
+        <span class="hidden sm:inline">依次朗读全部</span>
       </button>
 
-      <!-- AI 重绘全部配图 -->
-      <button id="btn-redraw-all" onclick="redrawAllImages()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFDF9] hover:bg-amber-50 text-[#5C554B] border border-[#E2D9C8] text-xs lg:text-sm font-medium transition active:scale-95 cursor-pointer">
+      <button
+        id="btn-redraw-all"
+        onclick="redrawAllImages()"
+        class="px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#F3EDE2] border border-[#E5DEC9] text-[#5C554B] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+      >
         <span>🎨</span>
-        <span class="hidden sm:inline">AI 重绘全部配图</span>
-        <span class="sm:hidden">重绘配图</span>
+        <span class="hidden lg:inline">AI 重绘全部配图</span>
       </button>
 
-      <!-- 导出高清 PNG -->
-      <button id="btn-export-png" onclick="exportFlashcardPNG()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2C2C2C] hover:bg-[#1A1A1A] text-white text-xs lg:text-sm font-medium shadow-sm transition active:scale-95 cursor-pointer">
+      <button
+        id="btn-export-png"
+        onclick="exportHighResPng()"
+        class="px-3.5 py-1.5 rounded-xl bg-[#2C2C2C] hover:bg-[#1a1a1a] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+      >
         <span>⬇️</span>
-        <span>导出高清图片 (PNG)</span>
+        <span class="hidden sm:inline">导出高清图片 (PNG)</span>
       </button>
     </div>
   </header>
 
-  <!-- ================= 主体左右分栏 ================= -->
-  <main class="relative flex-1 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
+  <!-- ==================== 主体区域（左侧边栏 + 右侧 16:9 预览） ==================== -->
+  <div class="flex-1 flex min-h-0 relative">
 
-    <!-- 左侧控制面板 -->
-    <aside id="sidebar-aside" class="w-full lg:w-[356px] xl:w-[368px] flex-shrink-0 bg-[#F7F4EE] border-b lg:border-b-0 lg:border-r border-[#E6E0D5] p-4 lg:p-5 lg:overflow-y-auto">
-      <div class="sidebar-inner flex flex-col gap-4">
+    <!-- 左侧可收起边栏 -->
+    <aside id="sidebar-wrapper" class="h-full bg-[#F7F4EE] border-r border-[#E5DEC9]">
+      <!-- 右边缘悬浮拉手 -->
+      <button
+        id="btn-edge-handle"
+        onclick="toggleSidebar()"
+        class="absolute -right-7 top-1/2 -translate-y-1/2 min-w-[28px] px-1.5 py-3 bg-white border border-l-0 border-[#E5DEC9] rounded-r-xl shadow-sm flex flex-col items-center justify-center gap-1 text-[#7A7267] hover:text-amber-700 hover:bg-amber-50 transition cursor-pointer z-30"
+        title="收起/展开侧边栏"
+      >
+        <span id="edge-handle-icon" class="text-xs font-bold leading-none">◀</span>
+        <span id="edge-handle-text" class="hidden text-[11px] font-semibold [writing-mode:vertical-rl] tracking-widest">展开面板</span>
+      </button>
 
-        <!-- 1. AI 引擎设置卡片（Puter.js / Cloudflare Workers AI） -->
+      <div id="sidebar-inner" class="h-full overflow-y-auto custom-scroll p-4 space-y-4">
+
+        <!-- 面板 1：免费 AI 引擎设置（Google Key & Cloudflare 接口） -->
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-[#EBE5DA]">
           <div class="flex items-center justify-between mb-2.5">
-            <span class="text-xs font-semibold text-[#5C554B] flex items-center gap-1.5">
+            <span class="text-xs font-bold text-[#5C554B] flex items-center gap-1.5">
               <span>🤖</span> 免费 AI 引擎设置
             </span>
-            <span id="engine-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-medium">
-              Puter.js
+            <span id="engine-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">
+              Google Key
             </span>
           </div>
 
-          <!-- 引擎切换分段按钮 -->
-          <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#F4F0E8] rounded-xl mb-3">
-            <button
-              id="btn-engine-puter"
-              onclick="setAiEngine('puter')"
-              class="py-1.5 px-2 rounded-lg text-xs font-semibold transition cursor-pointer"
-            >
-              Puter.js 零配置
+          <!-- 双引擎切换 -->
+          <div class="grid grid-cols-2 gap-1 p-1 bg-[#F4F0E8] rounded-xl mb-3">
+            <button id="btn-engine-google" onclick="setAiEngine('google')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold transition cursor-pointer">
+              Google Key（推荐）
             </button>
-            <button
-              id="btn-engine-cf"
-              onclick="setAiEngine('cloudflare')"
-              class="py-1.5 px-2 rounded-lg text-xs font-semibold transition cursor-pointer"
-            >
+            <button id="btn-engine-cf" onclick="setAiEngine('cloudflare')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold transition cursor-pointer">
               Cloudflare 接口
             </button>
           </div>
 
-          <!-- 方案 A 说明：Puter.js -->
-          <div id="panel-engine-puter" class="text-[11px] text-[#7A7267] leading-relaxed bg-[#FAF8F5] rounded-xl p-2.5 border border-[#EFECE6]">
-            ✨ <strong class="text-[#5C554B]">开箱即用：</strong>无需配置任何 API Key，直接部署到 GitHub Pages 即可用。首次点击生成时，Puter 可能会弹出免费登录窗口，登录一次即可无限免费使用。
+          <!-- Google Key 配置面板 -->
+          <div id="panel-engine-google" class="space-y-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-[#6B655E] mb-1">Google Gemini API Key（仅存本地浏览器）</label>
+              <div class="relative flex items-center">
+                <input
+                  id="input-google-key"
+                  type="password"
+                  placeholder="粘贴 AIza... 开头的免费密钥"
+                  oninput="saveGoogleKey(this.value)"
+                  class="w-full pr-14 pl-3 py-2 text-xs rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] focus:border-amber-500 outline-none"
+                />
+                <button
+                  type="button"
+                  onclick="toggleKeyVisibility()"
+                  id="btn-toggle-key-vis"
+                  class="absolute right-2 text-[11px] px-2 py-0.5 rounded-md bg-white border border-[#E5DEC9] text-[#6B655E] hover:text-amber-700 cursor-pointer"
+                >
+                  显示
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-[#6B655E] mb-1">配图生成模式</label>
+              <select
+                id="select-google-img-mode"
+                onchange="saveGoogleImgMode(this.value)"
+                class="w-full px-2.5 py-2 text-xs rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] focus:border-amber-500 outline-none cursor-pointer"
+              >
+                <option value="svg">免费绘本风 SVG 插画（推荐，0 费用）</option>
+                <option value="native">Gemini 原生水彩生图（限额自动降级 SVG）</option>
+              </select>
+            </div>
+
+            <details class="bg-[#FAF8F5] rounded-xl border border-[#EFECE6] px-2.5 py-2 text-[11px] text-[#6B655E]">
+              <summary class="cursor-pointer font-semibold text-amber-800 select-none">
+                🔑 1 分钟免费获取 Key 指引
+              </summary>
+              <ol class="mt-2 space-y-1.5 list-decimal list-inside leading-relaxed text-[#5C554B]">
+                <li>打开 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-amber-700 underline font-medium">Google AI Studio</a> 并登录谷歌账号。</li>
+                <li>点击 <strong>Create API key</strong> 生成以 <code class="bg-white px-1 rounded border">AIza</code> 开头的免费密钥。</li>
+                <li>粘贴至上方即可使用（内置 <code class="bg-white px-1 rounded">gemini-3.5-flash-lite → gemini-3.8-flash</code> 自动回退）。</li>
+              </ol>
+            </details>
           </div>
 
-          <!-- 方案 B 配置：Cloudflare Workers AI -->
+          <!-- Cloudflare 接口配置面板 -->
           <div id="panel-engine-cf" class="hidden space-y-2.5">
             <div>
-              <label for="cf-worker-url" class="block text-[11px] text-[#7A7267] mb-1">Cloudflare Worker 接口地址</label>
+              <label class="block text-[11px] font-medium text-[#6B655E] mb-1">Cloudflare Worker 接口地址</label>
               <input
-                id="cf-worker-url"
+                id="input-cf-url"
                 type="url"
-                placeholder="https://hanzi-ai.yourname.workers.dev"
-                oninput="saveCfWorkerUrl()"
-                class="w-full px-2.5 py-2 text-xs bg-[#FAF8F5] border border-[#E6E0D5] focus:border-amber-500 rounded-xl focus:outline-none transition"
+                placeholder="https://your-worker.your-name.workers.dev"
+                oninput="saveCfUrl(this.value)"
+                class="w-full px-3 py-2 text-xs rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] focus:border-amber-500 outline-none"
               />
             </div>
-            <button
-              onclick="openCfModal()"
-              class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer"
-            >
-              <span>📋</span> 查看免费部署代码与 3 步指引
-            </button>
+
+            <details class="bg-[#FAF8F5] rounded-xl border border-[#EFECE6] px-2.5 py-2 text-[11px] text-[#6B655E]">
+              <summary class="cursor-pointer font-semibold text-amber-800 select-none">
+                📋 3 步免费部署 Cloudflare Worker 指引
+              </summary>
+              <div class="mt-2 space-y-2 text-[#5C554B] leading-relaxed">
+                <ol class="list-decimal list-inside space-y-1">
+                  <li>登录 Cloudflare Dashboard → Workers & Pages → 创建 Worker。</li>
+                  <li>在 Worker 设置中绑定 Workers AI，变量名填 <code class="bg-white px-1 rounded border">AI</code>。</li>
+                  <li>复制下方代码粘贴部署，将生成的 URL 填入上方即可。</li>
+                </ol>
+                <button
+                  type="button"
+                  onclick="copyWorkerCode()"
+                  class="w-full py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition cursor-pointer"
+                >
+                  📋 一键复制完整 worker.js 代码
+                </button>
+              </div>
+            </details>
           </div>
         </section>
 
-        <!-- 2. 汉字输入与一键生成卡片 -->
+        <!-- 面板 2：汉字生成与内置离线示例 -->
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-[#EBE5DA]">
-          <label for="hanzi-input" class="block text-xs font-semibold text-[#6B655E] mb-2">输入任意单个汉字</label>
-          <div class="flex gap-2.5">
+          <label class="block text-xs font-bold text-[#5C554B] mb-2">输入任意单个汉字</label>
+          <div class="flex gap-2 mb-3">
             <input
-              id="hanzi-input"
+              id="input-hanzi"
               type="text"
               maxlength="2"
               value="日"
-              placeholder="如：春"
-              class="w-16 h-12 text-center font-kaiti text-2xl font-bold text-[#2C2C2C] bg-[#FAF8F5] border-2 border-[#E6E0D5] focus:border-amber-500 rounded-xl focus:outline-none transition"
+              placeholder="日"
+              onkeydown="if(event.key==='Enter') handleGenerateCard()"
+              class="w-16 h-11 text-center font-kaiti text-2xl font-bold rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] focus:border-amber-500 outline-none"
             />
             <button
               id="btn-generate"
-              onclick="handleGenerateClick()"
-              class="flex-1 h-12 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98] cursor-pointer"
+              onclick="handleGenerateCard()"
+              class="flex-1 h-11 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer"
             >
               <span>✨</span>
               <span id="btn-generate-text">一键生成字卡</span>
             </button>
           </div>
 
-          <!-- 内置示例字卡 -->
-          <div class="mt-4">
-            <p class="text-xs text-[#888888] mb-2">内置示例字卡（无网也可即刻切换）：</p>
-            <div id="preset-buttons" class="flex flex-wrap gap-1.5">
-              <!-- 由 JS 动态渲染 -->
-            </div>
-          </div>
+          <div class="text-[11px] text-[#7A7267] mb-2">内置离线示例字卡（含笔顺与例句，点击即用）：</div>
+          <div id="preset-buttons" class="flex flex-wrap gap-1.5"></div>
         </section>
 
-        <!-- 3. 可折叠微调面板：修改标题、词语与配图 -->
+        <!-- 面板 3：可折叠微调编辑器 -->
         <section class="bg-white rounded-2xl shadow-sm border border-[#EBE5DA] overflow-hidden">
           <button
+            type="button"
             onclick="toggleEditorPanel()"
-            class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-[#FAF8F5] transition cursor-pointer"
+            class="w-full p-4 flex items-center justify-between text-left hover:bg-[#FAF8F5] transition cursor-pointer"
           >
-            <div class="flex items-center gap-2.5">
-              <span class="text-base">✏️</span>
+            <div class="flex items-center gap-2">
+              <span>✏️</span>
               <div>
-                <div class="text-sm font-semibold text-[#2C2C2C]">修改标题、词语与配图</div>
-                <div class="text-[11px] text-[#888888]">微调拼音、英文、单张重绘或上传本地图</div>
+                <div class="text-xs font-bold text-[#2C2C2C]">修改标题、词语、例句与配图</div>
+                <div class="text-[11px] text-[#888888]">微调文字、例句、单张重绘或上传本地图</div>
               </div>
             </div>
-            <span id="editor-chevron" class="text-xs text-[#888888] transition-transform duration-200">▼</span>
+            <span id="editor-arrow" class="text-xs text-[#888888] transition-transform">▼</span>
           </button>
 
-          <div id="editor-panel-body" class="hidden border-t border-[#F0EBE1] p-4 space-y-4">
-            <!-- 标题与主字设置 -->
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] text-[#7A7267] mb-1">字卡顶部标题</label>
-                <input id="edit-title" type="text" oninput="updateCardMeta()" class="w-full px-2.5 py-1.5 text-sm bg-[#FAF8F5] border border-[#E6E0D5] rounded-lg focus:outline-none focus:border-amber-500" />
+          <div id="editor-panel-body" class="hidden px-4 pb-4 space-y-3 border-t border-[#F0EBE1] pt-3">
+            <!-- 标题与主字 -->
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-3">
+                <label class="block text-[11px] text-[#6B655E] mb-1">字卡标题</label>
+                <input id="edit-title" type="text" oninput="updateCardMeta('title', this.value)" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[#FAF8F5] border border-[#E5DEC9] outline-none focus:border-amber-500" />
               </div>
               <div>
-                <label class="block text-[11px] text-[#7A7267] mb-1">主字拼音</label>
-                <input id="edit-main-pinyin" type="text" oninput="updateCardMeta()" class="w-full px-2.5 py-1.5 text-sm bg-[#FAF8F5] border border-[#E6E0D5] rounded-lg focus:outline-none focus:border-amber-500" />
+                <label class="block text-[11px] text-[#6B655E] mb-1">中心主字</label>
+                <input id="edit-main-char" type="text" maxlength="2" oninput="updateCardMeta('mainChar', this.value)" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[#FAF8F5] border border-[#E5DEC9] outline-none focus:border-amber-500 font-kaiti font-bold" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-[11px] text-[#6B655E] mb-1">主字拼音</label>
+                <input id="edit-main-pinyin" type="text" oninput="updateCardMeta('mainPinyin', this.value)" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[#FAF8F5] border border-[#E5DEC9] outline-none focus:border-amber-500" />
               </div>
             </div>
 
-            <!-- 5 组词语编辑列表 -->
-            <div id="edit-words-list" class="space-y-3">
-              <!-- 由 JS 动态渲染 -->
-            </div>
+            <!-- 5 组词语与例句编辑器 -->
+            <div id="editor-words-list" class="space-y-3"></div>
           </div>
         </section>
 
-        <!-- 底部小贴士 -->
-        <div class="text-[11px] text-[#8C8479] leading-relaxed px-1 pb-2">
-          💡 <strong class="text-[#5C554B]">使用提示：</strong>点击右侧字卡中的<strong class="text-[#5C554B]">主字</strong>或任意<strong class="text-[#5C554B]">词组卡片</strong>即可触发慢速普通话朗读；收起左侧边栏可全屏大画幅展示课件。
-        </div>
+        <p class="text-[11px] text-[#7A7267] leading-relaxed px-1">
+          💡 <strong>教学提示：</strong>点击左侧田字格可朗读并重播笔顺动画，开启「描红练习」可手写练字；点击右侧词卡可弹出<strong>例句与场景配图弹窗</strong>。
+        </p>
       </div>
     </aside>
 
-    <!-- 右侧 16:9 字卡预览舞台（带悬浮拉手） -->
-    <section id="preview-stage" class="relative flex-1 bg-[#EFECE6] flex items-center justify-center p-4 lg:p-6 overflow-hidden min-h-[260px]">
-
-      <!-- 悬浮边栏拉手按钮（桌面端显示在左侧边缘中部） -->
-      <button
-        id="sidebar-edge-handle"
-        onclick="toggleSidebar()"
-        title="收起/展开左侧控制面板"
-        class="hidden lg:flex items-center gap-1 absolute left-0 top-1/2 -translate-y-1/2 z-30 bg-white/95 hover:bg-amber-50 text-[#5C554B] hover:text-amber-700 border border-l-0 border-[#E2D9C8] hover:border-amber-300 shadow-md rounded-r-xl py-3.5 px-1.5 transition-all duration-200 cursor-pointer group"
-      >
-        <span id="edge-handle-icon" class="text-xs font-bold leading-none">◀</span>
-        <span id="edge-handle-label" class="hidden text-xs font-medium tracking-wider pr-1" style="writing-mode: vertical-rl;">展开面板</span>
-      </button>
-
-      <!-- 1280×720 等比缩放容器 -->
-      <div id="flashcard-scaler" class="flashcard-scaler">
-        <!-- 16:9 核心画布 -->
-        <div id="flashcard-canvas" class="flashcard-canvas">
-
-          <!-- 左侧：核心主字区 (360px) -->
-          <div
-            id="card-main"
-            onclick="speakMainChar()"
-            title="点击朗读主字"
-            class="relative bg-white rounded-[22px] border border-[#F0EBE1] shadow-[0_6px_20px_rgba(0,0,0,0.035)] flex flex-col items-center justify-center px-6 py-8 cursor-pointer transition-all duration-200 hover:border-amber-300 hover:shadow-md group"
+    <!-- 右侧 16:9 预览舞台 -->
+    <main id="preview-stage" class="flex-1 h-full flex items-center justify-center p-4 sm:p-6 overflow-hidden relative">
+      <!-- 固定 1280x720 逻辑字卡画布 -->
+      <div id="flashcard-canvas">
+        <!-- 左侧主字区 (30%) -->
+        <div
+          id="main-char-card"
+          class="bg-white rounded-[22px] border border-[#F0EBE1] shadow-sm px-6 py-7 flex flex-col items-center justify-center relative"
+        >
+          <button
+            type="button"
+            onclick="event.stopPropagation(); speakMainChar()"
+            class="speaker-btn absolute top-5 right-5 w-10 h-10 rounded-full bg-[#FAF8F5] hover:bg-amber-100 text-amber-700 flex items-center justify-center text-lg transition cursor-pointer"
+            title="朗读主字"
           >
-            <!-- 交互小喇叭/声波提示（导出时隐藏） -->
-            <div class="no-export absolute top-5 right-5 text-amber-500/60 group-hover:text-amber-600 transition flex items-center gap-1">
-              <span id="main-speaker-idle" class="text-xl">🔊</span>
-              <div id="main-speaker-wave" class="sound-wave hidden flex items-end gap-[3px] h-5">
-                <span></span><span></span><span></span>
-              </div>
-            </div>
+            🔊
+          </button>
 
-            <!-- 顶部标题 -->
-            <div id="display-title" class="font-kaiti text-[#5C554B] tracking-[0.28em] pl-[0.28em] mb-9 text-[36px] leading-none">
-              每日一字
-            </div>
-
-            <!-- 暖橙田字格主字框 -->
-            <div class="tianzige-box mb-8">
-              <span id="display-main-char" class="relative z-10 font-kaiti text-[#2C2C2C] leading-none text-[146px]">
-                日
-              </span>
-            </div>
-
-            <!-- 主字拼音 -->
-            <div id="display-main-pinyin" class="font-medium text-amber-600 tracking-wider text-[30px] leading-none">
-              rì
-            </div>
+          <div id="card-title-display" class="font-kaiti text-[36px] text-[#5C554B] tracking-[0.28em] pl-[0.28em] mb-6">
+            每日一字
           </div>
 
-          <!-- 右侧：5 组拓展词区 (上 3 下 2 居中) -->
-          <div id="words-grid" class="words-grid-6x2">
-            <!-- 由 JS 动态渲染 5 张词组卡片 -->
+          <!-- 田字格 + Hanzi Writer 动态笔顺层 + 静态兜底/导出层 -->
+          <div
+            id="tianzige-container"
+            onclick="handleTianzigeClick()"
+            class="tianzige-box mb-5"
+            title="点击朗读主字并播放笔顺动画"
+          >
+            <div id="hanzi-writer-target" class="relative z-10 flex items-center justify-center"></div>
+            <span id="card-main-char-display" class="main-char-fallback hidden font-kaiti text-[146px] text-[#2C2C2C] leading-none relative z-10 items-center justify-center">
+              日
+            </span>
           </div>
 
-        </div>
-      </div>
-    </section>
+          <!-- 主字拼音 (34px) -->
+          <div id="card-main-pinyin-display" class="main-pinyin text-[34px] font-semibold text-[#D97706] tracking-wider leading-tight mb-5">
+            rì
+          </div>
 
-  </main>
-
-  <!-- ================= Cloudflare Workers AI 免费部署代码模态框 ================= -->
-  <div id="cf-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeCfModal(event)">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-[#E6E0D5] overflow-hidden" onclick="event.stopPropagation()">
-      <!-- 模态框头部 -->
-      <div class="px-5 py-4 border-b border-[#EFECE6] flex items-center justify-between bg-[#FAF8F5]">
-        <div>
-          <h2 class="text-base font-bold text-[#2C2C2C]">Cloudflare Workers AI 免费部署指引</h2>
-          <p class="text-xs text-[#7A7267] mt-0.5">每天免费 10,000 Neurons，支持 Llama-3.1 词组生成 + Flux 水彩配图</p>
-        </div>
-        <button onclick="closeCfModal()" class="w-8 h-8 rounded-lg hover:bg-[#EFECE6] text-[#6B655E] flex items-center justify-center text-lg cursor-pointer">✕</button>
-      </div>
-
-      <!-- 模态框内容 -->
-      <div class="p-5 overflow-y-auto space-y-4 text-xs text-[#5C554B]">
-        <!-- 3 步指引 -->
-        <ol class="space-y-2 bg-[#FAF8F5] p-3.5 rounded-xl border border-[#EFECE6] list-decimal list-inside leading-relaxed">
-          <li>登录 <strong class="text-[#2C2C2C]">Cloudflare 控制台</strong> → 左侧进入 <strong class="text-[#2C2C2C]">Workers 和 Pages</strong> → 点击「创建 Worker」（例如命名为 <code class="bg-white px-1.5 py-0.5 rounded border">hanzi-ai</code>）并部署。</li>
-          <li>进入该 Worker 的 <strong class="text-[#2C2C2C]">设置 → 绑定 (Bindings)</strong>，添加绑定类型为 <strong class="text-[#2C2C2C]">Workers AI</strong>，变量名填写 <code class="bg-amber-50 text-amber-800 px-1.5 py-0.5 rounded border border-amber-200 font-semibold">AI</code>。</li>
-          <li>点击「编辑代码」，将下方代码完整粘贴进去并点击「部署」，最后把生成的 <code class="bg-white px-1.5 py-0.5 rounded border">https://xxx.workers.dev</code> 地址填回左侧输入框即可！</li>
-        </ol>
-
-        <!-- 代码块区域 -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="font-semibold text-[#2C2C2C]">worker.js 完整后端代码（自带 CORS 跨域头）</span>
-            <button onclick="copyCfWorkerCode()" class="px-3 py-1.5 rounded-lg bg-[#2C2C2C] hover:bg-[#1A1A1A] text-white text-xs font-medium transition cursor-pointer">
-              📋 一键复制代码
+          <!-- 笔顺控制按钮栏（导出 PNG 时自动隐藏） -->
+          <div class="hide-on-export flex items-center justify-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              id="btn-stroke-play"
+              onclick="event.stopPropagation(); playStrokeOnce()"
+              class="stroke-ctrl-btn"
+              title="重新完整播放笔顺演示"
+            >
+              <span>▶</span> 播放笔顺
+            </button>
+            <button
+              type="button"
+              id="btn-stroke-loop"
+              onclick="event.stopPropagation(); toggleStrokeLoop()"
+              class="stroke-ctrl-btn"
+              title="开启或关闭自动循环笔顺演示"
+            >
+              <span>🔁</span> 循环演示
+            </button>
+            <button
+              type="button"
+              id="btn-stroke-quiz"
+              onclick="event.stopPropagation(); toggleStrokeQuiz()"
+              class="stroke-ctrl-btn"
+              title="开启或关闭田字格手写描红练习"
+            >
+              <span>✍️</span> 描红练习
             </button>
           </div>
-          <pre id="cf-worker-code" class="bg-[#1E1E1E] text-[#E6E1DC] p-4 rounded-xl overflow-x-auto text-[11px] leading-relaxed font-mono select-all">export default {
+        </div>
+
+        <!-- 右侧 5 张词卡 (70%) -->
+        <div id="words-grid" class="words-grid-6"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 例句教学弹窗 (Sentence Teaching Modal) ==================== -->
+  <div
+    id="sentence-modal"
+    onclick="if(event.target === this) closeSentenceModal()"
+    class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+  >
+    <div class="modal-animate bg-[#FAF8F5] border border-[#E5DEC9] rounded-3xl shadow-2xl w-full max-w-3xl max-h-[94vh] flex flex-col overflow-hidden">
+      <!-- 弹窗顶部：词语信息 + 遮挡句子开关 + 关闭 -->
+      <div class="bg-white px-5 py-4 border-b border-[#F0EBE1] flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div id="modal-word-media" class="w-14 h-14 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] flex items-center justify-center text-3xl shrink-0 overflow-hidden">
+            🌅
+          </div>
+          <div class="min-w-0">
+            <div id="modal-word-pinyin" class="text-xs sm:text-sm text-[#7A7267] font-medium">rì chū</div>
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <h2 id="modal-word-hanzi" class="font-kaiti text-2xl sm:text-3xl font-bold text-[#2C2C2C]">日出</h2>
+              <span id="modal-word-en" class="text-xs sm:text-sm text-[#888888]">(sunrise)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            id="btn-toggle-hide-sentence"
+            onclick="toggleHideSentence()"
+            class="px-3 py-2 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            title="开启看图说句子模式，遮挡下方例句文字"
+          >
+            <span id="hide-sentence-icon">🙈</span>
+            <span id="hide-sentence-label" class="hidden sm:inline">遮挡句子</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="speakModalWord()"
+            class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+          >
+            <span>🔊</span> <span class="hidden sm:inline">读词语</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="closeSentenceModal()"
+            class="w-9 h-9 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] text-[#6B655E] font-bold flex items-center justify-center transition cursor-pointer"
+            title="关闭 (Esc)"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- 弹窗中部（可滚动）：16:9 场景配图 + 例句展示卡 -->
+      <div class="p-5 sm:p-6 overflow-y-auto custom-scroll space-y-4">
+        <!-- 16:9 横版例句场景配图展示区 -->
+        <div
+          id="modal-sentence-img-container"
+          class="relative w-full aspect-video rounded-2xl border-2 border-[#EBE5DA] bg-[#FFFDF9] overflow-hidden shadow-sm flex items-center justify-center"
+        >
+          <!-- 已生成的场景配图 -->
+          <img
+            id="modal-sentence-img"
+            src=""
+            alt="例句场景配图"
+            class="hidden w-full h-full object-contain bg-[#FFFDF9]"
+          />
+
+          <!-- 加载中状态 -->
+          <div
+            id="modal-sentence-img-loading"
+            class="hidden absolute inset-0 bg-[#FAF8F5]/95 flex flex-col items-center justify-center gap-3 p-4 text-center"
+          >
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl scene-loading-pulse shadow-sm">
+              🎨
+            </div>
+            <div class="text-sm font-semibold text-[#5C554B]">🎨 正在根据例句绘制场景配图…</div>
+            <div class="text-xs text-[#888888]">正在将当前例句转化为 16:9 儿童绘本风场景</div>
+          </div>
+
+          <!-- 未配置 AI 引导状态 -->
+          <div
+            id="modal-sentence-img-empty"
+            class="hidden absolute inset-0 bg-[#FAF8F5] flex flex-col items-center justify-center gap-3 p-6 text-center"
+          >
+            <div class="text-3xl">🖼️</div>
+            <div class="text-sm font-bold text-[#5C554B]">配置免费 AI 后，打开词卡即可自动为句子配图</div>
+            <p class="text-xs text-[#888888] max-w-md leading-relaxed">
+              支持免费 Google Gemini API Key 或 Cloudflare Workers AI，方便网课投屏做「看图说句子」练习。
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2.5 mt-1">
+              <button
+                type="button"
+                onclick="goToConfigureAi()"
+                class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+              >
+                ⚙️ 去配置免费 AI
+              </button>
+              <label class="px-4 py-2 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] text-xs font-semibold transition cursor-pointer">
+                📁 上传本地场景图
+                <input type="file" accept="image/*" class="hidden" onchange="handleUploadSentenceImage(this)" />
+              </label>
+            </div>
+          </div>
+
+          <!-- 配图区右上角半透明悬浮操作按钮 -->
+          <div id="modal-sentence-img-actions" class="absolute top-3 right-3 flex items-center gap-1.5 z-10">
+            <button
+              type="button"
+              id="btn-redraw-sentence-img"
+              onclick="redrawCurrentSentenceImage()"
+              class="px-2.5 py-1.5 rounded-xl bg-white/85 hover:bg-white backdrop-blur border border-[#E5DEC9]/80 text-[#5C554B] hover:text-amber-700 text-[11px] font-semibold shadow-sm flex items-center gap-1 transition cursor-pointer"
+              title="根据当前例句重新绘制场景图"
+            >
+              <span>🎨</span> 重绘句图
+            </button>
+            <label
+              class="px-2.5 py-1.5 rounded-xl bg-white/85 hover:bg-white backdrop-blur border border-[#E5DEC9]/80 text-[#5C554B] hover:text-amber-700 text-[11px] font-semibold shadow-sm flex items-center gap-1 transition cursor-pointer"
+              title="从本地上传一张场景图片"
+            >
+              <span>📁</span> 换本地图
+              <input type="file" accept="image/*" class="hidden" onchange="handleUploadSentenceImage(this)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 例句展示卡（点击整块可读例句） -->
+        <div
+          id="modal-sentence-box"
+          onclick="speakModalSentence()"
+          class="bg-white rounded-2xl border-2 border-[#F0EBE1] hover:border-amber-300 p-5 sm:p-6 text-center cursor-pointer transition shadow-sm relative"
+          title="点击朗读例句"
+        >
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold mb-3">
+            <span>📖</span> 例句示范 · 造句教学
+          </div>
+
+          <div id="modal-sentence-text-wrapper" class="sentence-text-clear">
+            <div id="modal-sentence-pinyin" class="text-sm sm:text-base text-[#7A7267] mb-1.5 leading-relaxed tracking-wide">
+              Zǎo shàng de rì chū fēi cháng měi lì.
+            </div>
+
+            <div id="modal-sentence-hanzi" class="font-kaiti text-2xl sm:text-3xl text-[#2C2C2C] leading-relaxed mb-2">
+              早上的<span class="sentence-highlight">日出</span>非常美丽。
+            </div>
+
+            <div id="modal-sentence-en" class="text-xs sm:text-sm text-[#888888] leading-relaxed">
+              The sunrise in the morning is very beautiful.
+            </div>
+          </div>
+
+          <div id="modal-sentence-hidden-hint" class="hidden mt-2 text-xs font-medium text-amber-700">
+            🙈 已开启「看图说句子」模式，请看上方场景图造句（点击右上角按钮恢复显示）
+          </div>
+        </div>
+
+        <!-- 弹窗底部操作栏 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="btn-modal-speak-sentence"
+              onclick="speakModalSentence()"
+              class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-sm font-bold shadow-sm flex items-center gap-2 transition cursor-pointer"
+            >
+              <span>🔊</span> 朗读例句
+            </button>
+
+            <button
+              type="button"
+              id="btn-modal-ai-sentence"
+              onclick="regenerateModalSentence()"
+              class="px-4 py-2.5 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] hover:text-amber-800 text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <span>✨</span> <span id="btn-ai-sentence-text">AI 换一句</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="switchModalWord(-1)"
+              class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#EFECE6] border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] transition cursor-pointer"
+            >
+              ← 上一个词
+            </button>
+            <button
+              type="button"
+              onclick="switchModalWord(1)"
+              class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#EFECE6] border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] transition cursor-pointer"
+            >
+              下一个词 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 Toast 提示容器 -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 常量配置与 6 套离线完整示例字卡（含例句、例句拼音、英文翻译）
+    // =========================================================================
+    const STORAGE_KEYS = {
+      ENGINE: "hanzi_card_ai_engine_v2",
+      GOOGLE_KEY: "hanzi_card_google_key",
+      GOOGLE_IMG_MODE: "hanzi_card_google_img_mode",
+      CF_URL: "hanzi_card_cf_worker_url"
+    };
+
+    const GOOGLE_TEXT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+    const GOOGLE_IMAGE_MODEL = "gemini-3.1-flash-lite-image";
+
+    const PRESET_CARDS = {
+      "日": {
+        title: "每日一字",
+        mainChar: "日",
+        mainPinyin: "rì",
+        words: [
+          { hanzi: "日出", pinyin: "rì chū", en: "sunrise", emoji: "🌅", imageUrl: "", sentence: "我们早起去海边看美丽的日出。", sentencePinyin: "Wǒ men zǎo qǐ qù hǎi biān kàn měi lì de rì chū.", sentenceEn: "We got up early to watch the beautiful sunrise by the sea." },
+          { hanzi: "日历", pinyin: "rì lì", en: "calendar", emoji: "📅", imageUrl: "", sentence: "我在日历上圈出了妈妈的生日。", sentencePinyin: "Wǒ zài rì lì shàng quān chū le mā ma de shēng rì.", sentenceEn: "I circled Mom's birthday on the calendar." },
+          { hanzi: "日用品", pinyin: "rì yòng pǐn", en: "daily necessities", emoji: "🧴", imageUrl: "", sentence: "牙刷和毛巾都是我们常用的日用品。", sentencePinyin: "Yá shuā hé máo jīn dōu shì wǒ men cháng yòng de rì yòng pǐn.", sentenceEn: "Toothbrushes and towels are daily necessities we often use." },
+          { hanzi: "日记", pinyin: "rì jì", en: "diary", emoji: "📓", imageUrl: "", sentence: "每天晚上睡觉前，我都会写一篇日记。", sentencePinyin: "Měi tiān wǎn shàng shuì jiào qián, wǒ dōu huì xiě yī piān rì jì.", sentenceEn: "Every night before going to bed, I write a diary entry." },
+          { hanzi: "日常", pinyin: "rì cháng", en: "daily life", emoji: "☕", imageUrl: "", sentence: "多喝温水是很好的日常习惯。", sentencePinyin: "Duō hē wēn shuǐ shì hěn hǎo de rì cháng xí guàn.", sentenceEn: "Drinking plenty of warm water is a great daily habit." }
+        ]
+      },
+      "水": {
+        title: "每日一字",
+        mainChar: "水",
+        mainPinyin: "shuǐ",
+        words: [
+          { hanzi: "水果", pinyin: "shuǐ guǒ", en: "fruit", emoji: "🍎", imageUrl: "", sentence: "桌子上放着许多新鲜的水果。", sentencePinyin: "Zhuō zi shàng fàng zhe xǔ duō xīn xiān de shuǐ guǒ.", sentenceEn: "There is a lot of fresh fruit on the table." },
+          { hanzi: "水杯", pinyin: "shuǐ bēi", en: "water cup", emoji: "🥤", imageUrl: "", sentence: "请把你的水杯装满温水。", sentencePinyin: "Qǐng bǎ nǐ de shuǐ bēi zhuāng mǎn wēn shuǐ.", sentenceEn: "Please fill your water cup with warm water." },
+          { hanzi: "河水", pinyin: "hé shuǐ", en: "river water", emoji: "🏞️", imageUrl: "", sentence: "春天来了，清澈的河水哗哗地流淌。", sentencePinyin: "Chūn tiān lái le, qīng chè de hé shuǐ huā huā de liú tǎng.", sentenceEn: "Spring is here, and the clear river water flows gently." },
+          { hanzi: "雨水", pinyin: "yǔ shuǐ", en: "rainwater", emoji: "🌧️", imageUrl: "", sentence: "雨水落在绿色的树叶上闪闪发亮。", sentencePinyin: "Yǔ shuǐ luò zài lǜ sè de shù yè shàng shǎn shǎn fā liàng.", sentenceEn: "Rainwater falls on the green leaves and sparkles." },
+          { hanzi: "游泳", pinyin: "yóu yǒng", en: "swimming", emoji: "🏊", imageUrl: "", sentence: "夏天在水池里游泳真凉快。", sentencePinyin: "Xià tiān zài shuǐ chí lǐ yóu yǒng zhēn liáng kuai.", sentenceEn: "Swimming in the pool in summer is so refreshing." }
+        ]
+      },
+      "木": {
+        title: "每日一字",
+        mainChar: "木",
+        mainPinyin: "mù",
+        words: [
+          { hanzi: "树木", pinyin: "shù mù", en: "trees", emoji: "🌳", imageUrl: "", sentence: "公园里种着高大茂密的树木。", sentencePinyin: "Gōng yuán lǐ zhòng zhe gāo dà mào mì de shù mù.", sentenceEn: "Tall and lush trees are planted in the park." },
+          { hanzi: "木头", pinyin: "mù tou", en: "wood", emoji: "🪵", imageUrl: "", sentence: "这张结实的小桌子是用木头做的。", sentencePinyin: "Zhè zhāng jiē shi de xiǎo zhuō zi shì yòng mù tou zuò de.", sentenceEn: "This sturdy little table is made of wood." },
+          { hanzi: "积木", pinyin: "jī mù", en: "building blocks", emoji: "🧱", imageUrl: "", sentence: "弟弟喜欢用彩色积木搭城堡。", sentencePinyin: "Dì di xǐ huan yòng cǎi sè jī mù dā chéng bǎo.", sentenceEn: "My little brother likes building castles with colorful blocks." },
+          { hanzi: "木桥", pinyin: "mù qiáo", en: "wooden bridge", emoji: "🌉", imageUrl: "", sentence: "小溪上面架着一座弯弯的木桥。", sentencePinyin: "Xiǎo xī shàng miàn jià zhe yī zuò wān wān de mù qiáo.", sentenceEn: "A curved wooden bridge spans over the small stream." },
+          { hanzi: "木马", pinyin: "mù mǎ", en: "rocking horse", emoji: "🎠", imageUrl: "", sentence: "游乐园里的旋转木马真好玩。", sentencePinyin: "Yóu lè yuán lǐ de xuán zhuǎn mù mǎ zhēn hǎo wán.", sentenceEn: "The carousel in the amusement park is so much fun." }
+        ]
+      },
+      "心": {
+        title: "每日一字",
+        mainChar: "心",
+        mainPinyin: "xīn",
+        words: [
+          { hanzi: "开心", pinyin: "kāi xīn", en: "happy", emoji: "😄", imageUrl: "", sentence: "今天和好朋友一起玩，我非常开心。", sentencePinyin: "Jīn tiān hé hǎo péng you yī qǐ wán, wǒ fēi cháng kāi xīn.", sentenceEn: "I am very happy playing with my best friend today." },
+          { hanzi: "爱心", pinyin: "ài xīn", en: "loving heart", emoji: "❤️", imageUrl: "", sentence: "她是一个充满爱心的小姑娘。", sentencePinyin: "Tā shì yī gè chōng mǎn ài xīn de xiǎo gū niang.", sentenceEn: "She is a little girl full of love and kindness." },
+          { hanzi: "小心", pinyin: "xiǎo xīn", en: "be careful", emoji: "⚠️", imageUrl: "", sentence: "下雨路滑，走路一定要小心。", sentencePinyin: "Xià yǔ lù huá, zǒu lù yī dìng yào xiǎo xīn.", sentenceEn: "The road is slippery in the rain, so be careful when walking." },
+          { hanzi: "点心", pinyin: "diǎn xin", en: "snacks / pastry", emoji: "🧁", imageUrl: "", sentence: "奶奶亲手做了香甜的桂花点心。", sentencePinyin: "Nǎi nai qīn shǒu zuò le xiāng tián de guì huā diǎn xin.", sentenceEn: "Grandma handmade sweet osmanthus pastries." },
+          { hanzi: "关心", pinyin: "guān xīn", en: "care about", emoji: "🤗", imageUrl: "", sentence: "老师和家人都很关心我的成长。", sentencePinyin: "Lǎo shī hé jiā rén dōu hěn guān xīn wǒ de chéng zhǎng.", sentenceEn: "Teachers and family all care deeply about my growth." }
+        ]
+      },
+      "人": {
+        title: "每日一字",
+        mainChar: "人",
+        mainPinyin: "rén",
+        words: [
+          { hanzi: "家人", pinyin: "jiā rén", en: "family", emoji: "👨‍👩‍👧‍👦", imageUrl: "", sentence: "周末我和家人一起去公园野餐。", sentencePinyin: "Zhōu mò wǒ hé jiā rén yī qǐ qù gōng yuán yě cān.", sentenceEn: "On the weekend, I went for a picnic in the park with my family." },
+          { hanzi: "大人", pinyin: "dà rén", en: "adult", emoji: "🧑", imageUrl: "", sentence: "过马路时要牵着大人的手。", sentencePinyin: "Guò mǎ lù shí yào qiān zhe dà rén de shǒu.", sentenceEn: "Hold an adult's hand when crossing the street." },
+          { hanzi: "雪人", pinyin: "xuě rén", en: "snowman", emoji: "⛄", imageUrl: "", sentence: "下雪了，我们在院子里堆了一个大雪人。", sentencePinyin: "Xià xuě le, wǒ men zài yuàn zi lǐ duī le yī gè dà xuě rén.", sentenceEn: "It snowed, and we built a big snowman in the yard." },
+          { hanzi: "客人", pinyin: "kè rén", en: "guest", emoji: "🍵", imageUrl: "", sentence: "家里来客人了，我热情地端茶倒水。", sentencePinyin: "Jiā lǐ lái kè rén le, wǒ rè qíng de duān chá dào shuǐ.", sentenceEn: "Guests came over, and I warmly served them tea." },
+          { hanzi: "人们", pinyin: "rén men", en: "people", emoji: "🚶", imageUrl: "", sentence: "节日的广场上，人们脸上洋溢着笑容。", sentencePinyin: "Jié rì de guǎng chǎng shàng, rén men liǎn shàng yáng yì zhe xiào róng.", sentenceEn: "In the festive square, people's faces are filled with smiles." }
+        ]
+      },
+      "山": {
+        title: "每日一字",
+        mainChar: "山",
+        mainPinyin: "shān",
+        words: [
+          { hanzi: "高山", pinyin: "gāo shān", en: "high mountain", emoji: "⛰️", imageUrl: "", sentence: "远处的高山被白色的云雾环绕着。", sentencePinyin: "Yuǎn chù de gāo shān bèi bái sè de yún wù huán rào zhe.", sentenceEn: "The high mountain in the distance is surrounded by white clouds." },
+          { hanzi: "山水", pinyin: "shān shuǐ", en: "landscape", emoji: "🖼️", imageUrl: "", sentence: "桂林的山水就像一幅美丽的画卷。", sentencePinyin: "Guì lín de shān shuǐ jiù xiàng yī fú měi lì de huà juàn.", sentenceEn: "The landscape of Guilin is just like a beautiful painting." },
+          { hanzi: "山顶", pinyin: "shān dǐng", en: "mountaintop", emoji: "🚩", imageUrl: "", sentence: "我们终于爬到了山顶，看到了最美的风景。", sentencePinyin: "Wǒ men zhōng yú pá dào le shān dǐng, kàn dào le zuì měi de fēng jǐng.", sentenceEn: "We finally climbed to the mountaintop and saw the best view." },
+          { hanzi: "火山", pinyin: "huǒ shān", en: "volcano", emoji: "🌋", imageUrl: "", sentence: "我在科学书上认识了神奇的火山。", sentencePinyin: "Wǒ zài kē xué shū shàng rèn shi le shén qí de huǒ shān.", sentenceEn: "I learned about amazing volcanoes in my science book." },
+          { hanzi: "山羊", pinyin: "shān yáng", en: "goat", emoji: "🐐", imageUrl: "", sentence: "几只白山羊正在草坡上悠闲地吃草。", sentencePinyin: "Jǐ zhī bái shān yáng zhèng zài cǎo pō shàng yōu xián de chī cǎo.", sentenceEn: "A few white goats are leisurely grazing on the grassy slope." }
+        ]
+      }
+    };
+
+    // Cloudflare Worker 一键部署参考代码（支持 words / image / sentence）
+    const CF_WORKER_TEMPLATE = `export default {
   async fetch(request, env) {
     const corsHeaders = {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type"
     };
-
-    if (request.method === "OPTIONS") {
-      return new Response(null, { headers: corsHeaders });
-    }
-    if (request.method !== "POST") {
-      return new Response("Method Not Allowed", { status: 405, headers: corsHeaders });
-    }
+    if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+    if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405, headers: corsHeaders });
 
     try {
       const body = await request.json();
-
-      // 1. 生成主字拼音与 5 组拓展词 JSON
       if (body.action === "words") {
-        const char = String(body.char || "日").slice(0, 1);
-        const prompt = `为汉字「${char}」生成教学字卡 JSON，严格只输出纯 JSON，不要任何解释或 markdown：
-{
-  "pinyin": "主字带声调拼音",
-  "words": [
-    {
-      "word": "含该字的2-3字常用词",
-      "pinyin": "带声调拼音(空格隔开)",
-      "english": "concise lowercase english",
-      "emoji": "1个最贴切的emoji",
-      "imagePrompt": "minimalist children picture book watercolor illustration of ..., soft pastel colors, pure white background, no text, centered"
-    }
-  ]
-}
-要求 words 数组必须恰好包含 5 个适合画插图的具体词组。`;
-
-        const aiResp = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
-          messages: [
-            { role: "system", content: "You are a Chinese language teacher. Return valid JSON only." },
-            { role: "user", content: prompt }
-          ],
-          max_tokens: 900
+        const prompt = \`请为汉字「\${body.char}」生成教学字卡 JSON（严禁输出 Markdown 以外的多余文字）：
+{"mainPinyin":"带声调拼音","words":[{"hanzi":"词组","pinyin":"带声调拼音","en":"English","emoji":"1个Emoji","imagePrompt":"simple English watercolor prompt","sentence":"包含该词组的自然中文例句","sentencePinyin":"整句带声调拼音","sentenceEn":"English translation"}]}
+要求提供 5 个常用词组。\`;
+        const res = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+          messages: [{ role: "user", content: prompt }]
         });
-
-        const raw = aiResp.response || "";
-        const match = raw.match(/\{[\s\S]*\}/);
-        if (!match) throw new Error("AI 返回格式异常");
-        return new Response(match[0], {
-          headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" }
-        });
+        const text = res.response || "";
+        const match = text.match(/\\{[\\s\\S]*\\}/);
+        return new Response(match ? match[0] : text, { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
-
-      // 2. 使用 Flux-1-Schnell 生成儿童绘本水彩配图
+      if (body.action === "sentence") {
+        const prompt = \`请为汉语词语「\${body.word}」造一个生动、贴近日常生活的全新中文教学例句（与「\${body.oldSentence || ""}」不同），只返回 JSON：
+{"sentence":"中文例句","sentencePinyin":"带声调拼音","sentenceEn":"English translation"}\`;
+        const res = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+          messages: [{ role: "user", content: prompt }]
+        });
+        const text = res.response || "";
+        const match = text.match(/\\{[\\s\\S]*\\}/);
+        return new Response(match ? match[0] : text, { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
       if (body.action === "image") {
-        const prompt = `${body.prompt || "cute watercolor icon"}, minimalist children's picture book watercolor illustration, pure solid white background, soft warm pastel palette, centered, no text, no letters`;
-        const imgResp = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
-          prompt,
+        const res = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
+          prompt: body.prompt,
           num_steps: 4
         });
-
-        return new Response(JSON.stringify({
-          image: `data:image/jpeg;base64,${imgResp.image}`
-        }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" }
-        });
+        return new Response(JSON.stringify({ image: res.image }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
-
-      return new Response(JSON.stringify({ error: "Unknown action" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
-      });
+      return new Response(JSON.stringify({ error: "Unknown action" }), { status: 400, headers: corsHeaders });
     } catch (err) {
-      return new Response(JSON.stringify({ error: err.message || "Worker Error" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
-      });
+      return new Response(JSON.stringify({ error: err.message }), { status: 500, headers: corsHeaders });
     }
   }
-};</pre>
-        </div>
-      </div>
-    </div>
-  </div>
+};`;
 
-  <!-- Toast 消息提示容器 -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <script>
     // =========================================================================
-    // 1. 全局状态、LocalStorage 配置与内置 6 个示例字卡
+    // 2. 应用状态初始化
     // =========================================================================
-    const STORAGE_KEYS = {
-      ENGINE: "hanzi_card_ai_engine",
-      CF_URL: "hanzi_card_cf_worker_url"
-    };
-
-    const PRESET_CARDS = {
-      "日": {
-        title: "每日一字",
-        char: "日",
-        pinyin: "rì",
-        words: [
-          { word: "日出", pinyin: "rì chū", english: "sunrise", emoji: "🌅", imagePrompt: "minimalist children picture book watercolor illustration of a warm sunrise over calm sea, soft pastel colors, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "日历", pinyin: "rì lì", english: "calendar", emoji: "📅", imagePrompt: "minimalist children picture book watercolor illustration of a cute wooden desk calendar, soft warm colors, pure white background, no text, no numbers, centered", imageUrl: null, isLoadingImg: false },
-          { word: "日用品", pinyin: "rì yòng pǐn", english: "daily necessities", emoji: "🧴", imagePrompt: "minimalist children picture book watercolor illustration of toothbrush, towel, soap and bottle neatly arranged, soft pastel colors, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "日记", pinyin: "rì jì", english: "diary", emoji: "📓", imagePrompt: "minimalist children picture book watercolor illustration of an open notebook with a wooden pencil beside it, soft warm colors, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "日常", pinyin: "rì cháng", english: "daily life", emoji: "☕", imagePrompt: "minimalist children picture book watercolor illustration of a cozy warm teacup and a small potted plant on a sunny windowsill, soft pastel colors, pure white background, no text, centered", imageUrl: null, isLoadingImg: false }
-        ]
-      },
-      "水": {
-        title: "每日一字",
-        char: "水",
-        pinyin: "shuǐ",
-        words: [
-          { word: "水果", pinyin: "shuǐ guǒ", english: "fruit", emoji: "🍎", imagePrompt: "minimalist children picture book watercolor illustration of fresh apple, orange and grapes in a small bowl, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "水杯", pinyin: "shuǐ bēi", english: "water cup", emoji: "🥛", imagePrompt: "minimalist children picture book watercolor illustration of a clear glass cup filled with fresh blue water, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "雨滴", pinyin: "yǔ dī", english: "raindrop", emoji: "💧", imagePrompt: "minimalist children picture book watercolor illustration of cute shimmering blue water droplets falling gently, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "河水", pinyin: "hé shuǐ", english: "river water", emoji: "🏞️", imagePrompt: "minimalist children picture book watercolor illustration of a gentle winding blue river with green grass banks, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "游泳", pinyin: "yóu yǒng", english: "swimming", emoji: "🏊", imagePrompt: "minimalist children picture book watercolor illustration of a cute little duck swimming in clear blue water ripples, pure white background, no text, centered", imageUrl: null, isLoadingImg: false }
-        ]
-      },
-      "木": {
-        title: "每日一字",
-        char: "木",
-        pinyin: "mù",
-        words: [
-          { word: "树木", pinyin: "shù mù", english: "trees", emoji: "🌳", imagePrompt: "minimalist children picture book watercolor illustration of a lush green leafy tree with brown trunk, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "木头", pinyin: "mù tou", english: "wood", emoji: "🪵", imagePrompt: "minimalist children picture book watercolor illustration of stacked warm brown wooden logs with wood grain, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "木马", pinyin: "mù mǎ", english: "rocking horse", emoji: "🎠", imagePrompt: "minimalist children picture book watercolor illustration of a charming vintage wooden rocking horse toy, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "积木", pinyin: "jī mù", english: "building blocks", emoji: "🧱", imagePrompt: "minimalist children picture book watercolor illustration of colorful pastel wooden building blocks stacked into a little castle, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "木船", pinyin: "mù chuán", english: "wooden boat", emoji: "🛶", imagePrompt: "minimalist children picture book watercolor illustration of a small handcrafted wooden rowboat with oars, pure white background, no text, centered", imageUrl: null, isLoadingImg: false }
-        ]
-      },
-      "心": {
-        title: "每日一字",
-        char: "心",
-        pinyin: "xīn",
-        words: [
-          { word: "开心", pinyin: "kāi xīn", english: "happy", emoji: "😊", imagePrompt: "minimalist children picture book watercolor illustration of a cheerful smiling sun with rosy cheeks and little sparkles, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "爱心", pinyin: "ài xīn", english: "love / heart", emoji: "❤️", imagePrompt: "minimalist children picture book watercolor illustration of a warm hand-painted soft red heart with tiny flowers, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "点心", pinyin: "diǎn xin", english: "dim sum / snack", emoji: "🧁", imagePrompt: "minimalist children picture book watercolor illustration of cute traditional pastries and a little cupcake on a ceramic plate, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "细心", pinyin: "xì xīn", english: "careful", emoji: "🔍", imagePrompt: "minimalist children picture book watercolor illustration of a magnifying glass examining a tiny green leaf and ladybug, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "手心", pinyin: "shǒu xīn", english: "palm of hand", emoji: "🤲", imagePrompt: "minimalist children picture book watercolor illustration of gentle open hands holding a glowing little golden star, pure white background, no text, centered", imageUrl: null, isLoadingImg: false }
-        ]
-      },
-      "人": {
-        title: "每日一字",
-        char: "人",
-        pinyin: "rén",
-        words: [
-          { word: "家人", pinyin: "jiā rén", english: "family", emoji: "👨‍👩‍👧", imagePrompt: "minimalist children picture book watercolor illustration of a happy family of three holding hands smiling, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "大人", pinyin: "dà rén", english: "adult", emoji: "🧑", imagePrompt: "minimalist children picture book watercolor illustration of a friendly smiling grown-up person waving gently, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "雪人", pinyin: "xuě rén", english: "snowman", emoji: "⛄", imagePrompt: "minimalist children picture book watercolor illustration of a cute plump snowman wearing a red scarf and carrot nose, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "机器人", pinyin: "jī qì rén", english: "robot", emoji: "🤖", imagePrompt: "minimalist children picture book watercolor illustration of a friendly retro toy robot in pastel blue and yellow, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "人群", pinyin: "rén qún", english: "crowd", emoji: "👥", imagePrompt: "minimalist children picture book watercolor illustration of several cheerful diverse little characters standing together, pure white background, no text, centered", imageUrl: null, isLoadingImg: false }
-        ]
-      },
-      "山": {
-        title: "每日一字",
-        char: "山",
-        pinyin: "shān",
-        words: [
-          { word: "高山", pinyin: "gāo shān", english: "high mountain", emoji: "⛰️", imagePrompt: "minimalist children picture book watercolor illustration of serene layered green and blue high mountains with soft clouds, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "山羊", pinyin: "shān yáng", english: "goat", emoji: "🐐", imagePrompt: "minimalist children picture book watercolor illustration of a cute fluffy white mountain goat standing on a small rock, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "火山", pinyin: "huǒ shān", english: "volcano", emoji: "🌋", imagePrompt: "minimalist children picture book watercolor illustration of a cute storybook volcano with soft orange puff of smoke, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "山坡", pinyin: "shān pō", english: "hillside", emoji: "🌄", imagePrompt: "minimalist children picture book watercolor illustration of a gentle green grassy hillside dotted with tiny wildflowers, pure white background, no text, centered", imageUrl: null, isLoadingImg: false },
-          { word: "爬山", pinyin: "pá shān", english: "hiking", emoji: "🥾", imagePrompt: "minimalist children picture book watercolor illustration of a small backpack and hiking boots on a mountain trail, pure white background, no text, centered", imageUrl: null, isLoadingImg: false }
-        ]
-      }
-    };
-
     let currentCard = JSON.parse(JSON.stringify(PRESET_CARDS["日"]));
-    let aiEngine = localStorage.getItem(STORAGE_KEYS.ENGINE) || "puter";
-    let cfWorkerUrl = localStorage.getItem(STORAGE_KEYS.CF_URL) || "";
-    let isGenerating = false;
+    let activeModalWordIndex = null;
+    let isSentenceHidden = false;
     let isReadingAll = false;
-    let readAllCancelToken = 0;
-    let isSidebarCollapsed = false;
+    let sidebarCollapsed = false;
+
+    // Hanzi Writer 笔顺状态
+    let hanziWriterInstance = null;
+    let currentWriterChar = "";
+    let isLoopingStroke = false;
+    let isQuizMode = false;
+
+    let savedEngine = localStorage.getItem(STORAGE_KEYS.ENGINE);
+    let aiEngine = (savedEngine === "cloudflare" || savedEngine === "google") ? savedEngine : "google";
+    let googleApiKey = localStorage.getItem(STORAGE_KEYS.GOOGLE_KEY) || "";
+    let googleImgMode = localStorage.getItem(STORAGE_KEYS.GOOGLE_IMG_MODE) || "svg";
+    let cfWorkerUrl = localStorage.getItem(STORAGE_KEYS.CF_URL) || "";
 
     // =========================================================================
-    // 2. 初始化、AI 引擎切换与边栏/画布缩放
+    // 3. 页面启动与自适应缩放
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
-      // 恢复本地保存的 AI 引擎配置
-      document.getElementById("cf-worker-url").value = cfWorkerUrl;
-      setAiEngine(aiEngine, false);
+      // 恢复引擎设置
+      document.getElementById("input-google-key").value = googleApiKey;
+      document.getElementById("select-google-img-mode").value = googleImgMode;
+      document.getElementById("input-cf-url").value = cfWorkerUrl;
+      setAiEngine(aiEngine, true);
 
+      // 渲染示例按钮、字卡画布与编辑器
       renderPresetButtons();
-      renderFlashcard();
+      renderFlashcard(true);
       renderEditorInputs();
-      setupStageResizeObserver();
 
-      // 输入框回车触发生成
-      document.getElementById("hanzi-input").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") handleGenerateClick();
+      // 监听预览区尺寸，等比缩放 1280x720 字卡
+      const stage = document.getElementById("preview-stage");
+      const ro = new ResizeObserver(() => scaleFlashcardCanvas());
+      ro.observe(stage);
+      scaleFlashcardCanvas();
+
+      // Esc 键关闭弹窗
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && activeModalWordIndex !== null) {
+          closeSentenceModal();
+        }
       });
     });
 
-    function setAiEngine(engine, notify = true) {
-      aiEngine = engine === "cloudflare" ? "cloudflare" : "puter";
-      localStorage.setItem(STORAGE_KEYS.ENGINE, aiEngine);
-
-      const btnPuter = document.getElementById("btn-engine-puter");
-      const btnCf = document.getElementById("btn-engine-cf");
-      const panelPuter = document.getElementById("panel-engine-puter");
-      const panelCf = document.getElementById("panel-engine-cf");
-      const badge = document.getElementById("engine-badge");
-
-      if (aiEngine === "puter") {
-        btnPuter.className = "py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-amber-700 shadow-xs transition cursor-pointer";
-        btnCf.className = "py-1.5 px-2 rounded-lg text-xs font-medium text-[#6B655E] hover:text-[#2C2C2C] transition cursor-pointer";
-        panelPuter.classList.remove("hidden");
-        panelCf.classList.add("hidden");
-        badge.textContent = "Puter.js";
-      } else {
-        btnCf.className = "py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-amber-700 shadow-xs transition cursor-pointer";
-        btnPuter.className = "py-1.5 px-2 rounded-lg text-xs font-medium text-[#6B655E] hover:text-[#2C2C2C] transition cursor-pointer";
-        panelCf.classList.remove("hidden");
-        panelPuter.classList.add("hidden");
-        badge.textContent = "Cloudflare AI";
-      }
-
-      if (notify) {
-        showToast(`已切换至 ${aiEngine === "puter" ? "Puter.js（零配置免费）" : "Cloudflare Workers AI"}`, "info");
-      }
-    }
-
-    function saveCfWorkerUrl() {
-      cfWorkerUrl = document.getElementById("cf-worker-url").value.trim().replace(/\/+$/, "");
-      localStorage.setItem(STORAGE_KEYS.CF_URL, cfWorkerUrl);
-    }
-
-    function openCfModal() {
-      document.getElementById("cf-modal").classList.remove("hidden");
-    }
-
-    function closeCfModal() {
-      document.getElementById("cf-modal").classList.add("hidden");
-    }
-
-    function copyCfWorkerCode() {
-      const code = document.getElementById("cf-worker-code").textContent;
-      const textarea = document.createElement("textarea");
-      textarea.value = code;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand("copy");
-        showToast("Cloudflare Worker 代码已复制到剪贴板！", "success");
-      } catch (err) {
-        showToast("复制失败，请手动选中代码块复制", "error");
-      } finally {
-        document.body.removeChild(textarea);
-      }
-    }
-
-    // 监听预览舞台尺寸变化，实时计算 1280×720 等比缩放比例
-    function setupStageResizeObserver() {
+    function scaleFlashcardCanvas() {
       const stage = document.getElementById("preview-stage");
-      const scaler = document.getElementById("flashcard-scaler");
-      if (!stage || !scaler) return;
-
-      const updateScale = () => {
-        const rect = stage.getBoundingClientRect();
-        const padX = window.innerWidth >= 1024 ? 56 : 24;
-        const padY = window.innerWidth >= 1024 ? 48 : 24;
-        const availW = Math.max(200, rect.width - padX);
-        const availH = Math.max(120, rect.height - padY);
-        const scale = Math.min(availW / 1280, availH / 720);
-        scaler.style.transform = `scale(${scale})`;
-      };
-
-      const observer = new ResizeObserver(() => requestAnimationFrame(updateScale));
-      observer.observe(stage);
-      window.addEventListener("resize", updateScale);
-      updateScale();
+      const canvas = document.getElementById("flashcard-canvas");
+      if (!stage || !canvas) return;
+      const pad = 28;
+      const availW = Math.max(200, stage.clientWidth - pad * 2);
+      const availH = Math.max(120, stage.clientHeight - pad * 2);
+      const scale = Math.min(availW / 1280, availH / 720, 1.35);
+      canvas.style.transform = `scale(${scale})`;
     }
 
-    // 切换左侧控制面板收起/展开
     function toggleSidebar() {
-      isSidebarCollapsed = !isSidebarCollapsed;
-      const aside = document.getElementById("sidebar-aside");
-      const topIcon = document.getElementById("top-sidebar-icon");
-      const topText = document.getElementById("top-sidebar-text");
+      sidebarCollapsed = !sidebarCollapsed;
+      const wrapper = document.getElementById("sidebar-wrapper");
+      const topLabel = document.getElementById("top-toggle-label");
       const edgeIcon = document.getElementById("edge-handle-icon");
-      const edgeLabel = document.getElementById("edge-handle-label");
+      const edgeText = document.getElementById("edge-handle-text");
 
-      aside.classList.toggle("sidebar-collapsed", isSidebarCollapsed);
+      wrapper.classList.toggle("collapsed", sidebarCollapsed);
+      topLabel.textContent = sidebarCollapsed ? "展开边栏" : "收起边栏";
+      edgeIcon.textContent = sidebarCollapsed ? "▶" : "◀";
+      edgeText.classList.toggle("hidden", !sidebarCollapsed);
 
-      if (isSidebarCollapsed) {
-        topIcon.textContent = "◨";
-        topText.textContent = "展开边栏";
-        edgeIcon.textContent = "▶";
-        edgeLabel.classList.remove("hidden");
-      } else {
-        topIcon.textContent = "◧";
-        topText.textContent = "收起边栏";
-        edgeIcon.textContent = "◀";
-        edgeLabel.classList.add("hidden");
-      }
+      setTimeout(scaleFlashcardCanvas, 320);
     }
 
     // =========================================================================
-    // 3. 双免费 AI 引擎调用（Puter.js + Cloudflare Workers AI）
+    // 4. 汉字笔顺动态演示与描红练习 (Hanzi Writer)
     // =========================================================================
-    function extractJsonFromText(text) {
-      const raw = typeof text === "string" ? text : (text?.message?.content || JSON.stringify(text));
-      const match = raw.match(/\{[\s\S]*\}/);
-      if (!match) throw new Error("AI 未返回有效的 JSON 格式");
-      return JSON.parse(match[0]);
-    }
-
-    // 统一词组生成入口
-    async function generateCardWords(hanzi) {
-      if (aiEngine === "puter") {
-        if (typeof puter === "undefined" || !puter.ai) {
-          throw new Error("Puter.js 尚未加载完成，请稍后重试");
-        }
-        const prompt = `请为汉字「${hanzi}」设计一张适合儿童与中文学习者的「每日一字」教学字卡。
-请严格只输出纯 JSON，不要包含任何多余文字或解释：
-{
-  "pinyin": "该汉字最常用的带声调拼音",
-  "words": [
-    {
-      "word": "包含该汉字的2-3字常见具体词组",
-      "pinyin": "带声调拼音，字与字用空格隔开",
-      "english": "concise lowercase english translation",
-      "emoji": "一个最贴切的单个Emoji",
-      "imagePrompt": "minimalist children picture book watercolor illustration of ..., soft pastel colors, pure white background, no text, no letters, centered"
-    }
-  ]
-}
-要求 words 数组必须恰好有 5 个适合画插图的词组。`;
-
-        const resp = await puter.ai.chat(prompt);
-        return extractJsonFromText(resp);
-      } else {
-        if (!cfWorkerUrl) {
-          openCfModal();
-          throw new Error("请先填写您的 Cloudflare Worker 接口地址");
-        }
-        const resp = await fetch(cfWorkerUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "words", char: hanzi })
-        });
-        if (!resp.ok) throw new Error(`Worker 接口请求失败 (${resp.status})`);
-        return await resp.json();
+    function showFallbackChar() {
+      const target = document.getElementById("hanzi-writer-target");
+      const fallback = document.getElementById("card-main-char-display");
+      if (target) target.classList.add("hidden");
+      if (fallback) {
+        fallback.classList.remove("hidden");
+        fallback.classList.add("flex");
       }
     }
 
-    // 统一水彩插图生成入口
-    async function generateWatercolorImage(promptText) {
-      const finalPrompt = `${promptText}. Minimalist children's picture book watercolor illustration style, pure solid white background, soft warm pastel palette, clean centered subject, strictly no text, no words, no letters, no watermark.`;
-
-      if (aiEngine === "puter") {
-        if (typeof puter === "undefined" || !puter.ai) {
-          throw new Error("Puter.js 尚未加载完成");
-        }
-        const imgEl = await puter.ai.txt2img(finalPrompt);
-        if (!imgEl || !imgEl.src) throw new Error("Puter 未返回图片");
-        return imgEl.src;
-      } else {
-        if (!cfWorkerUrl) {
-          throw new Error("请先填写 Cloudflare Worker 接口地址");
-        }
-        const resp = await fetch(cfWorkerUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "image", prompt: finalPrompt })
-        });
-        if (!resp.ok) throw new Error(`配图接口请求失败 (${resp.status})`);
-
-        const contentType = resp.headers.get("content-type") || "";
-        if (contentType.includes("application/json")) {
-          const data = await resp.json();
-          if (!data.image) throw new Error("接口未返回 image 字段");
-          return data.image;
-        } else {
-          // 兼容直接返回图片 Blob 的 Worker
-          const blob = await resp.blob();
-          return await blobToDataURL(blob);
-        }
+    function hideFallbackChar() {
+      const target = document.getElementById("hanzi-writer-target");
+      const fallback = document.getElementById("card-main-char-display");
+      if (target) target.classList.remove("hidden");
+      if (fallback) {
+        fallback.classList.add("hidden");
+        fallback.classList.remove("flex");
       }
     }
 
-    function blobToDataURL(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
+    function updateStrokeButtonsUI() {
+      const btnLoop = document.getElementById("btn-stroke-loop");
+      const btnQuiz = document.getElementById("btn-stroke-quiz");
+      const box = document.getElementById("tianzige-container");
+      if (btnLoop) btnLoop.classList.toggle("active", isLoopingStroke);
+      if (btnQuiz) btnQuiz.classList.toggle("active", isQuizMode);
+      if (box) box.classList.toggle("quiz-active", isQuizMode);
+    }
+
+    function initHanziWriter(charStr, autoPlay = true) {
+      const singleChar = (charStr || "日").trim().charAt(0) || "日";
+      const target = document.getElementById("hanzi-writer-target");
+      const fallback = document.getElementById("card-main-char-display");
+      if (fallback) fallback.textContent = singleChar;
+
+      if (!target) return;
+
+      // 切换新字时退出描红模式，保持清爽体验
+      if (currentWriterChar !== singleChar) {
+        isQuizMode = false;
+        updateStrokeButtonsUI();
+      }
+      currentWriterChar = singleChar;
+
+      // 若 HanziWriter 未加载（如完全断网），自动显示静态楷体大字
+      if (typeof HanziWriter === "undefined") {
+        hanziWriterInstance = null;
+        showFallbackChar();
+        return;
+      }
+
+      target.innerHTML = "";
+      try {
+        hanziWriterInstance = HanziWriter.create("hanzi-writer-target", singleChar, {
+          width: 210,
+          height: 210,
+          padding: 8,
+          strokeColor: "#2C2C2C",
+          outlineColor: "#E5DDD0",
+          radicalColor: "#D97706",
+          drawingColor: "#D97706",
+          drawingWidth: 18,
+          strokeAnimationSpeed: 0.85,
+          delayBetweenStrokes: 350,
+          delayBetweenLoops: 1400,
+          showOutline: true,
+          showCharacter: true,
+          onLoadCharDataSuccess: () => {
+            hideFallbackChar();
+            if (isLoopingStroke) {
+              hanziWriterInstance.loopCharacterAnimation();
+            } else if (autoPlay) {
+              hanziWriterInstance.animateCharacter();
+            }
+          },
+          onLoadCharDataError: () => {
+            hanziWriterInstance = null;
+            showFallbackChar();
+          }
+        });
+      } catch (err) {
+        console.warn("HanziWriter 初始化失败，已回退静态楷体:", err);
+        hanziWriterInstance = null;
+        showFallbackChar();
+      }
+    }
+
+    function handleTianzigeClick() {
+      // 描红模式下点击田字格用于手写描红，不打断书写
+      if (isQuizMode) return;
+      speakMainChar();
+      playStrokeOnce();
+    }
+
+    function playStrokeOnce() {
+      if (!hanziWriterInstance) {
+        initHanziWriter(currentCard.mainChar, true);
+        return;
+      }
+      if (isQuizMode) {
+        hanziWriterInstance.cancelQuiz();
+        isQuizMode = false;
+      }
+      if (isLoopingStroke) {
+        isLoopingStroke = false;
+      }
+      updateStrokeButtonsUI();
+      hanziWriterInstance.animateCharacter();
+    }
+
+    function toggleStrokeLoop() {
+      if (!hanziWriterInstance) {
+        showToast("当前汉字暂不支持动态笔顺演示", "warn");
+        return;
+      }
+      if (isQuizMode) {
+        hanziWriterInstance.cancelQuiz();
+        isQuizMode = false;
+      }
+      isLoopingStroke = !isLoopingStroke;
+      updateStrokeButtonsUI();
+      if (isLoopingStroke) {
+        hanziWriterInstance.loopCharacterAnimation();
+        showToast("已开启循环笔顺演示", "info");
+      } else {
+        hanziWriterInstance.showCharacter();
+        showToast("已停止循环演示", "info");
+      }
+    }
+
+    function toggleStrokeQuiz() {
+      if (!hanziWriterInstance) {
+        showToast("当前汉字暂不支持互动描红练习", "warn");
+        return;
+      }
+      isQuizMode = !isQuizMode;
+      if (isQuizMode) {
+        isLoopingStroke = false;
+        updateStrokeButtonsUI();
+        showToast(`请在田字格内按正确笔顺描红「${currentWriterChar}」`, "info");
+        startHanziQuiz();
+      } else {
+        hanziWriterInstance.cancelQuiz();
+        hanziWriterInstance.showCharacter();
+        updateStrokeButtonsUI();
+        showToast("已退出描红练习模式", "info");
+      }
+    }
+
+    function startHanziQuiz() {
+      if (!hanziWriterInstance || !isQuizMode) return;
+      hanziWriterInstance.quiz({
+        showHintAfterMisses: 2,
+        highlightOnComplete: true,
+        onComplete: (summaryData) => {
+          showToast(`太棒了！「${currentWriterChar}」描红完成（失误 ${summaryData.totalMistakes} 次），可继续练习`, "success");
+          speakText(currentWriterChar);
+          setTimeout(() => {
+            if (isQuizMode && hanziWriterInstance) {
+              startHanziQuiz();
+            }
+          }, 1300);
+        }
       });
     }
 
-    // 点击「一键生成字卡」
-    async function handleGenerateClick() {
-      if (isGenerating) return;
-      const rawInput = document.getElementById("hanzi-input").value.trim();
-      const match = rawInput.match(/[\u4e00-\u9fa5]/);
-      if (!match) {
-        showToast("请输入一个有效的中文汉字（如：春、花、山）", "error");
-        return;
+    // =========================================================================
+    // 5. AI 引擎设置与本地保存
+    // =========================================================================
+    function setAiEngine(engine, silent = false) {
+      aiEngine = (engine === "cloudflare") ? "cloudflare" : "google";
+      localStorage.setItem(STORAGE_KEYS.ENGINE, aiEngine);
+
+      const btnGoogle = document.getElementById("btn-engine-google");
+      const btnCf = document.getElementById("btn-engine-cf");
+      const panelGoogle = document.getElementById("panel-engine-google");
+      const panelCf = document.getElementById("panel-engine-cf");
+      const badge = document.getElementById("engine-badge");
+
+      const activeClass = "py-1.5 px-1 rounded-lg text-[11px] font-bold bg-white text-amber-700 shadow-sm transition cursor-pointer";
+      const idleClass = "py-1.5 px-1 rounded-lg text-[11px] font-medium text-[#6B655E] hover:text-[#2C2C2C] transition cursor-pointer";
+
+      if (aiEngine === "google") {
+        btnGoogle.className = activeClass;
+        btnCf.className = idleClass;
+        panelGoogle.classList.remove("hidden");
+        panelCf.classList.add("hidden");
+        badge.textContent = "Google Key";
+      } else {
+        btnCf.className = activeClass;
+        btnGoogle.className = idleClass;
+        panelCf.classList.remove("hidden");
+        panelGoogle.classList.add("hidden");
+        badge.textContent = "Cloudflare";
       }
-      const hanzi = match[0];
-      document.getElementById("hanzi-input").value = hanzi;
 
-      stopAllSpeech();
-      isGenerating = true;
-      setGenerateBtnLoading(true);
+      if (!silent) {
+        showToast(`已切换至 ${aiEngine === "google" ? "Google Gemini 免费 Key" : "Cloudflare Workers AI"}`, "info");
+      }
+    }
 
+    function saveGoogleKey(val) {
+      googleApiKey = val.trim();
+      localStorage.setItem(STORAGE_KEYS.GOOGLE_KEY, googleApiKey);
+    }
+
+    function saveGoogleImgMode(val) {
+      googleImgMode = val;
+      localStorage.setItem(STORAGE_KEYS.GOOGLE_IMG_MODE, googleImgMode);
+    }
+
+    function saveCfUrl(val) {
+      cfWorkerUrl = val.trim().replace(/\/+$/, "");
+      localStorage.setItem(STORAGE_KEYS.CF_URL, cfWorkerUrl);
+    }
+
+    function toggleKeyVisibility() {
+      const input = document.getElementById("input-google-key");
+      const btn = document.getElementById("btn-toggle-key-vis");
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "隐藏";
+      } else {
+        input.type = "password";
+        btn.textContent = "显示";
+      }
+    }
+
+    function copyWorkerCode() {
+      const ta = document.createElement("textarea");
+      ta.value = CF_WORKER_TEMPLATE;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
       try {
-        const engineName = aiEngine === "puter" ? "Puter.js" : "Cloudflare AI";
-        showToast(`正在通过 ${engineName} 为「${hanzi}」生成词组...`, "info");
-        const data = await generateCardWords(hanzi);
-
-        const wordsList = (data.words || []).slice(0, 5).map((w) => ({
-          word: w.word || hanzi,
-          pinyin: w.pinyin || "",
-          english: w.english || "",
-          emoji: w.emoji || "✨",
-          imagePrompt: w.imagePrompt || `minimalist watercolor illustration of ${w.english || w.word}`,
-          imageUrl: null,
-          isLoadingImg: true
-        }));
-
-        if (wordsList.length === 0) throw new Error("未能解析出词组列表");
-
-        currentCard = {
-          title: currentCard.title || "每日一字",
-          char: hanzi,
-          pinyin: data.pinyin || "",
-          words: wordsList
-        };
-        renderPresetButtons();
-        renderFlashcard();
-        renderEditorInputs();
-
-        showToast(`「${hanzi}」词组已就绪，正在绘制 5 张水彩配图...`, "success");
-
-        // 并发生成 5 张水彩配图，生成一张显示一张
-        const targetChar = hanzi;
-        await Promise.all(
-          currentCard.words.map(async (item, idx) => {
-            try {
-              const imgUrl = await generateWatercolorImage(item.imagePrompt);
-              if (currentCard.char === targetChar && currentCard.words[idx]) {
-                currentCard.words[idx].imageUrl = imgUrl;
-                currentCard.words[idx].isLoadingImg = false;
-                renderFlashcard();
-              }
-            } catch (err) {
-              if (currentCard.char === targetChar && currentCard.words[idx]) {
-                currentCard.words[idx].isLoadingImg = false;
-                renderFlashcard();
-              }
-            }
-          })
-        );
-
-        if (currentCard.char === targetChar) {
-          showToast(`「${hanzi}」字卡与配图已全部完成！`, "success");
-        }
-      } catch (err) {
-        showToast(`生成失败：${err.message || "请检查网络或引擎配置"}`, "error");
-      } finally {
-        isGenerating = false;
-        setGenerateBtnLoading(false);
+        document.execCommand("copy");
+        showToast("已复制完整 worker.js 代码（含例句与配图接口）！", "success");
+      } catch (e) {
+        showToast("复制失败，请手动复制", "error");
       }
-    }
-
-    // 重绘全部配图
-    async function redrawAllImages() {
-      const targetChar = currentCard.char;
-      if (aiEngine === "cloudflare" && !cfWorkerUrl) {
-        openCfModal();
-        showToast("请先填写 Cloudflare Worker 接口地址", "error");
-        return;
-      }
-
-      showToast(`正在为「${targetChar}」重新绘制全部水彩配图...`, "info");
-      currentCard.words.forEach((w) => { w.isLoadingImg = true; });
-      renderFlashcard();
-
-      await Promise.all(
-        currentCard.words.map(async (item, idx) => {
-          try {
-            const prompt = item.imagePrompt || `minimalist children picture book watercolor illustration of ${item.english}, pure white background, no text`;
-            const imgUrl = await generateWatercolorImage(prompt);
-            if (currentCard.char === targetChar && currentCard.words[idx]) {
-              currentCard.words[idx].imageUrl = imgUrl;
-              currentCard.words[idx].isLoadingImg = false;
-              renderFlashcard();
-            }
-          } catch (err) {
-            if (currentCard.char === targetChar && currentCard.words[idx]) {
-              currentCard.words[idx].isLoadingImg = false;
-              renderFlashcard();
-            }
-          }
-        })
-      );
-      showToast("水彩配图重绘完成", "success");
-    }
-
-    // 重绘单张配图
-    async function redrawSingleImage(idx) {
-      const item = currentCard.words[idx];
-      if (!item) return;
-      if (aiEngine === "cloudflare" && !cfWorkerUrl) {
-        openCfModal();
-        showToast("请先填写 Cloudflare Worker 接口地址", "error");
-        return;
-      }
-
-      const targetChar = currentCard.char;
-      item.isLoadingImg = true;
-      renderFlashcard();
-      showToast(`正在重绘「${item.word}」的配图...`, "info");
-
-      try {
-        const prompt = item.imagePrompt || `minimalist children picture book watercolor illustration of ${item.english}, pure white background, no text`;
-        const imgUrl = await generateWatercolorImage(prompt);
-        if (currentCard.char === targetChar && currentCard.words[idx]) {
-          currentCard.words[idx].imageUrl = imgUrl;
-          currentCard.words[idx].isLoadingImg = false;
-          renderFlashcard();
-          showToast(`「${item.word}」配图重绘成功`, "success");
-        }
-      } catch (err) {
-        if (currentCard.char === targetChar && currentCard.words[idx]) {
-          currentCard.words[idx].isLoadingImg = false;
-          renderFlashcard();
-        }
-        showToast(`重绘失败：${err.message || "请重试"}`, "error");
-      }
-    }
-
-    function setGenerateBtnLoading(loading) {
-      const btn = document.getElementById("btn-generate");
-      const text = document.getElementById("btn-generate-text");
-      btn.disabled = loading;
-      btn.classList.toggle("opacity-75", loading);
-      text.textContent = loading ? "正在生成..." : "一键生成字卡";
+      document.body.removeChild(ta);
     }
 
     // =========================================================================
-    // 4. 界面渲染与手动微调面板
+    // 6. 字卡画布渲染与微调编辑器
     // =========================================================================
     function renderPresetButtons() {
       const container = document.getElementById("preset-buttons");
       container.innerHTML = "";
-      Object.keys(PRESET_CARDS).forEach((ch) => {
-        const isActive = currentCard.char === ch;
+      Object.keys(PRESET_CARDS).forEach((char) => {
+        const isActive = currentCard.mainChar === char;
         const btn = document.createElement("button");
-        btn.onclick = () => selectPreset(ch);
+        btn.type = "button";
+        btn.textContent = char === "日" ? "日 (默认)" : char;
         btn.className = isActive
-          ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-400 cursor-pointer transition"
-          : "px-3 py-1.5 rounded-lg text-xs font-medium bg-[#FAF8F5] hover:bg-amber-50/60 text-[#5C554B] border border-[#E6E0D5] cursor-pointer transition";
-        btn.textContent = ch === "日" ? "日 (默认)" : ch;
+          ? "px-3 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-400 transition cursor-pointer"
+          : "px-3 py-1 rounded-lg text-xs font-medium bg-[#FAF8F5] text-[#5C554B] border border-[#E5DEC9] hover:border-amber-300 transition cursor-pointer";
+        btn.onclick = () => selectPreset(char);
         container.appendChild(btn);
       });
     }
 
-    function selectPreset(ch) {
-      stopAllSpeech();
-      currentCard = JSON.parse(JSON.stringify(PRESET_CARDS[ch]));
-      document.getElementById("hanzi-input").value = ch;
+    function selectPreset(char) {
+      currentCard = JSON.parse(JSON.stringify(PRESET_CARDS[char]));
+      document.getElementById("input-hanzi").value = char;
       renderPresetButtons();
-      renderFlashcard();
+      renderFlashcard(true);
       renderEditorInputs();
-      showToast(`已切换至内置字卡「${ch}」`, "info");
+      showToast(`已切换至「${char}」示例字卡`, "info");
     }
 
-    function renderFlashcard() {
-      document.getElementById("display-title").textContent = currentCard.title || "每日一字";
-      document.getElementById("display-main-char").textContent = currentCard.char || "日";
-      document.getElementById("display-main-pinyin").textContent = currentCard.pinyin || "";
+    function renderFlashcard(refreshWriter = false) {
+      document.getElementById("card-title-display").textContent = currentCard.title || "每日一字";
+      document.getElementById("card-main-char-display").textContent = currentCard.mainChar || "日";
+      document.getElementById("card-main-pinyin-display").textContent = currentCard.mainPinyin || "";
+
+      // 若主字变更或明确要求刷新，则重新初始化 Hanzi Writer 并自动播放笔顺
+      const singleChar = (currentCard.mainChar || "日").trim().charAt(0) || "日";
+      if (refreshWriter || singleChar !== currentWriterChar) {
+        initHanziWriter(singleChar, true);
+      }
 
       const grid = document.getElementById("words-grid");
       grid.innerHTML = "";
 
-      currentCard.words.forEach((item, idx) => {
+      currentCard.words.forEach((w, idx) => {
         const card = document.createElement("div");
         card.id = `word-card-${idx}`;
-        card.dataset.index = idx;
-        card.onclick = () => speakWord(idx);
-        card.title = `点击朗读「${item.word}」`;
-        card.className = "word-card-item relative bg-white rounded-[20px] border border-[#F0EBE1] shadow-[0_5px_18px_rgba(0,0,0,0.035)] px-4 py-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 hover:border-amber-300 hover:shadow-md hover:-translate-y-0.5 group";
+        card.className = "word-card";
+        card.onclick = () => handleWordCardClick(idx);
 
-        let mediaHTML = "";
-        if (item.isLoadingImg) {
-          mediaHTML = `
-            <div class="w-[116px] h-[116px] rounded-2xl skeleton-shimmer flex items-center justify-center mb-3 border border-[#F0EBE1]">
-              <span class="text-sm text-amber-600/80 animate-pulse">绘图中...</span>
-            </div>
-          `;
-        } else if (item.imageUrl) {
-          mediaHTML = `
-            <div class="w-[128px] h-[128px] flex items-center justify-center mb-2.5">
-              <img src="${item.imageUrl}" alt="${escapeAttr(item.word)}" crossorigin="anonymous" class="max-w-full max-h-full object-contain rounded-xl" />
-            </div>
-          `;
-        } else {
-          mediaHTML = `
-            <div class="w-[116px] h-[116px] flex items-center justify-center mb-2.5 leading-none text-[72px]">
-              ${item.emoji || "✨"}
-            </div>
-          `;
-        }
+        const mediaHtml = w.imageUrl
+          ? `<img src="${w.imageUrl}" alt="${escapeHtml(w.hanzi)}" class="w-full h-full object-contain rounded-xl" />`
+          : `<span class="text-[64px] leading-none">${w.emoji || "✨"}</span>`;
+
+        const longWordClass = (w.hanzi && w.hanzi.trim().length > 3) ? " long-word" : "";
 
         card.innerHTML = `
-          <div class="no-export absolute top-3.5 right-4 text-amber-500/45 group-hover:text-amber-600 transition flex items-center">
-            <span id="word-speaker-idle-${idx}" class="text-base">🔊</span>
-            <div id="word-speaker-wave-${idx}" class="sound-wave hidden flex items-end gap-[2.5px] h-4">
-              <span></span><span></span><span></span>
-            </div>
+          <button
+            type="button"
+            onclick="event.stopPropagation(); speakSingleWord(${idx})"
+            class="speaker-btn absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#FAF8F5] hover:bg-amber-100 text-amber-700 flex items-center justify-center text-sm transition cursor-pointer"
+            title="仅朗读词语"
+          >🔊</button>
+          <div class="word-img-box">
+            ${mediaHtml}
           </div>
-          ${mediaHTML}
-          <div class="text-[#6B655E] tracking-wide leading-tight mb-1 truncate max-w-full text-[19px]">
-            ${escapeHtml(item.pinyin)}
-          </div>
-          <div class="font-kaiti font-semibold text-[#2C2C2C] tracking-wider leading-tight mb-1.5 truncate max-w-full text-[36px]">
-            ${escapeHtml(item.word)}
-          </div>
-          <div class="text-[#888888] leading-tight truncate max-w-full px-2 text-[16px]">
-            (${escapeHtml(item.english)})
-          </div>
+          <div class="word-pinyin">${escapeHtml(w.pinyin || "")}</div>
+          <div class="word-hanzi${longWordClass}">${escapeHtml(w.hanzi || "")}</div>
+          <div class="word-en">(${escapeHtml(w.en || "")})</div>
+          <span class="card-sentence-hint">📖 点击学例句与场景图</span>
         `;
         grid.appendChild(card);
       });
@@ -1113,261 +1401,733 @@
 
     function toggleEditorPanel() {
       const body = document.getElementById("editor-panel-body");
-      const chevron = document.getElementById("editor-chevron");
+      const arrow = document.getElementById("editor-arrow");
       const isHidden = body.classList.toggle("hidden");
-      chevron.style.transform = isHidden ? "rotate(0deg)" : "rotate(180deg)";
+      arrow.style.transform = isHidden ? "rotate(0deg)" : "rotate(180deg)";
     }
 
     function renderEditorInputs() {
       document.getElementById("edit-title").value = currentCard.title || "";
-      document.getElementById("edit-main-pinyin").value = currentCard.pinyin || "";
+      document.getElementById("edit-main-char").value = currentCard.mainChar || "";
+      document.getElementById("edit-main-pinyin").value = currentCard.mainPinyin || "";
 
-      const list = document.getElementById("edit-words-list");
+      const list = document.getElementById("editor-words-list");
       list.innerHTML = "";
-
-      currentCard.words.forEach((item, idx) => {
-        const block = document.createElement("div");
-        block.className = "p-3 rounded-xl bg-[#FAF8F5] border border-[#EFECE6] space-y-2";
-        block.innerHTML = `
+      currentCard.words.forEach((w, idx) => {
+        const box = document.createElement("div");
+        box.className = "p-3 rounded-xl bg-[#FAF8F5] border border-[#EBE5DA] space-y-2";
+        box.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-[#5C554B]">词组 ${idx + 1}</span>
+            <span class="text-[11px] font-bold text-amber-800">词组 ${idx + 1}</span>
             <div class="flex items-center gap-1.5">
-              <button onclick="redrawSingleImage(${idx})" class="px-2 py-1 rounded-md bg-white hover:bg-amber-50 text-amber-700 border border-[#E6E0D5] text-[11px] font-medium transition cursor-pointer">
+              <button type="button" onclick="redrawSingleImage(${idx})" class="text-[11px] px-2 py-0.5 rounded-md bg-white border border-[#E5DEC9] hover:border-amber-400 text-[#5C554B] cursor-pointer">
                 🎨 重绘
               </button>
-              <label class="px-2 py-1 rounded-md bg-white hover:bg-[#F3EFE8] text-[#5C554B] border border-[#E6E0D5] text-[11px] font-medium transition cursor-pointer">
-                📁 上传图
+              <label class="text-[11px] px-2 py-0.5 rounded-md bg-white border border-[#E5DEC9] hover:border-amber-400 text-[#5C554B] cursor-pointer">
+                📁 上传
                 <input type="file" accept="image/*" class="hidden" onchange="handleUploadImage(${idx}, this)" />
               </label>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <input type="text" value="${escapeAttr(item.word)}" placeholder="中文词组" oninput="updateWordField(${idx}, 'word', this.value)" class="px-2 py-1 text-xs bg-white border border-[#E6E0D5] rounded-lg focus:outline-none focus:border-amber-500" />
-            <input type="text" value="${escapeAttr(item.pinyin)}" placeholder="拼音" oninput="updateWordField(${idx}, 'pinyin', this.value)" class="px-2 py-1 text-xs bg-white border border-[#E6E0D5] rounded-lg focus:outline-none focus:border-amber-500" />
+          <div class="grid grid-cols-2 gap-1.5">
+            <input type="text" value="${escapeAttr(w.hanzi)}" placeholder="词组" oninput="updateWordField(${idx}, 'hanzi', this.value)" class="px-2 py-1 text-xs rounded-lg bg-white border border-[#E5DEC9] outline-none focus:border-amber-500 font-kaiti font-bold" />
+            <input type="text" value="${escapeAttr(w.pinyin)}" placeholder="拼音" oninput="updateWordField(${idx}, 'pinyin', this.value)" class="px-2 py-1 text-xs rounded-lg bg-white border border-[#E5DEC9] outline-none focus:border-amber-500" />
           </div>
-          <input type="text" value="${escapeAttr(item.english)}" placeholder="英文释义" oninput="updateWordField(${idx}, 'english', this.value)" class="w-full px-2 py-1 text-xs bg-white border border-[#E6E0D5] rounded-lg focus:outline-none focus:border-amber-500" />
+          <input type="text" value="${escapeAttr(w.en)}" placeholder="英文注释" oninput="updateWordField(${idx}, 'en', this.value)" class="w-full px-2 py-1 text-xs rounded-lg bg-white border border-[#E5DEC9] outline-none focus:border-amber-500" />
+          <input type="text" value="${escapeAttr(w.sentence || "")}" placeholder="教学例句（中文）" oninput="updateWordField(${idx}, 'sentence', this.value)" class="w-full px-2 py-1 text-xs rounded-lg bg-white border border-[#E5DEC9] outline-none focus:border-amber-500" />
         `;
-        list.appendChild(block);
+        list.appendChild(box);
       });
     }
 
-    function updateCardMeta() {
-      currentCard.title = document.getElementById("edit-title").value;
-      currentCard.pinyin = document.getElementById("edit-main-pinyin").value;
-      renderFlashcard();
-    }
-
-    function updateWordField(idx, field, value) {
-      if (currentCard.words[idx]) {
-        currentCard.words[idx][field] = value;
-        renderFlashcard();
+    function updateCardMeta(field, val) {
+      currentCard[field] = val;
+      if (field === "mainChar") {
+        renderPresetButtons();
+        renderFlashcard(true);
+      } else {
+        renderFlashcard(false);
       }
     }
 
-    function handleUploadImage(idx, inputEl) {
-      const file = inputEl.files?.[0];
+    function updateWordField(index, field, val) {
+      currentCard.words[index][field] = val;
+      if (field === "sentence") {
+        currentCard.words[index].sentenceImg = "";
+        currentCard.words[index].sentenceImgText = "";
+      }
+      renderFlashcard(false);
+      if (activeModalWordIndex === index) {
+        renderSentenceModalContent(index);
+      }
+    }
+
+    function handleUploadImage(index, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        if (currentCard.words[idx]) {
-          currentCard.words[idx].imageUrl = e.target.result;
-          currentCard.words[idx].isLoadingImg = false;
-          renderFlashcard();
-          showToast(`已替换「${currentCard.words[idx].word}」的本地配图`, "success");
-        }
+        currentCard.words[index].imageUrl = e.target.result;
+        renderFlashcard(false);
+        if (activeModalWordIndex === index) renderSentenceModalContent(index);
+        showToast(`已为「${currentCard.words[index].hanzi}」更换本地配图`, "success");
       };
       reader.readAsDataURL(file);
     }
 
     // =========================================================================
-    // 5. Web Speech API 慢速普通话点读与依次朗读
+    // 7. 例句教学弹窗逻辑 (Sentence Teaching Modal + 16:9 场景配图)
+    // =========================================================================
+    function isAiConfigured() {
+      return (aiEngine === "google" && !!googleApiKey) || (aiEngine === "cloudflare" && !!cfWorkerUrl);
+    }
+
+    function handleWordCardClick(index) {
+      speakSingleWord(index);
+      openSentenceModal(index);
+    }
+
+    function openSentenceModal(index) {
+      activeModalWordIndex = index;
+      setSentenceHiddenState(false);
+      renderSentenceModalContent(index);
+      document.getElementById("sentence-modal").classList.remove("hidden");
+      ensureSentenceImage(index, false);
+    }
+
+    function closeSentenceModal() {
+      activeModalWordIndex = null;
+      document.getElementById("sentence-modal").classList.add("hidden");
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      clearAllSpeakingHighlights();
+    }
+
+    function switchModalWord(delta) {
+      if (activeModalWordIndex === null) return;
+      const len = currentCard.words.length;
+      const nextIdx = (activeModalWordIndex + delta + len) % len;
+      activeModalWordIndex = nextIdx;
+      setSentenceHiddenState(false);
+      renderSentenceModalContent(nextIdx);
+      speakModalWord();
+      ensureSentenceImage(nextIdx, false);
+    }
+
+    function toggleHideSentence() {
+      setSentenceHiddenState(!isSentenceHidden);
+    }
+
+    function setSentenceHiddenState(hidden) {
+      isSentenceHidden = hidden;
+      const wrapper = document.getElementById("modal-sentence-text-wrapper");
+      const hint = document.getElementById("modal-sentence-hidden-hint");
+      const btn = document.getElementById("btn-toggle-hide-sentence");
+      const icon = document.getElementById("hide-sentence-icon");
+      const label = document.getElementById("hide-sentence-label");
+
+      if (hidden) {
+        wrapper.classList.remove("sentence-text-clear");
+        wrapper.classList.add("sentence-text-blur");
+        hint.classList.remove("hidden");
+        btn.className = "px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 border border-amber-600 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer";
+        icon.textContent = "👁️";
+        label.textContent = "显示句子";
+      } else {
+        wrapper.classList.remove("sentence-text-blur");
+        wrapper.classList.add("sentence-text-clear");
+        hint.classList.add("hidden");
+        btn.className = "px-3 py-2 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer";
+        icon.textContent = "🙈";
+        label.textContent = "遮挡句子";
+      }
+    }
+
+    function setSentenceImageUI(mode, imgSrc = "") {
+      const imgEl = document.getElementById("modal-sentence-img");
+      const loadingEl = document.getElementById("modal-sentence-img-loading");
+      const emptyEl = document.getElementById("modal-sentence-img-empty");
+      const actionsEl = document.getElementById("modal-sentence-img-actions");
+
+      imgEl.classList.toggle("hidden", mode !== "image");
+      loadingEl.classList.toggle("hidden", mode !== "loading");
+      emptyEl.classList.toggle("hidden", mode !== "empty");
+      actionsEl.classList.toggle("hidden", mode === "empty" || mode === "loading");
+
+      if (mode === "image" && imgSrc) {
+        imgEl.src = imgSrc;
+      }
+    }
+
+    function goToConfigureAi() {
+      closeSentenceModal();
+      if (sidebarCollapsed) {
+        toggleSidebar();
+      }
+      setTimeout(() => {
+        const targetInput = aiEngine === "google"
+          ? document.getElementById("input-google-key")
+          : document.getElementById("input-cf-url");
+        if (targetInput) {
+          targetInput.scrollIntoView({ behavior: "smooth", block: "center" });
+          targetInput.focus();
+        }
+        showToast("请在此填入免费 AI 密钥或接口地址，保存后即可自动生图", "info");
+      }, 340);
+    }
+
+    function handleUploadSentenceImage(inputEl) {
+      if (activeModalWordIndex === null) return;
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const idx = activeModalWordIndex;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const word = currentCard.words[idx];
+        if (!word) return;
+        word.sentenceImg = e.target.result;
+        word.sentenceImgText = word.sentence || "";
+        if (activeModalWordIndex === idx) {
+          setSentenceImageUI("image", word.sentenceImg);
+        }
+        showToast("已上传本地例句场景图！", "success");
+      };
+      reader.readAsDataURL(file);
+      inputEl.value = "";
+    }
+
+    function redrawCurrentSentenceImage() {
+      if (activeModalWordIndex === null) return;
+      if (!isAiConfigured()) {
+        setSentenceImageUI("empty");
+        showToast("请先配置免费的 Google API Key 或 Cloudflare 接口", "warn");
+        return;
+      }
+      ensureSentenceImage(activeModalWordIndex, true);
+    }
+
+    async function generateSceneSvgDataUrl(word) {
+      const svgPrompt = `Create a warm, charming, children's picture book style 16:9 landscape SVG scene illustration depicting the meaning of this sentence:
+Chinese: "${word.sentence}"
+English: "${word.sentenceEn || ""}"
+Focus word: "${word.hanzi}" (${word.en || ""})
+
+Strict Rules:
+1. Return ONLY raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">...</svg> code, no markdown fences, no explanation.
+2. Complete 16:9 landscape composition with soft background sky/room/scenery, rounded friendly shapes, and warm pastel picture-book colors.
+3. Strictly NO text, NO Chinese characters, NO English letters, NO numbers anywhere inside the SVG.`;
+      const raw = await callGoogleTextApi(svgPrompt, false);
+      const match = raw.match(/<svg[\s\S]*?<\/svg>/i);
+      if (!match) throw new Error("场景 SVG 生成失败");
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(match[0]);
+    }
+
+    async function generateSceneImageForSentence(word) {
+      const scenePrompt = `Warm minimalist children's picture book watercolor illustration in 16:9 widescreen landscape composition, depicting the scene: "${word.sentenceEn || word.sentence}" (featuring ${word.en || word.hanzi}). Soft pastel warm colors, cozy storytelling atmosphere, strictly no text, no letters, no words, no numbers.`;
+
+      if (aiEngine === "google") {
+        if (googleImgMode === "svg") {
+          return { imageUrl: await generateSceneSvgDataUrl(word), fellBack: false };
+        }
+        try {
+          return { imageUrl: await generateGoogleNativeImage(scenePrompt), fellBack: false };
+        } catch (err) {
+          return { imageUrl: await generateSceneSvgDataUrl(word), fellBack: true };
+        }
+      } else {
+        const resp = await fetch(cfWorkerUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "image", prompt: scenePrompt })
+        });
+        if (!resp.ok) throw new Error(`场景配图请求失败 (${resp.status})`);
+        const data = await resp.json();
+        if (!data.image) throw new Error("Worker 未返回场景图片数据");
+        return { imageUrl: `data:image/png;base64,${data.image}`, fellBack: false };
+      }
+    }
+
+    async function ensureSentenceImage(index, force = false) {
+      const word = currentCard.words[index];
+      if (!word) return;
+
+      const targetSentence = word.sentence || "";
+      if (!force && word.sentenceImg && word.sentenceImgText === targetSentence) {
+        if (activeModalWordIndex === index) {
+          setSentenceImageUI("image", word.sentenceImg);
+        }
+        return;
+      }
+
+      if (!isAiConfigured()) {
+        if (activeModalWordIndex === index) {
+          setSentenceImageUI("empty");
+        }
+        return;
+      }
+
+      if (activeModalWordIndex === index) {
+        setSentenceImageUI("loading");
+      }
+
+      try {
+        const res = await generateSceneImageForSentence(word);
+        if (currentCard.words[index] && (currentCard.words[index].sentence || "") === targetSentence) {
+          currentCard.words[index].sentenceImg = res.imageUrl;
+          currentCard.words[index].sentenceImgText = targetSentence;
+
+          if (activeModalWordIndex === index) {
+            setSentenceImageUI("image", res.imageUrl);
+          }
+          if (res.fellBack) {
+            showToast("原生生图受限，已自动降级为免费绘本风 16:9 SVG 场景图", "warn");
+          }
+        }
+      } catch (err) {
+        console.warn("例句场景配图生成失败:", err);
+        if (activeModalWordIndex === index) {
+          setSentenceImageUI("empty");
+          showToast(`场景配图生成失败：${err.message}`, "error");
+        }
+      }
+    }
+
+    function renderSentenceModalContent(index) {
+      const w = currentCard.words[index];
+      if (!w) return;
+
+      const mediaEl = document.getElementById("modal-word-media");
+      mediaEl.innerHTML = w.imageUrl
+        ? `<img src="${w.imageUrl}" alt="${escapeHtml(w.hanzi)}" class="w-full h-full object-contain p-1" />`
+        : `<span>${w.emoji || "✨"}</span>`;
+
+      document.getElementById("modal-word-pinyin").textContent = w.pinyin || "";
+      document.getElementById("modal-word-hanzi").textContent = w.hanzi || "";
+      document.getElementById("modal-word-en").textContent = w.en ? `(${w.en})` : "";
+
+      const sentenceText = w.sentence || `我们可以用「${w.hanzi}」来造一个句子。`;
+      document.getElementById("modal-sentence-pinyin").textContent = w.sentencePinyin || "";
+      document.getElementById("modal-sentence-hanzi").innerHTML = highlightTargetWord(sentenceText, w.hanzi);
+      document.getElementById("modal-sentence-en").textContent = w.sentenceEn || "";
+    }
+
+    function highlightTargetWord(sentence, word) {
+      const safeSentence = escapeHtml(sentence);
+      if (!word) return safeSentence;
+      const safeWord = escapeHtml(word);
+      const regex = new RegExp(safeWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+      return safeSentence.replace(regex, `<span class="sentence-highlight">${safeWord}</span>`);
+    }
+
+    function speakModalWord() {
+      if (activeModalWordIndex === null) return;
+      const w = currentCard.words[activeModalWordIndex];
+      if (w) speakText(w.hanzi);
+    }
+
+    function speakModalSentence() {
+      if (activeModalWordIndex === null) return;
+      const w = currentCard.words[activeModalWordIndex];
+      if (!w) return;
+      const box = document.getElementById("modal-sentence-box");
+      box.classList.add("speaking-active");
+      speakText(w.sentence || w.hanzi, () => {
+        box.classList.remove("speaking-active");
+      });
+    }
+
+    async function regenerateModalSentence() {
+      if (activeModalWordIndex === null) return;
+      const idx = activeModalWordIndex;
+      const w = currentCard.words[idx];
+      if (!w) return;
+
+      if (!validateAiConfig()) return;
+
+      const btn = document.getElementById("btn-modal-ai-sentence");
+      const label = document.getElementById("btn-ai-sentence-text");
+      btn.disabled = true;
+      label.textContent = "生成中...";
+
+      try {
+        let result;
+        if (aiEngine === "google") {
+          const prompt = `请为汉语词语「${w.hanzi}」（英文：${w.en || ""}）造一个生动、贴近学生日常生活的全新中文教学例句，不要和原句「${w.sentence || ""}」重复。
+请严格只返回如下 JSON 格式，不要输出任何多余文字：
+{
+  "sentence": "包含「${w.hanzi}」的自然中文例句（10~18字）",
+  "sentencePinyin": "整句带声调的规范汉语拼音",
+  "sentenceEn": "Natural English translation of the sentence"
+}`;
+          const raw = await callGoogleTextApi(prompt, true);
+          result = parseJsonSafely(raw);
+        } else {
+          const resp = await fetch(cfWorkerUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "sentence", word: w.hanzi, oldSentence: w.sentence || "" })
+          });
+          if (!resp.ok) throw new Error(`Worker 请求失败 (${resp.status})`);
+          result = await resp.json();
+        }
+
+        if (!result.sentence) throw new Error("未返回有效例句");
+        currentCard.words[idx].sentence = result.sentence;
+        currentCard.words[idx].sentencePinyin = result.sentencePinyin || "";
+        currentCard.words[idx].sentenceEn = result.sentenceEn || "";
+        currentCard.words[idx].sentenceImg = "";
+        currentCard.words[idx].sentenceImgText = "";
+
+        renderSentenceModalContent(idx);
+        renderEditorInputs();
+        showToast("已为你换了一句新例句，正在绘制新场景图...", "success");
+        speakModalSentence();
+        ensureSentenceImage(idx, true);
+      } catch (err) {
+        showToast(`换句失败：${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+        label.textContent = "AI 换一句";
+      }
+    }
+
+    // =========================================================================
+    // 8. AI 字卡与配图生成核心逻辑 (Google Key & Cloudflare Workers AI)
+    // =========================================================================
+    function validateAiConfig() {
+      if (aiEngine === "google" && !googleApiKey) {
+        showToast("请先在左侧填入免费的 Google Gemini API Key", "warn");
+        return false;
+      }
+      if (aiEngine === "cloudflare" && !cfWorkerUrl) {
+        showToast("请先在左侧填入 Cloudflare Worker 接口地址", "warn");
+        return false;
+      }
+      return true;
+    }
+
+    async function handleGenerateCard() {
+      const charInput = document.getElementById("input-hanzi").value.trim();
+      const targetChar = charInput.charAt(0);
+      if (!targetChar) {
+        showToast("请输入一个汉字", "warn");
+        return;
+      }
+      if (!validateAiConfig()) return;
+
+      setGenerateBtnLoading(true);
+      showToast(`正在使用 ${aiEngine === "google" ? "Google Gemini" : "Cloudflare"} 生成「${targetChar}」字卡与例句...`, "info");
+
+      try {
+        let data;
+        if (aiEngine === "google") {
+          const prompt = `你是一位专业的小学语文与对外汉语老师。请为汉字「${targetChar}」生成 1 份识字卡片数据，包含 5 个最常用、适合儿童/学习者的词组，每个词组都附带一句贴近日常生活的完整教学例句。
+严格只返回以下 JSON 格式（不要包含 Markdown 标记以外的多余文本）：
+{
+  "mainPinyin": "主字带声调拼音",
+  "words": [
+    {
+      "hanzi": "词组（2~3字）",
+      "pinyin": "带声调拼音",
+      "en": "concise English meaning",
+      "emoji": "1个最贴切的Emoji",
+      "imagePrompt": "simple English prompt for a cute watercolor children's book icon",
+      "sentence": "包含该词组的生动中文例句（10~18字）",
+      "sentencePinyin": "整句带声调拼音",
+      "sentenceEn": "Natural English translation"
+    }
+  ]
+}`;
+          const raw = await callGoogleTextApi(prompt, true);
+          data = parseJsonSafely(raw);
+        } else {
+          const resp = await fetch(cfWorkerUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "words", char: targetChar })
+          });
+          if (!resp.ok) throw new Error(`Worker 请求失败 (${resp.status})`);
+          data = await resp.json();
+        }
+
+        if (!data || !Array.isArray(data.words) || data.words.length === 0) {
+          throw new Error("AI 返回的数据格式不完整");
+        }
+
+        currentCard = {
+          title: currentCard.title || "每日一字",
+          mainChar: targetChar,
+          mainPinyin: data.mainPinyin || "",
+          words: data.words.slice(0, 5).map((w) => ({
+            hanzi: w.hanzi || targetChar,
+            pinyin: w.pinyin || "",
+            en: w.en || "",
+            emoji: w.emoji || "✨",
+            imagePrompt: w.imagePrompt || w.en || w.hanzi,
+            imageUrl: "",
+            sentence: w.sentence || `我们可以用「${w.hanzi || targetChar}」来造句。`,
+            sentencePinyin: w.sentencePinyin || "",
+            sentenceEn: w.sentenceEn || "",
+            sentenceImg: "",
+            sentenceImgText: ""
+          }))
+        };
+
+        renderPresetButtons();
+        renderFlashcard(true);
+        renderEditorInputs();
+        showToast(`「${targetChar}」词组与例句已生成，正在绘制 5 张配图...`, "success");
+
+        // 并发生成 5 张配图，出一张显示一张
+        await Promise.allSettled(currentCard.words.map((_, idx) => redrawSingleImage(idx, true)));
+        showToast(`「${targetChar}」全部配图绘制完成！`, "success");
+      } catch (err) {
+        showToast(`生成失败：${err.message}`, "error");
+      } finally {
+        setGenerateBtnLoading(false);
+      }
+    }
+
+    async function redrawAllImages() {
+      if (!validateAiConfig()) return;
+      showToast("正在 AI 重绘全部 5 张配图...", "info");
+      await Promise.allSettled(currentCard.words.map((_, idx) => redrawSingleImage(idx, true)));
+      showToast("全部配图重绘完成！", "success");
+    }
+
+    async function redrawSingleImage(index, silent = false) {
+      if (!validateAiConfig()) return;
+      const w = currentCard.words[index];
+      if (!w) return;
+      if (!silent) showToast(`正在重绘「${w.hanzi}」配图...`, "info");
+
+      const promptDesc = w.imagePrompt || w.en || w.hanzi;
+
+      try {
+        if (aiEngine === "google") {
+          if (googleImgMode === "svg") {
+            w.imageUrl = await generateGoogleSvgDataUrl(w.hanzi, promptDesc);
+          } else {
+            try {
+              w.imageUrl = await generateGoogleNativeImage(
+                `Minimalist cute children's picture book watercolor illustration of "${promptDesc}", centered single object, soft pastel colors, pure white background, no text, no letters.`
+              );
+            } catch (nativeErr) {
+              w.imageUrl = await generateGoogleSvgDataUrl(w.hanzi, promptDesc);
+              if (!silent) showToast("原生生图受限，已自动降级为免费绘本风 SVG 插画", "warn");
+            }
+          }
+        } else {
+          const resp = await fetch(cfWorkerUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "image",
+              prompt: `Minimalist cute children's picture book watercolor icon of ${promptDesc}, centered, soft warm colors, pure white background, no text`
+            })
+          });
+          if (!resp.ok) throw new Error(`配图请求失败 (${resp.status})`);
+          const data = await resp.json();
+          if (!data.image) throw new Error("Worker 未返回图片数据");
+          w.imageUrl = `data:image/png;base64,${data.image}`;
+        }
+
+        renderFlashcard(false);
+        if (activeModalWordIndex === index) renderSentenceModalContent(index);
+        if (!silent) showToast(`「${w.hanzi}」配图已更新！`, "success");
+      } catch (err) {
+        if (!silent) showToast(`「${w.hanzi}」配图失败：${err.message}`, "error");
+      }
+    }
+
+    // Google 文本接口（内置 gemini-3.5-flash-lite → gemini-3.8-flash 自动回退）
+    async function callGoogleTextApi(prompt, expectJson = false) {
+      let lastError = null;
+      for (const model of GOOGLE_TEXT_MODELS) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(googleApiKey)}`;
+          const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: expectJson ? { responseMimeType: "application/json" } : {}
+          };
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!resp.ok) {
+            const errBody = await resp.json().catch(() => ({}));
+            throw new Error(errBody?.error?.message || `HTTP ${resp.status}`);
+          }
+          const json = await resp.json();
+          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("模型返回空内容");
+          return text;
+        } catch (err) {
+          lastError = err;
+          console.warn(`模型 ${model} 调用失败，尝试回退:`, err.message);
+        }
+      }
+      throw lastError || new Error("Google API 调用失败");
+    }
+
+    async function generateGoogleSvgDataUrl(hanzi, desc) {
+      const svgPrompt = `Create a cute, minimalist children's picture book style SVG icon for "${hanzi}" (${desc}).
+Rules:
+1. Return ONLY raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">...</svg> code, no markdown fences, no explanation.
+2. Use warm, soft pastel colors, rounded shapes, clean composition centered in 120x120.
+3. Strictly NO text, NO letters, NO Chinese characters inside the SVG.`;
+      const raw = await callGoogleTextApi(svgPrompt, false);
+      const match = raw.match(/<svg[\s\S]*?<\/svg>/i);
+      if (!match) throw new Error("SVG 生成格式异常");
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(match[0]);
+    }
+
+    async function generateGoogleNativeImage(imagePrompt) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GOOGLE_IMAGE_MODEL}:generateContent?key=${encodeURIComponent(googleApiKey)}`;
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: imagePrompt }] }],
+          generationConfig: { responseModalities: ["IMAGE"] }
+        })
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const json = await resp.json();
+      const parts = json?.candidates?.[0]?.content?.parts || [];
+      const imgPart = parts.find((p) => p.inlineData && p.inlineData.data);
+      if (!imgPart) throw new Error("未返回原生图片数据");
+      return `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
+    }
+
+    // =========================================================================
+    // 9. 普通话慢速语音朗读 (Web Speech API)
     // =========================================================================
     function getSpeechRate() {
-      return parseFloat(document.getElementById("speech-rate").value) || 0.65;
+      const sel = document.getElementById("speech-rate-select");
+      return sel ? parseFloat(sel.value) || 0.65 : 0.65;
+    }
+
+    function speakText(text, onEnd) {
+      if (!("speechSynthesis" in window)) {
+        showToast("当前浏览器不支持语音朗读", "warn");
+        if (onEnd) onEnd();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "zh-CN";
+      utter.rate = getSpeechRate();
+      utter.onend = () => { if (onEnd) onEnd(); };
+      utter.onerror = () => { if (onEnd) onEnd(); };
+      window.speechSynthesis.speak(utter);
     }
 
     function clearAllSpeakingHighlights() {
-      document.getElementById("card-main")?.classList.remove("speaking-active");
-      document.getElementById("main-speaker-idle")?.classList.remove("hidden");
-      document.getElementById("main-speaker-wave")?.classList.add("hidden");
-
-      currentCard.words.forEach((_, idx) => {
-        document.getElementById(`word-card-${idx}`)?.classList.remove("speaking-active");
-        document.getElementById(`word-speaker-idle-${idx}`)?.classList.remove("hidden");
-        document.getElementById(`word-speaker-wave-${idx}`)?.classList.add("hidden");
-      });
+      document.querySelectorAll(".speaking-active").forEach((el) => el.classList.remove("speaking-active"));
     }
 
-    function setSpeakingHighlight(type, idx = -1) {
-      clearAllSpeakingHighlights();
-      if (type === "main") {
-        document.getElementById("card-main")?.classList.add("speaking-active");
-        document.getElementById("main-speaker-idle")?.classList.add("hidden");
-        document.getElementById("main-speaker-wave")?.classList.remove("hidden");
-      } else if (type === "word" && idx >= 0) {
-        document.getElementById(`word-card-${idx}`)?.classList.add("speaking-active");
-        document.getElementById(`word-speaker-idle-${idx}`)?.classList.add("hidden");
-        document.getElementById(`word-speaker-wave-${idx}`)?.classList.remove("hidden");
-      }
-    }
-
-    function speakTextPromise(text) {
-      return new Promise((resolve) => {
-        if (!("speechSynthesis" in window)) {
-          showToast("当前浏览器不支持语音朗读功能", "error");
-          resolve();
-          return;
-        }
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "zh-CN";
-        utter.rate = getSpeechRate();
-        utter.pitch = 1.0;
-
-        const voices = window.speechSynthesis.getVoices();
-        const zhVoice = voices.find((v) => v.lang.includes("zh-CN") || v.lang.includes("zh_CN")) || voices.find((v) => v.lang.startsWith("zh"));
-        if (zhVoice) utter.voice = zhVoice;
-
-        utter.onend = () => resolve();
-        utter.onerror = () => resolve();
-        window.speechSynthesis.speak(utter);
-      });
-    }
-
-    function stopAllSpeech() {
-      readAllCancelToken++;
+    function speakMainChar() {
       isReadingAll = false;
-      updateReadAllButtonUI();
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
       clearAllSpeakingHighlights();
+      const el = document.getElementById("main-char-card");
+      el.classList.add("speaking-active");
+      speakText(currentCard.mainChar, () => el.classList.remove("speaking-active"));
     }
 
-    async function speakMainChar() {
-      stopAllSpeech();
-      setSpeakingHighlight("main");
-      await speakTextPromise(currentCard.char);
+    function speakSingleWord(index) {
+      isReadingAll = false;
       clearAllSpeakingHighlights();
+      const el = document.getElementById(`word-card-${index}`);
+      if (el) el.classList.add("speaking-active");
+      speakText(currentCard.words[index].hanzi, () => {
+        if (el) el.classList.remove("speaking-active");
+      });
     }
 
-    async function speakWord(idx) {
-      stopAllSpeech();
-      const item = currentCard.words[idx];
-      if (!item) return;
-      setSpeakingHighlight("word", idx);
-      await speakTextPromise(item.word);
-      clearAllSpeakingHighlights();
-    }
-
-    async function toggleReadAll() {
+    async function readAllSequence() {
       if (isReadingAll) {
-        stopAllSpeech();
+        isReadingAll = false;
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        clearAllSpeakingHighlights();
         return;
       }
-      stopAllSpeech();
       isReadingAll = true;
-      const token = ++readAllCancelToken;
-      updateReadAllButtonUI();
+      const items = [
+        { text: currentCard.mainChar, elId: "main-char-card" },
+        ...currentCard.words.map((w, idx) => ({ text: w.hanzi, elId: `word-card-${idx}` }))
+      ];
 
-      setSpeakingHighlight("main");
-      await speakTextPromise(currentCard.char);
-      if (token !== readAllCancelToken) return;
-      await sleep(350);
-
-      for (let i = 0; i < currentCard.words.length; i++) {
-        if (token !== readAllCancelToken) return;
-        setSpeakingHighlight("word", i);
-        await speakTextPromise(currentCard.words[i].word);
-        if (token !== readAllCancelToken) return;
-        await sleep(350);
+      for (const item of items) {
+        if (!isReadingAll) break;
+        clearAllSpeakingHighlights();
+        const el = document.getElementById(item.elId);
+        if (el) el.classList.add("speaking-active");
+        await new Promise((resolve) => speakText(item.text, resolve));
+        await new Promise((r) => setTimeout(r, 320));
       }
-
-      isReadingAll = false;
-      updateReadAllButtonUI();
       clearAllSpeakingHighlights();
-    }
-
-    function updateReadAllButtonUI() {
-      const icon = document.getElementById("read-all-icon");
-      const text = document.getElementById("read-all-text");
-      if (isReadingAll) {
-        icon.textContent = "⏹️";
-        text.textContent = "停止朗读";
-      } else {
-        icon.textContent = "🔊";
-        text.textContent = "依次朗读全部";
-      }
+      isReadingAll = false;
     }
 
     // =========================================================================
-    // 6. 高清 PNG 导出（基于 1280×720 原尺寸 2 倍导出 2560×1440）
+    // 10. 高清纯净 PNG 导出 (2560x1440)
     // =========================================================================
-    async function exportFlashcardPNG() {
+    async function exportHighResPng() {
       const canvasEl = document.getElementById("flashcard-canvas");
-      const scalerEl = document.getElementById("flashcard-scaler");
-      const btn = document.getElementById("btn-export-png");
-      if (!canvasEl || !scalerEl || typeof html2canvas === "undefined") {
-        showToast("导出组件加载中，请稍后再试", "error");
-        return;
-      }
-
-      stopAllSpeech();
-      btn.disabled = true;
-      canvasEl.classList.add("exporting-mode");
-      showToast("正在生成 2560×1440 超清 PNG 图片...", "info");
-
-      const prevTransition = scalerEl.style.transition;
-      const prevTransform = scalerEl.style.transform;
+      const prevTransform = canvasEl.style.transform;
+      showToast("正在生成 2560×1440 高清纯净 PNG...", "info");
 
       try {
-        scalerEl.style.transition = "none";
-        scalerEl.style.transform = "scale(1)";
-        await sleep(60);
+        canvasEl.classList.add("exporting");
+        canvasEl.style.transform = "scale(1)";
+        await new Promise((r) => setTimeout(r, 80));
 
-        const renderedCanvas = await html2canvas(canvasEl, {
+        const rendered = await html2canvas(canvasEl, {
           scale: 2,
-          width: 1280,
-          height: 720,
           useCORS: true,
           backgroundColor: "#FAF8F5",
-          logging: false
+          width: 1280,
+          height: 720
         });
 
         const link = document.createElement("a");
-        link.download = `每日一字-${currentCard.char || "字卡"}.png`;
-        link.href = renderedCanvas.toDataURL("image/png", 1.0);
+        link.download = `每日一字_${currentCard.mainChar || "字卡"}.png`;
+        link.href = rendered.toDataURL("image/png");
         link.click();
-
-        showToast(`已导出「每日一字-${currentCard.char}.png」(2560×1440)`, "success");
+        showToast("高清 PNG 已开始下载！", "success");
       } catch (err) {
-        showToast("导出图片失败，请重试", "error");
+        showToast(`导出失败：${err.message}`, "error");
       } finally {
-        scalerEl.style.transform = prevTransform;
-        requestAnimationFrame(() => {
-          scalerEl.style.transition = prevTransition;
-        });
-        canvasEl.classList.remove("exporting-mode");
-        btn.disabled = false;
+        canvasEl.classList.remove("exporting");
+        canvasEl.style.transform = prevTransform;
       }
     }
 
     // =========================================================================
-    // 7. 工具函数与 Toast 通知
+    // 11. 通用工具函数
     // =========================================================================
-    function sleep(ms) {
-      return new Promise((resolve) => setTimeout(resolve, ms));
+    function setGenerateBtnLoading(loading) {
+      const btn = document.getElementById("btn-generate");
+      const text = document.getElementById("btn-generate-text");
+      btn.disabled = loading;
+      text.textContent = loading ? "正在生成..." : "一键生成字卡";
+    }
+
+    function parseJsonSafely(text) {
+      const cleaned = text.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
+      const match = cleaned.match(/\{[\s\S]*\}/);
+      return JSON.parse(match ? match[0] : cleaned);
     }
 
     function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
     function escapeAttr(str) {
-      return String(str || "").replace(/"/g, "&quot;");
+      return escapeHtml(str);
     }
 
     function showToast(message, type = "info") {
@@ -1375,10 +2135,11 @@
       const toast = document.createElement("div");
       const colors = {
         info: "bg-[#2C2C2C] text-white",
-        success: "bg-emerald-700 text-white",
+        success: "bg-emerald-600 text-white",
+        warn: "bg-amber-600 text-white",
         error: "bg-rose-600 text-white"
       };
-      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs lg:text-sm font-medium shadow-lg transition-all duration-300 opacity-0 translate-y-2 ${colors[type] || colors.info}`;
+      toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold max-w-xs transition-all duration-300 opacity-0 translate-y-2`;
       toast.textContent = message;
       container.appendChild(toast);
 
@@ -1389,7 +2150,7 @@
       setTimeout(() => {
         toast.classList.add("opacity-0", "translate-y-2");
         setTimeout(() => toast.remove(), 300);
-      }, 2800);
+      }, 3200);
     }
   </script>
 </body>
