@@ -453,6 +453,16 @@
           <span>学拼音</span>
         </button>
 
+        <button
+          type="button"
+          onclick="openRadicalCatalogModal()"
+          class="px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] hover:text-amber-900 text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer"
+          title="打开 80 个常用偏旁部首总表（含简体/繁體切换）"
+        >
+          <span>📚</span>
+          <span>部首总表</span>
+        </button>
+
         <!-- 有拼音 / 去拼音 -->
         <div class="flex items-center bg-[#F5F1E8] p-0.5 rounded-xl border border-[#E5DEC9] shrink-0">
           <button
@@ -695,6 +705,14 @@
                 内置示例字卡（无网也可即刻切换）：
               </div>
               <div id="preset-buttons-container" class="flex flex-wrap gap-1.5"></div>
+              <button
+                type="button"
+                onclick="openRadicalCatalogModal()"
+                class="mt-2 w-full py-2 px-3 rounded-xl bg-[#FFFBEB] hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+              >
+                <span>📚</span>
+                <span id="btn-open-rc-sidebar-label">查看全部 80 个偏旁部首总表（简/繁）</span>
+              </button>
             </div>
           </div>
 
@@ -857,6 +875,13 @@
                   class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-xs font-bold text-[#5C554B] hover:text-amber-800 transition cursor-pointer"
                 >
                   ✍️ 描红
+                </button>
+                <button
+                  type="button"
+                  onclick="openRadicalCatalogModal()"
+                  class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900 transition cursor-pointer"
+                >
+                  📚 部首表
                 </button>
               </div>
             </div>
@@ -1809,7 +1834,86 @@
     </div>
   </div>
 
-  <!-- 底部 Toast 提示容器 -->
+  <!-- ==================== 弹窗 5：常用偏旁部首总表 (#radical-catalog-modal) ==================== -->
+  <div
+    id="radical-catalog-modal"
+    onclick="if(event.target === this) closeRadicalCatalogModal()"
+    class="modal-backdrop"
+  >
+    <div class="modal-animate bg-[#FAF8F5] border border-[#E5DEC9] rounded-3xl shadow-2xl w-[min(1080px,95vw)] h-[min(88vh,840px)] flex flex-col overflow-hidden">
+      <!-- 1. 顶部栏 -->
+      <div class="bg-white px-6 py-4 border-b border-[#F0EBE1] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-2xl shrink-0">
+            📚
+          </div>
+          <div class="min-w-0">
+            <h2 id="rc-modal-title" class="text-base sm:text-lg font-bold text-[#1F1F1F] leading-tight">
+              常用偏旁部首总表 <span class="text-xs sm:text-sm font-semibold text-[#8C7B65] ml-1">Chinese Radicals Catalog</span>
+            </h2>
+            <p id="rc-modal-subtitle" class="text-xs text-[#7A7267] mt-0.5">
+              点击任意偏旁即可生成部首字卡 · 支持简体 / 繁體实时切换与笔画筛选
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- 简 / 繁 实时切换 -->
+          <div class="flex items-center bg-[#F5F1E8] p-0.5 rounded-xl border border-[#E5DEC9]" title="切换简体/繁體部首标准">
+            <button
+              type="button"
+              id="btn-rc-lang-simp"
+              onclick="setTraditionalMode(false)"
+              class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-amber-800 shadow-sm whitespace-nowrap transition cursor-pointer"
+            >
+              简体中文
+            </button>
+            <button
+              type="button"
+              id="btn-rc-lang-trad"
+              onclick="setTraditionalMode(true)"
+              class="px-3 py-1 rounded-lg text-xs font-semibold text-[#6B655E] hover:text-[#1F1F1F] whitespace-nowrap transition cursor-pointer"
+            >
+              繁體中文
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onclick="closeRadicalCatalogModal()"
+            class="w-9 h-9 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] text-[#6B655E] font-bold flex items-center justify-center shrink-0 transition cursor-pointer"
+            title="关闭 (Esc)"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. 搜索与笔画筛选栏 -->
+      <div class="bg-white/80 px-6 py-3 border-b border-[#EFE7D8] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+        <div id="rc-filter-pills" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="relative w-full sm:w-64 shrink-0">
+          <input
+            id="rc-search-input"
+            type="text"
+            placeholder="🔍 搜索部首、名称、意思或例字…"
+            oninput="renderRadicalCatalogGrid()"
+            class="w-full px-3.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] focus:border-amber-500 outline-none text-xs text-[#1F1F1F]"
+          />
+        </div>
+      </div>
+
+      <!-- 3. 部首卡片网格 -->
+      <div class="flex-1 overflow-y-auto custom-scroll p-5 sm:p-6">
+        <div id="rc-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
+        <div id="rc-empty-state" class="hidden py-16 text-center text-sm text-[#888888]">
+          没有找到匹配的偏旁部首，请换个关键词试试。
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- 底部 Toast 提示容器 -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-[1200] flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
@@ -2674,6 +2778,7 @@
           if (activeRadicalHanziIndex !== null) closeRadicalDetailModal();
           if (isEtymologyModalOpen) closeEtymologyModal();
           if (isPinyinModalOpen) closePinyinModal();
+          if (isRadicalCatalogOpen) closeRadicalCatalogModal();
         }
       });
     });
@@ -2773,7 +2878,8 @@
     function syncTraditionalToggleButtons() {
       const pairs = [
         [document.getElementById("btn-lang-simp"), document.getElementById("btn-lang-trad")],
-        [document.getElementById("btn-py-lang-simp"), document.getElementById("btn-py-lang-trad")]
+        [document.getElementById("btn-py-lang-simp"), document.getElementById("btn-py-lang-trad")],
+        [document.getElementById("btn-rc-lang-simp"), document.getElementById("btn-rc-lang-trad")]
       ];
       pairs.forEach(([btnSimp, btnTrad]) => {
         if (!btnSimp || !btnTrad) return;
@@ -2802,6 +2908,10 @@
         renderPinyinBlocksStage();
         if (pyGameCurrentQuestion) renderPinyinGameQuestion();
         renderPinyinCompareStage();
+      }
+      if (isRadicalCatalogOpen) {
+        renderRadicalCatalogFilters();
+        renderRadicalCatalogGrid();
       }
     }
 
@@ -6503,6 +6613,221 @@ ${scriptConstraint}
         </div>
       `;
     }
+
+    // =========================================================================
+    // 16. 常用偏旁部首总表（76 个常用部首，简/繁分轨 + 一键生成离线/AI部首卡）
+    // =========================================================================
+    const RADICAL_CATALOG = [{"simp": "亻", "trad": "亻", "displaySimp": "亻", "displayTrad": "亻（人）", "sSimp": 2, "sTrad": 2, "name": "单人旁", "pinyin": "dān rén páng", "meaningCn": "与人、称谓、人的动作有关", "meaningEn": "people, roles & human actions", "diff": false, "presetKey": "亻", "samples": [["你", "nǐ", "you", "🙋"], ["他", "tā", "he / him", "👦"], ["休", "xiū", "rest", "🛋️"], ["住", "zhù", "live / stay", "🏠"], ["作", "zuò", "do / work", "✍️"]]}, {"simp": "冫", "trad": "冫", "displaySimp": "冫", "displayTrad": "冫（冰）", "sSimp": 2, "sTrad": 2, "name": "两点水", "pinyin": "liǎng diǎn shuǐ", "meaningCn": "与冰、寒冷、低温有关", "meaningEn": "ice, cold & low temperature", "diff": false, "samples": [["冰", "bīng", "ice", "🧊"], ["冷", "lěng", "cold", "🥶"], ["冻", "dòng", "freeze", "❄️"], ["凉", "liáng", "cool", "🍃"], ["冬", "dōng", "winter", "⛄"]]}, {"simp": "讠", "trad": "言", "displaySimp": "讠", "displayTrad": "言 / 訁", "sSimp": 2, "sTrad": 7, "name": "言字旁", "pinyin": "yán zì páng", "meaningCn": "与语言、说话、表达沟通有关", "meaningEn": "language, speech & communication", "diff": true, "presetKey": "讠", "samples": [["说", "shuō", "speak / say", "💬"], ["话", "huà", "words / speech", "🗣️"], ["读", "dú", "read", "📖"], ["请", "qǐng", "please / invite", "🤝"], ["谢", "xiè", "thank", "🙏"]]}, {"simp": "刂", "trad": "刂", "displaySimp": "刀 / 刂", "displayTrad": "刀 / 刂", "sSimp": 2, "sTrad": 2, "name": "立刀旁", "pinyin": "lì dāo páng", "meaningCn": "与刀、切割、划分有关", "meaningEn": "knife, cutting & dividing", "diff": false, "samples": [["分", "fēn", "divide / share", "✂️"], ["切", "qiē", "cut / slice", "🔪"], ["到", "dào", "arrive", "📍"], ["刻", "kè", "carve / quarter", "⏰"], ["刮", "guā", "scrape / blow", "💨"]]}, {"simp": "力", "trad": "力", "displaySimp": "力", "displayTrad": "力", "sSimp": 2, "sTrad": 2, "name": "力字旁", "pinyin": "lì zì páng", "meaningCn": "与力量、劳动、努力有关", "meaningEn": "strength, labor & effort", "diff": false, "samples": [["动", "dòng", "move", "🏃"], ["助", "zhù", "help", "🤝"], ["加", "jiā", "add", "➕"], ["努", "nǔ", "strive", "💪"], ["勇", "yǒng", "brave", "🦁"]]}, {"simp": "又", "trad": "又", "displaySimp": "又", "displayTrad": "又", "sSimp": 2, "sTrad": 2, "name": "又字旁", "pinyin": "yòu zì páng", "meaningCn": "与手、重复、拿取有关", "meaningEn": "hand, repeat & taking", "diff": false, "samples": [["友", "yǒu", "friend", "🧑‍🤝‍🧑"], ["反", "fǎn", "opposite", "🔄"], ["取", "qǔ", "take / get", "🤲"], ["叔", "shū", "uncle", "👨"], ["双", "shuāng", "pair / both", "✌️"]]}, {"simp": "卩", "trad": "卩", "displaySimp": "卩", "displayTrad": "卩", "sSimp": 2, "sTrad": 2, "name": "单耳刀", "pinyin": "dān ěr dāo", "meaningCn": "与跪坐、节制、印信有关", "meaningEn": "kneeling, seal & restraint", "diff": false, "samples": [["印", "yìn", "stamp / print", "🔏"], ["却", "què", "but / retreat", "↩️"], ["即", "jí", "namely / right now", "⚡"], ["卷", "juǎn", "roll / scroll", "📜"], ["危", "wēi", "danger", "⚠️"]]}, {"simp": "阝", "trad": "阝", "displaySimp": "阝（左）", "displayTrad": "阝（左·阜）", "sSimp": 2, "sTrad": 3, "name": "左耳旁", "pinyin": "zuǒ ěr páng", "meaningCn": "与山坡、台阶、地势有关", "meaningEn": "hills, slopes & terrain", "diff": false, "samples": [["阳", "yáng", "sun / bright", "☀️"], ["阴", "yīn", "cloudy / shade", "☁️"], ["院", "yuàn", "courtyard / yard", "🏡"], ["降", "jiàng", "descend / drop", "📉"], ["阶", "jiē", "steps / stairs", "🪜"]]}, {"simp": "阝", "trad": "阝", "displaySimp": "阝（右）", "displayTrad": "阝（右·邑）", "sSimp": 2, "sTrad": 3, "name": "右耳旁", "pinyin": "yòu ěr páng", "meaningCn": "与城邑、邦国、地名有关", "meaningEn": "cities, towns & places", "diff": false, "samples": [["都", "dū", "capital / all", "🏙️"], ["部", "bù", "part / section", "🧩"], ["邻", "lín", "neighbor", "🏘️"], ["邮", "yóu", "mail / post", "📮"], ["郊", "jiāo", "suburb", "🌳"]]}, {"simp": "厂", "trad": "厂", "displaySimp": "厂", "displayTrad": "厂", "sSimp": 2, "sTrad": 2, "name": "厂字头", "pinyin": "chǎng zì tóu", "meaningCn": "与山崖、石壁、房屋有关", "meaningEn": "cliff, rock & shelter", "diff": false, "samples": [["原", "yuán", "plain / original", "🌾"], ["厚", "hòu", "thick", "📚"], ["厅", "tīng", "hall", "🏛️"], ["厨", "chú", "kitchen", "🍳"], ["压", "yā", "press", "⬇️"]]}, {"simp": "十", "trad": "十", "displaySimp": "十", "displayTrad": "十", "sSimp": 2, "sTrad": 2, "name": "十字旁", "pinyin": "shí zì páng", "meaningCn": "与数量、聚集、方位有关", "meaningEn": "number, gathering & direction", "diff": false, "samples": [["南", "nán", "south", "🧭"], ["博", "bó", "rich / museum", "🏛️"], ["协", "xié", "cooperate", "🤝"], ["半", "bàn", "half", "🌗"], ["千", "qiān", "thousand", "🔢"]]}, {"simp": "氵", "trad": "氵", "displaySimp": "氵", "displayTrad": "氵（水）", "sSimp": 3, "sTrad": 3, "name": "三点水", "pinyin": "sān diǎn shuǐ", "meaningCn": "与水、河流、液体有关", "meaningEn": "water, rivers & liquids", "diff": false, "presetKey": "氵", "samples": [["河", "hé", "river", "🏞️"], ["海", "hǎi", "sea / ocean", "🌊"], ["洗", "xǐ", "wash", "🧼"], ["湖", "hú", "lake", "🛶"], ["泪", "lèi", "tears", "💧"]]}, {"simp": "扌", "trad": "扌", "displaySimp": "扌", "displayTrad": "扌（手）", "sSimp": 3, "sTrad": 3, "name": "提手旁", "pinyin": "tí shǒu páng", "meaningCn": "与手部动作有关", "meaningEn": "hand movements & actions", "diff": false, "samples": [["打", "dǎ", "hit / play", "🏓"], ["拉", "lā", "pull", "🪢"], ["推", "tuī", "push", "🚪"], ["拍", "pāi", "clap / pat", "👏"], ["抱", "bào", "hug", "🤗"]]}, {"simp": "口", "trad": "口", "displaySimp": "口", "displayTrad": "口", "sSimp": 3, "sTrad": 3, "name": "口字旁", "pinyin": "kǒu zì páng", "meaningCn": "与嘴巴、吃喝、说话声音有关", "meaningEn": "mouth, eating & speaking", "diff": false, "presetKey": "口", "samples": [["吃", "chī", "eat", "🍚"], ["喝", "hē", "drink", "🍵"], ["唱", "chàng", "sing", "🎤"], ["吹", "chuī", "blow", "🌬️"], ["叫", "jiào", "call / shout", "📣"]]}, {"simp": "艹", "trad": "艹", "displaySimp": "艹", "displayTrad": "艹（艸）", "sSimp": 3, "sTrad": 3, "name": "草字头", "pinyin": "cǎo zì tóu", "meaningCn": "与花草、蔬菜、植物有关", "meaningEn": "grass, flowers & vegetables", "diff": false, "presetKey": "艹", "samples": [["花", "huā", "flower", "🌸"], ["草", "cǎo", "grass", "🌱"], ["茶", "chá", "tea", "🫖"], ["菜", "cài", "vegetable / dish", "🥬"], ["苹", "píng", "apple", "🍎"]]}, {"simp": "土", "trad": "土", "displaySimp": "土", "displayTrad": "土", "sSimp": 3, "sTrad": 3, "name": "提土旁", "pinyin": "tí tǔ páng", "meaningCn": "与土地、泥土、建筑有关", "meaningEn": "earth, soil & buildings", "diff": false, "samples": [["地", "dì", "ground / earth", "🌍"], ["场", "chǎng", "field / square", "🏟️"], ["城", "chéng", "city / wall", "🏯"], ["块", "kuài", "piece / lump", "🧱"], ["坡", "pō", "slope / hill", "⛰️"]]}, {"simp": "女", "trad": "女", "displaySimp": "女", "displayTrad": "女", "sSimp": 3, "sTrad": 3, "name": "女字旁", "pinyin": "nǚ zì páng", "meaningCn": "与女性、亲属、美好有关", "meaningEn": "female, family & beauty", "diff": false, "samples": [["妈", "mā", "mom", "👩"], ["姐", "jiě", "older sister", "👧"], ["妹", "mèi", "younger sister", "👧"], ["好", "hǎo", "good", "👍"], ["她", "tā", "she / her", "🙋‍♀️"]]}, {"simp": "广", "trad": "广", "displaySimp": "广", "displayTrad": "广", "sSimp": 3, "sTrad": 3, "name": "广字旁", "pinyin": "guǎng zì páng", "meaningCn": "与房屋、建筑、空间有关", "meaningEn": "house, building & shelter", "diff": false, "samples": [["店", "diàn", "shop / store", "🏪"], ["床", "chuáng", "bed", "🛏️"], ["座", "zuò", "seat", "💺"], ["库", "kù", "warehouse", "🏢"], ["庭", "tíng", "courtyard / family", "🏡"]]}, {"simp": "门", "trad": "門", "displaySimp": "门", "displayTrad": "門", "sSimp": 3, "sTrad": 8, "name": "门字框", "pinyin": "mén zì kuàng", "meaningCn": "与门户、房屋、开关有关", "meaningEn": "door, gate & opening", "diff": true, "samples": [["问", "wèn", "ask", "❓"], ["间", "jiān", "room / between", "🚪"], ["开", "kāi", "open", "🔓"], ["关", "guān", "close", "🔒"], ["闭", "bì", "shut", "🚫"]]}, {"simp": "辶", "trad": "辶", "displaySimp": "辶", "displayTrad": "辶（辵）", "sSimp": 3, "sTrad": 3, "name": "走之底", "pinyin": "zǒu zhī dǐ", "meaningCn": "与行走、道路、距离有关", "meaningEn": "walking, roads & distance", "diff": false, "samples": [["远", "yuǎn", "far", "🔭"], ["近", "jìn", "near", "📍"], ["送", "sòng", "send / give", "🎁"], ["进", "jìn", "enter", "🚪"], ["过", "guò", "pass / cross", "🚶"]]}, {"simp": "彳", "trad": "彳", "displaySimp": "彳", "displayTrad": "彳", "sSimp": 3, "sTrad": 3, "name": "双人旁", "pinyin": "shuāng rén páng", "meaningCn": "与道路、行走、往来有关", "meaningEn": "walking, steps & streets", "diff": false, "samples": [["行", "xíng", "walk / okay", "🚶"], ["很", "hěn", "very", "⭐"], ["往", "wǎng", "toward", "➡️"], ["街", "jiē", "street", "🛣️"], ["得", "dé", "get / obtain", "🎯"]]}, {"simp": "宀", "trad": "宀", "displaySimp": "宀", "displayTrad": "宀", "sSimp": 3, "sTrad": 3, "name": "宝盖头", "pinyin": "bǎo gài tóu", "meaningCn": "与房屋、居住、室内有关", "meaningEn": "roof, home & indoors", "diff": false, "samples": [["家", "jiā", "home / family", "🏠"], ["安", "ān", "safe / peaceful", "🕊️"], ["客", "kè", "guest", "🛎️"], ["室", "shì", "room", "🛋️"], ["字", "zì", "character", "🀄"]]}, {"simp": "山", "trad": "山", "displaySimp": "山", "displayTrad": "山", "sSimp": 3, "sTrad": 3, "name": "山字旁", "pinyin": "shān zì páng", "meaningCn": "与山峰、地形、岩石有关", "meaningEn": "mountains, peaks & rocks", "diff": false, "samples": [["岛", "dǎo", "island", "🏝️"], ["峰", "fēng", "peak", "🏔️"], ["岩", "yán", "rock / cliff", "🪨"], ["岸", "àn", "shore / bank", "🏖️"], ["峡", "xiá", "gorge / canyon", "🏞️"]]}, {"simp": "子", "trad": "子", "displaySimp": "子", "displayTrad": "子", "sSimp": 3, "sTrad": 3, "name": "子字旁", "pinyin": "zǐ zì páng", "meaningCn": "与孩子、后代、生长有关", "meaningEn": "child, offspring & growth", "diff": false, "samples": [["孩", "hái", "child", "🧒"], ["孙", "sūn", "grandchild", "👶"], ["学", "xué", "study / learn", "🎒"], ["孔", "kǒng", "hole / Confucius", "🕳️"], ["季", "jì", "season", "🍂"]]}, {"simp": "弓", "trad": "弓", "displaySimp": "弓", "displayTrad": "弓", "sSimp": 3, "sTrad": 3, "name": "弓字旁", "pinyin": "gōng zì páng", "meaningCn": "与弓箭、弯曲、弹力有关", "meaningEn": "bow, bending & elasticity", "diff": false, "samples": [["引", "yǐn", "lead / pull", "🧲"], ["张", "zhāng", "open / sheet", "📄"], ["弟", "dì", "younger brother", "👦"], ["强", "qiáng", "strong", "💪"], ["弹", "tán", "bounce / play", "🎸"]]}, {"simp": "彡", "trad": "彡", "displaySimp": "彡", "displayTrad": "彡", "sSimp": 3, "sTrad": 3, "name": "三撇旁", "pinyin": "sān piě páng", "meaningCn": "与毛发、花纹、光彩有关", "meaningEn": "hair, patterns & radiance", "diff": false, "samples": [["形", "xíng", "shape / form", "🔷"], ["彩", "cǎi", "colorful", "🌈"], ["影", "yǐng", "shadow / movie", "🎬"], ["须", "xū", "beard / must", "🧔"], ["衫", "shān", "shirt", "👕"]]}, {"simp": "夕", "trad": "夕", "displaySimp": "夕", "displayTrad": "夕", "sSimp": 3, "sTrad": 3, "name": "夕字旁", "pinyin": "xī zì páng", "meaningCn": "与傍晚、夜晚有关", "meaningEn": "evening, dusk & night", "diff": false, "samples": [["多", "duō", "many / much", "✨"], ["外", "wài", "outside", "🚪"], ["夜", "yè", "night", "🌙"], ["梦", "mèng", "dream", "💭"], ["名", "míng", "name", "🏷️"]]}, {"simp": "大", "trad": "大", "displaySimp": "大", "displayTrad": "大", "sSimp": 3, "sTrad": 3, "name": "大字头", "pinyin": "dà zì tóu", "meaningCn": "与人形、高大有关", "meaningEn": "person, big & great", "diff": false, "samples": [["天", "tiān", "sky / day", "🌤️"], ["太", "tài", "too / grand", "☀️"], ["夫", "fū", "husband / man", "👨"], ["奇", "qí", "wonderful / odd", "✨"], ["奔", "bēn", "run fast", "🏃"]]}, {"simp": "小", "trad": "小", "displaySimp": "小", "displayTrad": "小", "sSimp": 3, "sTrad": 3, "name": "小字头", "pinyin": "xiǎo zì tóu", "meaningCn": "与细微、少量有关", "meaningEn": "small, tiny & few", "diff": false, "samples": [["少", "shǎo", "few / little", "🤏"], ["尖", "jiān", "sharp / pointed", "📌"], ["尚", "shàng", "still / esteem", "⭐"], ["尔", "ěr", "you (classical)", "📜"], ["当", "dāng", "act as / ought", "🎯"]]}, {"simp": "尸", "trad": "尸", "displaySimp": "尸", "displayTrad": "尸", "sSimp": 3, "sTrad": 3, "name": "尸字头", "pinyin": "shī zì tóu", "meaningCn": "与身体、房屋、坐卧有关", "meaningEn": "body, dwelling & posture", "diff": false, "samples": [["屋", "wū", "house / room", "🏠"], ["层", "céng", "floor / layer", "🏢"], ["居", "jū", "reside / live", "🏡"], ["尾", "wěi", "tail", "🦊"], ["展", "zhǎn", "unfold / show", "🖼️"]]}, {"simp": "巾", "trad": "巾", "displaySimp": "巾", "displayTrad": "巾", "sSimp": 3, "sTrad": 3, "name": "巾字旁", "pinyin": "jīn zì páng", "meaningCn": "与布帛、纺织品有关", "meaningEn": "cloth, towel & fabric", "diff": false, "samples": [["布", "bù", "cloth", "🧵"], ["师", "shī", "teacher", "👩‍🏫"], ["带", "dài", "belt / bring", "🎀"], ["帽", "mào", "hat / cap", "🧢"], ["帆", "fān", "sail", "⛵"]]}, {"simp": "马", "trad": "馬", "displaySimp": "马", "displayTrad": "馬", "sSimp": 3, "sTrad": 10, "name": "马字旁", "pinyin": "mǎ zì páng", "meaningCn": "与马匹、交通、奔跑有关", "meaningEn": "horse, riding & travel", "diff": true, "samples": [["骑", "qí", "ride", "🏇"], ["验", "yàn", "test / check", "🔬"], ["驶", "shǐ", "drive / sail", "🚗"], ["骆", "luò", "camel", "🐪"], ["骄", "jiāo", "proud", "🦚"]]}, {"simp": "纟", "trad": "糹", "displaySimp": "纟", "displayTrad": "糸 / 糹", "sSimp": 3, "sTrad": 6, "name": "绞丝旁", "pinyin": "jiǎo sī páng", "meaningCn": "与丝绸、绳索、纺织有关", "meaningEn": "silk, thread & textiles", "diff": true, "samples": [["红", "hóng", "red", "🔴"], ["绿", "lǜ", "green", "🟢"], ["纸", "zhǐ", "paper", "📄"], ["线", "xiàn", "thread / line", "🧵"], ["给", "gěi", "give", "🎁"]]}, {"simp": "饣", "trad": "食", "displaySimp": "饣", "displayTrad": "食 / 飠", "sSimp": 3, "sTrad": 9, "name": "食字旁", "pinyin": "shí zì páng", "meaningCn": "与食物、饮食有关", "meaningEn": "food, eating & meals", "diff": true, "samples": [["饭", "fàn", "rice / meal", "🍚"], ["饮", "yǐn", "drink", "🥤"], ["饿", "è", "hungry", "😋"], ["饱", "bǎo", "full (eating)", "🍽️"], ["饼", "bǐng", "cake / pancake", "🥞"]]}, {"simp": "犭", "trad": "犭", "displaySimp": "犭", "displayTrad": "犭（犬）", "sSimp": 3, "sTrad": 3, "name": "反犬旁", "pinyin": "fǎn quǎn páng", "meaningCn": "与走兽、动物有关", "meaningEn": "animals & beasts", "diff": false, "samples": [["狗", "gǒu", "dog", "🐶"], ["猫", "māo", "cat", "🐱"], ["猴", "hóu", "monkey", "🐵"], ["狼", "láng", "wolf", "🐺"], ["狐", "hú", "fox", "🦊"]]}, {"simp": "木", "trad": "木", "displaySimp": "木", "displayTrad": "木", "sSimp": 4, "sTrad": 4, "name": "木字旁", "pinyin": "mù zì páng", "meaningCn": "与树木、植物、木制品有关", "meaningEn": "trees, plants & wooden items", "diff": false, "presetKey": "木", "samples": [["林", "lín", "forest / woods", "🌲"], ["树", "shù", "tree", "🌳"], ["椅", "yǐ", "chair", "🪑"], ["桥", "qiáo", "bridge", "🌉"], ["桃", "táo", "peach", "🍑"]]}, {"simp": "火", "trad": "火", "displaySimp": "火 / 灬", "displayTrad": "火 / 灬", "sSimp": 4, "sTrad": 4, "name": "火字旁", "pinyin": "huǒ zì páng", "meaningCn": "与火、光热、烹饪有关", "meaningEn": "fire, heat & cooking", "diff": false, "samples": [["灯", "dēng", "lamp / light", "💡"], ["烧", "shāo", "burn / cook", "🔥"], ["热", "rè", "hot", "🥵"], ["煮", "zhǔ", "boil / cook", "🍲"], ["烤", "kǎo", "roast / bake", "🍖"]]}, {"simp": "心", "trad": "心", "displaySimp": "心 / 忄", "displayTrad": "心 / 忄", "sSimp": 4, "sTrad": 4, "name": "心字底 / 竖心旁", "pinyin": "xīn zì dǐ", "meaningCn": "与心理、情感、思考有关", "meaningEn": "mind, feelings & thoughts", "diff": false, "samples": [["想", "xiǎng", "think / miss", "💭"], ["思", "sī", "think", "🤔"], ["快", "kuài", "happy / fast", "⚡"], ["怕", "pà", "afraid", "😨"], ["忙", "máng", "busy", "🏃"]]}, {"simp": "日", "trad": "日", "displaySimp": "日", "displayTrad": "日", "sSimp": 4, "sTrad": 4, "name": "日字旁", "pinyin": "rì zì páng", "meaningCn": "与太阳、时间、光亮有关", "meaningEn": "sun, time & light", "diff": false, "samples": [["明", "míng", "bright / clear", "☀️"], ["晴", "qíng", "sunny", "🌤️"], ["早", "zǎo", "morning / early", "🌅"], ["晚", "wǎn", "evening / late", "🌆"], ["时", "shí", "time / hour", "⏰"]]}, {"simp": "月", "trad": "月", "displaySimp": "月", "displayTrad": "月（月/肉）", "sSimp": 4, "sTrad": 4, "name": "月字旁", "pinyin": "yuè zì páng", "meaningCn": "与月亮或人体部位有关", "meaningEn": "moon or body parts", "diff": false, "samples": [["期", "qī", "period / date", "📅"], ["朗", "lǎng", "bright / clear", "🌕"], ["胖", "pàng", "chubby", "🐼"], ["脚", "jiǎo", "foot", "🦶"], ["脸", "liǎn", "face", "😊"]]}, {"simp": "王", "trad": "玉", "displaySimp": "王（玉）", "displayTrad": "玉 / 王", "sSimp": 4, "sTrad": 5, "name": "王字旁", "pinyin": "wáng zì páng", "meaningCn": "与玉石、珍宝有关", "meaningEn": "jade, gems & treasures", "diff": false, "samples": [["玩", "wán", "play", "🎮"], ["球", "qiú", "ball", "⚽"], ["珍", "zhēn", "precious", "💎"], ["珠", "zhū", "pearl / bead", "🫧"], ["班", "bān", "class / team", "🏫"]]}, {"simp": "贝", "trad": "貝", "displaySimp": "贝", "displayTrad": "貝", "sSimp": 4, "sTrad": 7, "name": "贝字旁", "pinyin": "bèi zì páng", "meaningCn": "与钱财、买卖、价值有关", "meaningEn": "money, trade & value", "diff": true, "samples": [["财", "cái", "wealth", "💰"], ["买", "mǎi", "buy", "🛍️"], ["卖", "mài", "sell", "🏪"], ["贵", "guì", "expensive", "💎"], ["货", "huò", "goods", "📦"]]}, {"simp": "车", "trad": "車", "displaySimp": "车", "displayTrad": "車", "sSimp": 4, "sTrad": 7, "name": "车字旁", "pinyin": "chē zì páng", "meaningCn": "与车辆、运输、转动有关", "meaningEn": "vehicles, wheels & transport", "diff": true, "samples": [["轻", "qīng", "light (weight)", "🪶"], ["轮", "lún", "wheel", "🛞"], ["转", "zhuǎn", "turn / spin", "🔄"], ["辆", "liàng", "(vehicle measure)", "🚗"], ["软", "ruǎn", "soft", "☁️"]]}, {"simp": "见", "trad": "見", "displaySimp": "见", "displayTrad": "見", "sSimp": 4, "sTrad": 7, "name": "见字旁", "pinyin": "jiàn zì páng", "meaningCn": "与看见、视觉有关", "meaningEn": "seeing & vision", "diff": true, "samples": [["视", "shì", "look / vision", "📺"], ["观", "guān", "watch / view", "🔭"], ["觉", "jué", "feel / sense", "💡"], ["览", "lǎn", "browse / view", "📖"], ["规", "guī", "rule / compass", "📏"]]}, {"simp": "风", "trad": "風", "displaySimp": "风", "displayTrad": "風", "sSimp": 4, "sTrad": 9, "name": "风字旁", "pinyin": "fēng zì páng", "meaningCn": "与风、气流有关", "meaningEn": "wind & airflow", "diff": true, "samples": [["飘", "piāo", "float / flutter", "🍃"], ["刮", "guā", "blow (wind)", "🌬️"], ["飒", "sà", "rustling / dashing", "💨"], ["飓", "jù", "hurricane", "🌀"], ["飙", "biāo", "whirlwind / soar", "🌪️"]]}, {"simp": "父", "trad": "父", "displaySimp": "父", "displayTrad": "父", "sSimp": 4, "sTrad": 4, "name": "父字头", "pinyin": "fù zì tóu", "meaningCn": "与长辈、男性亲属有关", "meaningEn": "father & elders", "diff": false, "samples": [["爸", "bà", "dad", "👨"], ["爷", "yé", "grandpa", "👴"], ["爹", "diē", "dad (colloquial)", "👨‍🦳"], ["斧", "fǔ", "axe", "🪓"], ["釜", "fǔ", "cauldron", "🍲"]]}, {"simp": "牛", "trad": "牛", "displaySimp": "牛 / 牜", "displayTrad": "牛 / 牜", "sSimp": 4, "sTrad": 4, "name": "牛字旁", "pinyin": "niú zì páng", "meaningCn": "与牛、牲畜有关", "meaningEn": "cattle & livestock", "diff": false, "samples": [["物", "wù", "thing / object", "📦"], ["特", "tè", "special", "⭐"], ["牧", "mù", "herd / graze", "🐄"], ["牵", "qiān", "lead by hand", "🤝"], ["牢", "láo", "firm / pen", "🔒"]]}, {"simp": "爪", "trad": "爪", "displaySimp": "爪 / 爫", "displayTrad": "爪 / 爫", "sSimp": 4, "sTrad": 4, "name": "爪字头", "pinyin": "zhuǎ zì tóu", "meaningCn": "与手爪、抓取有关", "meaningEn": "claws & grasping", "diff": false, "samples": [["爬", "pá", "climb / crawl", "🧗"], ["采", "cǎi", "pick / gather", "🍓"], ["爱", "ài", "love", "❤️"], ["受", "shòu", "receive", "🤲"], ["争", "zhēng", "compete", "🏆"]]}, {"simp": "户", "trad": "戶", "displaySimp": "户", "displayTrad": "戶", "sSimp": 4, "sTrad": 4, "name": "户字头", "pinyin": "hù zì tóu", "meaningCn": "与门户、房屋有关", "meaningEn": "door & household", "diff": false, "samples": [["房", "fáng", "house / room", "🏠"], ["扇", "shàn", "fan / leaf of door", "🪭"], ["所", "suǒ", "place", "📍"], ["扁", "biǎn", "flat", "📏"], ["肩", "jiān", "shoulder", "🤷"]]}, {"simp": "欠", "trad": "欠", "displaySimp": "欠", "displayTrad": "欠", "sSimp": 4, "sTrad": 4, "name": "欠字旁", "pinyin": "qiàn zì páng", "meaningCn": "与张口、呼吸、动作有关", "meaningEn": "open mouth, breath & singing", "diff": false, "samples": [["吹", "chuī", "blow", "🌬️"], ["歌", "gē", "song", "🎵"], ["欢", "huān", "joyous", "🎉"], ["次", "cì", "time / order", "🔢"], ["欣", "xīn", "happy / glad", "😊"]]}, {"simp": "气", "trad": "气", "displaySimp": "气", "displayTrad": "气", "sSimp": 4, "sTrad": 4, "name": "气字头", "pinyin": "qì zì tóu", "meaningCn": "与气体、空气、天气有关", "meaningEn": "air, gas & weather", "diff": false, "samples": [["气", "qì", "air / gas", "💨"], ["氧", "yǎng", "oxygen", "🫧"], ["氢", "qīng", "hydrogen", "🎈"], ["氛", "fēn", "atmosphere", "✨"], ["氮", "dàn", "nitrogen", "🧪"]]}, {"simp": "韦", "trad": "韋", "displaySimp": "韦", "displayTrad": "韋", "sSimp": 4, "sTrad": 9, "name": "韦字旁", "pinyin": "wéi zì páng", "meaningCn": "与皮革、环绕有关", "meaningEn": "leather & surrounding", "diff": true, "samples": [["围", "wéi", "surround / scarf", "🧣"], ["韩", "hán", "Han (surname)", "📜"], ["韧", "rèn", "tough / flexible", "🪢"], ["伟", "wěi", "great", "🏛️"], ["违", "wéi", "violate / part", "🚫"]]}, {"simp": "钅", "trad": "金", "displaySimp": "钅", "displayTrad": "金 / 釒", "sSimp": 5, "sTrad": 8, "name": "金字旁", "pinyin": "jīn zì páng", "meaningCn": "与金属、器物、锋利有关", "meaningEn": "metal, tools & sharp items", "diff": true, "samples": [["铁", "tiě", "iron", "⛓️"], ["银", "yín", "silver", "🥈"], ["铜", "tóng", "copper / bronze", "🥉"], ["钱", "qián", "money", "💰"], ["镜", "jìng", "mirror", "🪞"]]}, {"simp": "禾", "trad": "禾", "displaySimp": "禾", "displayTrad": "禾", "sSimp": 5, "sTrad": 5, "name": "禾木旁", "pinyin": "hé mù páng", "meaningCn": "与庄稼、谷物、农事有关", "meaningEn": "grain, crops & farming", "diff": false, "samples": [["秋", "qiū", "autumn", "🍁"], ["种", "zhòng", "plant / seed", "🌱"], ["稻", "dào", "rice plant", "🌾"], ["科", "kē", "science / subject", "🔬"], ["和", "hé", "peace / and", "🤝"]]}, {"simp": "目", "trad": "目", "displaySimp": "目", "displayTrad": "目", "sSimp": 5, "sTrad": 5, "name": "目字旁", "pinyin": "mù zì páng", "meaningCn": "与眼睛、观看有关", "meaningEn": "eyes & looking", "diff": false, "samples": [["看", "kàn", "look / watch", "👀"], ["眼", "yǎn", "eye", "👁️"], ["睡", "shuì", "sleep", "😴"], ["眉", "méi", "eyebrow", "🤨"], ["相", "xiāng", "mutual / look", "📷"]]}, {"simp": "石", "trad": "石", "displaySimp": "石", "displayTrad": "石", "sSimp": 5, "sTrad": 5, "name": "石字旁", "pinyin": "shí zì páng", "meaningCn": "与石头、矿石、坚硬有关", "meaningEn": "stone, rock & hardness", "diff": false, "samples": [["破", "pò", "broken", "💥"], ["碗", "wǎn", "bowl", "🥣"], ["矿", "kuàng", "mine / ore", "⛏️"], ["硬", "yìng", "hard", "🪨"], ["砖", "zhuān", "brick", "🧱"]]}, {"simp": "田", "trad": "田", "displaySimp": "田", "displayTrad": "田", "sSimp": 5, "sTrad": 5, "name": "田字旁", "pinyin": "tián zì páng", "meaningCn": "与田地、耕作、范围有关", "meaningEn": "field, farming & boundary", "diff": false, "samples": [["男", "nán", "male / boy", "👦"], ["界", "jiè", "world / boundary", "🌍"], ["留", "liú", "stay / keep", "📌"], ["画", "huà", "draw / painting", "🎨"], ["番", "fān", "turn / foreign", "🍅"]]}, {"simp": "白", "trad": "白", "displaySimp": "白", "displayTrad": "白", "sSimp": 5, "sTrad": 5, "name": "白字旁", "pinyin": "bái zì páng", "meaningCn": "与白色、明亮有关", "meaningEn": "white & bright", "diff": false, "samples": [["的", "de", "of (particle)", "✨"], ["百", "bǎi", "hundred", "💯"], ["皇", "huáng", "emperor", "👑"], ["泉", "quán", "spring (water)", "⛲"], ["皆", "jiē", "all", "👥"]]}, {"simp": "立", "trad": "立", "displaySimp": "立", "displayTrad": "立", "sSimp": 5, "sTrad": 5, "name": "立字旁", "pinyin": "lì zì páng", "meaningCn": "与站立、竖起有关", "meaningEn": "standing & upright", "diff": false, "samples": [["站", "zhàn", "stand / station", "🚉"], ["童", "tóng", "child", "🧒"], ["端", "duān", "hold / upright", "🥣"], ["章", "zhāng", "chapter / badge", "🏅"], ["竞", "jìng", "compete", "🏃"]]}, {"simp": "穴", "trad": "穴", "displaySimp": "穴", "displayTrad": "穴", "sSimp": 5, "sTrad": 5, "name": "穴宝盖", "pinyin": "xué bǎo gài", "meaningCn": "与洞穴、深邃、空间有关", "meaningEn": "cave, hole & space", "diff": false, "samples": [["空", "kōng", "sky / empty", "🌌"], ["穿", "chuān", "wear / pierce", "🧥"], ["窗", "chuāng", "window", "🪟"], ["究", "jiū", "study / research", "🔍"], ["突", "tū", "sudden / rush", "⚡"]]}, {"simp": "疒", "trad": "疒", "displaySimp": "疒", "displayTrad": "疒", "sSimp": 5, "sTrad": 5, "name": "病字旁", "pinyin": "bìng zì páng", "meaningCn": "与疾病、疼痛、健康有关", "meaningEn": "illness, pain & health", "diff": false, "samples": [["病", "bìng", "sick / illness", "🤒"], ["痛", "tòng", "pain / ache", "🤕"], ["瘦", "shòu", "thin / slim", "🍃"], ["疗", "liáo", "treat / cure", "💊"], ["疲", "pí", "tired", "🥱"]]}, {"simp": "礻", "trad": "礻", "displaySimp": "示 / 礻", "displayTrad": "示 / 礻", "sSimp": 4, "sTrad": 5, "name": "示字旁", "pinyin": "shì zì páng", "meaningCn": "与祭祀、神灵、祝福有关", "meaningEn": "rituals, blessings & spirit", "diff": false, "samples": [["礼", "lǐ", "gift / polite", "🎁"], ["祝", "zhù", "wish / bless", "🎉"], ["福", "fú", "blessing / luck", "🧧"], ["神", "shén", "god / spirit", "✨"], ["祖", "zǔ", "ancestor", "🏛️"]]}, {"simp": "鸟", "trad": "鳥", "displaySimp": "鸟", "displayTrad": "鳥", "sSimp": 5, "sTrad": 11, "name": "鸟字旁", "pinyin": "niǎo zì páng", "meaningCn": "与鸟类、飞禽有关", "meaningEn": "birds & fowl", "diff": true, "samples": [["鸡", "jī", "chicken", "🐔"], ["鸭", "yā", "duck", "🦆"], ["鹅", "é", "goose", "🦢"], ["鸽", "gē", "pigeon", "🕊️"], ["鹰", "yīng", "eagle", "🦅"]]}, {"simp": "皿", "trad": "皿", "displaySimp": "皿", "displayTrad": "皿", "sSimp": 5, "sTrad": 5, "name": "皿字底", "pinyin": "mǐn zì dǐ", "meaningCn": "与器皿、容器有关", "meaningEn": "dishes, bowls & vessels", "diff": false, "samples": [["盘", "pán", "plate / dish", "🍽️"], ["盆", "pén", "basin / pot", "🪴"], ["盒", "hé", "box", "📦"], ["盛", "chéng", "fill / hold", "🥣"], ["盖", "gài", "lid / cover", "🫖"]]}, {"simp": "⺮", "trad": "⺮", "displaySimp": "竹 / ⺮", "displayTrad": "竹 / ⺮", "sSimp": 6, "sTrad": 6, "name": "竹字头", "pinyin": "zhú zì tóu", "meaningCn": "与竹子、竹制品、文书有关", "meaningEn": "bamboo, tools & writing", "diff": false, "samples": [["笔", "bǐ", "pen / brush", "✏️"], ["笑", "xiào", "laugh / smile", "😄"], ["筷", "kuài", "chopsticks", "🥢"], ["篮", "lán", "basket", "🧺"], ["笛", "dí", "flute", "🪈"]]}, {"simp": "米", "trad": "米", "displaySimp": "米", "displayTrad": "米", "sSimp": 6, "sTrad": 6, "name": "米字旁", "pinyin": "mǐ zì páng", "meaningCn": "与粮食、米面食品有关", "meaningEn": "rice, grain & food", "diff": false, "samples": [["粉", "fěn", "powder / noodles", "🍜"], ["糖", "táng", "sugar / candy", "🍬"], ["糕", "gāo", "cake", "🍰"], ["粮", "liáng", "grain / food", "🌾"], ["粒", "lì", "grain / granule", "🍚"]]}, {"simp": "虫", "trad": "虫", "displaySimp": "虫", "displayTrad": "虫", "sSimp": 6, "sTrad": 6, "name": "虫字旁", "pinyin": "chóng zì páng", "meaningCn": "与昆虫、爬行动物有关", "meaningEn": "insects & small creatures", "diff": false, "samples": [["虾", "xiā", "shrimp", "🦐"], ["蛙", "wā", "frog", "🐸"], ["蝶", "dié", "butterfly", "🦋"], ["蜂", "fēng", "bee", "🐝"], ["蚁", "yǐ", "ant", "🐜"]]}, {"simp": "衤", "trad": "衤", "displaySimp": "衣 / 衤", "displayTrad": "衣 / 衤", "sSimp": 5, "sTrad": 6, "name": "衣字旁", "pinyin": "yī zì páng", "meaningCn": "与衣服、穿戴、布料有关", "meaningEn": "clothes & fabrics", "diff": false, "samples": [["衫", "shān", "shirt", "👕"], ["裤", "kù", "pants", "👖"], ["袜", "wà", "socks", "🧦"], ["被", "bèi", "quilt / blanket", "🛏️"], ["裙", "qún", "skirt / dress", "👗"]]}, {"simp": "耳", "trad": "耳", "displaySimp": "耳", "displayTrad": "耳", "sSimp": 6, "sTrad": 6, "name": "耳字旁", "pinyin": "ěr zì páng", "meaningCn": "与耳朵、听觉有关", "meaningEn": "ears & hearing", "diff": false, "samples": [["闻", "wén", "hear / smell", "👂"], ["聊", "liáo", "chat", "💬"], ["联", "lián", "connect", "🔗"], ["聪", "cōng", "clever", "💡"], ["职", "zhí", "job / duty", "💼"]]}, {"simp": "⻊", "trad": "⻊", "displaySimp": "足 / ⻊", "displayTrad": "足 / ⻊", "sSimp": 7, "sTrad": 7, "name": "足字旁", "pinyin": "zú zì páng", "meaningCn": "与脚、行走、跳跃有关", "meaningEn": "feet, walking & jumping", "diff": false, "samples": [["跑", "pǎo", "run", "🏃"], ["跳", "tiào", "jump", "🦘"], ["踢", "tī", "kick", "⚽"], ["路", "lù", "road / path", "🛣️"], ["踩", "cǎi", "step on", "👣"]]}, {"simp": "走", "trad": "走", "displaySimp": "走", "displayTrad": "走", "sSimp": 7, "sTrad": 7, "name": "走字旁", "pinyin": "zǒu zì páng", "meaningCn": "与奔走、快速移动有关", "meaningEn": "walking & moving fast", "diff": false, "samples": [["起", "qǐ", "rise / get up", "🌅"], ["赶", "gǎn", "hurry / catch up", "🏃"], ["越", "yuè", "cross / more", "🚀"], ["超", "chāo", "exceed / super", "🦸"], ["趣", "qù", "fun / interest", "🎈"]]}, {"simp": "身", "trad": "身", "displaySimp": "身", "displayTrad": "身", "sSimp": 7, "sTrad": 7, "name": "身字旁", "pinyin": "shēn zì páng", "meaningCn": "与身体、姿态有关", "meaningEn": "body & posture", "diff": false, "samples": [["躺", "tǎng", "lie down", "🛏️"], ["躲", "duǒ", "hide", "🙈"], ["躯", "qū", "body / torso", "🧍"], ["射", "shè", "shoot", "🏹"], ["躬", "gōng", "bow", "🙇"]]}, {"simp": "舟", "trad": "舟", "displaySimp": "舟", "displayTrad": "舟", "sSimp": 6, "sTrad": 6, "name": "舟字旁", "pinyin": "zhōu zì páng", "meaningCn": "与船只、航行有关", "meaningEn": "boats & sailing", "diff": false, "samples": [["船", "chuán", "boat / ship", "⛵"], ["航", "háng", "sail / fly", "✈️"], ["舰", "jiàn", "warship", "🚢"], ["般", "bān", "sort / kind", "✨"], ["舱", "cāng", "cabin", "🚤"]]}, {"simp": "页", "trad": "頁", "displaySimp": "页", "displayTrad": "頁", "sSimp": 6, "sTrad": 9, "name": "页字旁", "pinyin": "yè zì páng", "meaningCn": "与头部、面容有关", "meaningEn": "head, face & pages", "diff": true, "samples": [["题", "tí", "topic / question", "📝"], ["颜", "yán", "color / face", "🎨"], ["顺", "shùn", "smooth", "🌊"], ["顶", "dǐng", "top / peak", "⛰️"], ["领", "lǐng", "collar / lead", "👔"]]}, {"simp": "羽", "trad": "羽", "displaySimp": "羽", "displayTrad": "羽", "sSimp": 6, "sTrad": 6, "name": "羽字旁", "pinyin": "yǔ zì páng", "meaningCn": "与羽毛、飞翔有关", "meaningEn": "feathers & flying", "diff": false, "samples": [["翅", "chì", "wing", "🪽"], ["翻", "fān", "flip / turn over", "📖"], ["翼", "yì", "wing", "🦅"], ["翔", "xiáng", "soar", "🕊️"], ["翠", "cuì", "emerald green", "💚"]]}, {"simp": "雨", "trad": "雨", "displaySimp": "雨", "displayTrad": "雨", "sSimp": 8, "sTrad": 8, "name": "雨字头", "pinyin": "yǔ zì tóu", "meaningCn": "与雨雪、气象、天气有关", "meaningEn": "rain, snow & weather", "diff": false, "samples": [["雪", "xuě", "snow", "❄️"], ["雷", "léi", "thunder", "⚡"], ["霜", "shuāng", "frost", "🧊"], ["雾", "wù", "fog", "🌫️"], ["露", "lù", "dew", "💧"]]}, {"simp": "鱼", "trad": "魚", "displaySimp": "鱼", "displayTrad": "魚", "sSimp": 8, "sTrad": 11, "name": "鱼字旁", "pinyin": "yú zì páng", "meaningCn": "与鱼类、水产有关", "meaningEn": "fish & seafood", "diff": true, "samples": [["鲜", "xiān", "fresh", "🐟"], ["鲤", "lǐ", "carp", "🎏"], ["鲸", "jīng", "whale", "🐋"], ["鲨", "shā", "shark", "🦈"], ["鳗", "mán", "eel", "🐠"]]}, {"simp": "革", "trad": "革", "displaySimp": "革", "displayTrad": "革", "sSimp": 9, "sTrad": 9, "name": "革字旁", "pinyin": "gé zì páng", "meaningCn": "与皮革、鞋具有关", "meaningEn": "leather & footwear", "diff": false, "samples": [["鞋", "xié", "shoes", "👟"], ["靴", "xuē", "boots", "🥾"], ["鞍", "ān", "saddle", "🐎"], ["鞭", "biān", "whip", "🪢"], ["鞠", "jū", "bow", "🙇"]]}, {"simp": "音", "trad": "音", "displaySimp": "音", "displayTrad": "音", "sSimp": 9, "sTrad": 9, "name": "音字旁", "pinyin": "yīn zì páng", "meaningCn": "与声音、音乐有关", "meaningEn": "sound & music", "diff": false, "samples": [["响", "xiǎng", "loud / sound", "🔊"], ["韵", "yùn", "rhyme / charm", "🎶"], ["章", "zhāng", "chapter / seal", "📜"], ["意", "yì", "meaning / idea", "💡"], ["韶", "sháo", "beautiful music", "🎵"]]}, {"simp": "骨", "trad": "骨", "displaySimp": "骨", "displayTrad": "骨", "sSimp": 9, "sTrad": 10, "name": "骨字旁", "pinyin": "gǔ zì páng", "meaningCn": "与骨骼、身体有关", "meaningEn": "bones & skeleton", "diff": false, "samples": [["骨", "gǔ", "bone", "🦴"], ["骸", "hái", "skeleton", "💀"], ["髓", "suǐ", "marrow / essence", "🧬"], ["骼", "gé", "skeleton", "🦴"], ["骰", "tóu", "dice", "🎲"]]}];
+    let isRadicalCatalogOpen = false;
+    let activeRcFilter = "all"; // "all" | "2" | "3" | "4" | "5" | "6+" | "diff" | "preset"
+
+    function openRadicalCatalogModal() {
+      isRadicalCatalogOpen = true;
+      document.getElementById("radical-catalog-modal").classList.add("open");
+      syncTraditionalToggleButtons();
+      renderRadicalCatalogFilters();
+      renderRadicalCatalogGrid();
+    }
+
+    function closeRadicalCatalogModal() {
+      isRadicalCatalogOpen = false;
+      document.getElementById("radical-catalog-modal").classList.remove("open");
+    }
+
+    function getRadicalStrokeCount(item) {
+      return isTraditional ? item.sTrad : item.sSimp;
+    }
+
+    function setRcFilter(filterKey) {
+      activeRcFilter = filterKey;
+      renderRadicalCatalogFilters();
+      renderRadicalCatalogGrid();
+    }
+
+    function renderRadicalCatalogFilters() {
+      const box = document.getElementById("rc-filter-pills");
+      const sub = document.getElementById("rc-modal-subtitle");
+      if (sub) {
+        sub.textContent = isTraditional
+          ? `繁體中文康熙部首標準（共 ${RADICAL_CATALOG.length} 個）· 點擊任意偏旁立即切換部首字卡`
+          : `简体中文常用基本部首（共 ${RADICAL_CATALOG.length} 个）· 点击任意偏旁立即切换部首字卡`;
+      }
+      if (!box) return;
+
+      const countBy = (fn) => RADICAL_CATALOG.filter(fn).length;
+      const strokeLabel = isTraditional ? "畫" : "画";
+      const pills = [
+        { key: "all", label: `${toDisplayText("全部")} (${RADICAL_CATALOG.length})` },
+        { key: "2", label: `2${strokeLabel} (${countBy((r) => getRadicalStrokeCount(r) === 2)})` },
+        { key: "3", label: `3${strokeLabel} (${countBy((r) => getRadicalStrokeCount(r) === 3)})` },
+        { key: "4", label: `4${strokeLabel} (${countBy((r) => getRadicalStrokeCount(r) === 4)})` },
+        { key: "5", label: `5${strokeLabel} (${countBy((r) => getRadicalStrokeCount(r) === 5)})` },
+        { key: "6+", label: `6${strokeLabel}+ (${countBy((r) => getRadicalStrokeCount(r) >= 6)})` },
+        { key: "diff", label: `✨ ${toDisplayText("繁简异形")} (${countBy((r) => r.diff)})` },
+        { key: "preset", label: `⭐ ${toDisplayText("内置对话")} (${countBy((r) => Boolean(r.presetKey))})` }
+      ];
+
+      box.innerHTML = "";
+      pills.forEach((p) => {
+        const isAct = activeRcFilter === p.key;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = isAct
+          ? "px-3 py-1 rounded-xl bg-amber-100 border-2 border-amber-500 text-xs font-bold text-amber-900 cursor-pointer transition"
+          : "px-3 py-1 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] cursor-pointer transition";
+        btn.textContent = p.label;
+        btn.onclick = () => setRcFilter(p.key);
+        box.appendChild(btn);
+      });
+    }
+
+    function renderRadicalCatalogGrid() {
+      const grid = document.getElementById("rc-grid");
+      const emptyEl = document.getElementById("rc-empty-state");
+      const query = (document.getElementById("rc-search-input")?.value || "").trim().toLowerCase();
+      if (!grid) return;
+
+      const filtered = RADICAL_CATALOG.filter((item) => {
+        const s = getRadicalStrokeCount(item);
+        if (activeRcFilter === "2" && s !== 2) return false;
+        if (activeRcFilter === "3" && s !== 3) return false;
+        if (activeRcFilter === "4" && s !== 4) return false;
+        if (activeRcFilter === "5" && s !== 5) return false;
+        if (activeRcFilter === "6+" && s < 6) return false;
+        if (activeRcFilter === "diff" && !item.diff) return false;
+        if (activeRcFilter === "preset" && !item.presetKey) return false;
+
+        if (query) {
+          const haystack = [
+            item.simp, item.trad, item.displaySimp, item.displayTrad,
+            item.name, toDisplayText(item.name), item.pinyin,
+            item.meaningCn, toDisplayText(item.meaningCn), item.meaningEn,
+            ...item.samples.map((sp) => sp[0] + toDisplayText(sp[0]) + sp[1] + sp[2])
+          ].join(" ").toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+        return true;
+      });
+
+      grid.innerHTML = "";
+      if (!filtered.length) {
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      const strokeUnit = isTraditional ? "畫" : "画";
+      filtered.forEach((item) => {
+        const idx = RADICAL_CATALOG.indexOf(item);
+        const dispSymbol = isTraditional ? (item.displayTrad || item.trad) : (item.displaySimp || item.simp);
+        const strokeNum = getRadicalStrokeCount(item);
+        const isCurrent = cardMode === "radical" && currentRadicalCard.radical === item.simp && currentRadicalCard.name === item.name;
+
+        const diffBadge = item.diff
+          ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200">简${item.simp}/繁${item.trad}</span>`
+          : "";
+        const presetBadge = item.presetKey
+          ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">⭐ 对话</span>`
+          : "";
+
+        const sampleChips = item.samples.map((sp) => `
+          <span class="font-kaiti text-sm font-bold px-1.5 py-0.5 rounded-md bg-[#FAF8F5] border border-[#EBE2D3] text-[#2C2C2C]">${toDisplayText(sp[0])}</span>
+        `).join("");
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.onclick = () => selectRadicalFromCatalog(idx);
+        card.className = isCurrent
+          ? "text-left bg-amber-50/70 rounded-2xl border-2 border-amber-500 p-3.5 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col gap-2"
+          : "text-left bg-white hover:bg-amber-50/40 rounded-2xl border border-[#EBE2D3] hover:border-amber-400 p-3.5 shadow-2xs hover:shadow-sm transition cursor-pointer flex flex-col gap-2";
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F5F1E8] text-[#6B655E]">${strokeNum}${strokeUnit}</span>
+            <div class="flex items-center gap-1 flex-wrap justify-end">${diffBadge}${presetBadge}</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-[#FFFDF9] border-2 border-amber-300 flex items-center justify-center font-kaiti text-2xl font-bold text-[#1F1F1F] shrink-0 text-center leading-tight px-1">
+              ${escapeHtml(isTraditional ? item.trad : item.simp)}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-bold text-[#1F1F1F] truncate">${escapeHtml(toDisplayText(item.name))}</div>
+              <div class="text-[11px] font-semibold text-amber-800 truncate">${escapeHtml(dispSymbol)} · ${escapeHtml(item.pinyin)}</div>
+              <div class="text-[11px] text-[#6B655E] truncate mt-0.5">${escapeHtml(toDisplayText(item.meaningCn))}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 flex-wrap pt-1 border-t border-[#F4EFE6]">
+            ${sampleChips}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function selectRadicalFromCatalog(idx) {
+      const item = RADICAL_CATALOG[idx];
+      if (!item) return;
+
+      closeRadicalCatalogModal();
+      if (cardMode !== "radical") {
+        setCardMode("radical");
+      }
+
+      if (item.presetKey && PRESET_RADICAL_CARDS[item.presetKey]) {
+        selectPreset(item.presetKey);
+        showToast(`已加载内置「${toDisplayRadical(item.simp)} · ${toDisplayText(item.name)}」部首字卡`, "success");
+        return;
+      }
+
+      // 为其余 70 个偏旁即刻构建完整的离线可用部首字卡（5 个字 + 拼音/英文/Emoji + 课堂入门词组对话）
+      const dispRad = toDisplayRadical(item.simp);
+      currentRadicalCard = {
+        title: "每日一部",
+        radical: item.simp,
+        name: item.name,
+        pinyin: item.pinyin,
+        meaningCn: item.meaningCn,
+        meaningEn: item.meaningEn,
+        chars: item.samples.slice(0, 5).map(([hz, py, en, emoji]) => ({
+          hanzi: hz,
+          pinyin: py,
+          en: en,
+          img: emoji || "🀄",
+          words: [
+            {
+              word: hz,
+              pinyin: py,
+              en: en,
+              dialogue: [
+                {
+                  speaker: "A",
+                  text: `「${hz}」的偏旁是「${item.simp}」，${item.meaningCn}。`,
+                  pinyin: `“${py}” (${en})`,
+                  en: `The radical of “${hz}” (${en}) is related to ${item.meaningEn}.`
+                },
+                {
+                  speaker: "B",
+                  text: `原来如此！我们可以用「${hz}」组一个词或造一个句子吗？`,
+                  pinyin: "Yuán lái rú cǐ! Wǒ men kě yǐ zǔ yí ge cí ma?",
+                  en: "I see! Can we make a word or sentence with this character?"
+                }
+              ]
+            }
+          ]
+        }))
+      };
+
+      document.getElementById("input-main-target").value = isTraditional ? item.trad : item.simp;
+      renderPresetButtons();
+      renderFlashcard();
+      if (isEditorOpen) renderEditorInputs();
+
+      const tipMsg = isAiConfigured()
+        ? `已切换「${dispRad} ${toDisplayText(item.name)}」部首卡（点击左侧「一键生成部首卡」可由 AI 丰富更多词组与情景对话）`
+        : `已加载「${dispRad} ${toDisplayText(item.name)}」部首卡！`;
+      showToast(tipMsg, "success");
+    }
+
   </script>
 </body>
 </html>
