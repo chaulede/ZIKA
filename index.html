@@ -69,10 +69,12 @@
       border-radius: 26px;
       box-shadow: 0 18px 48px rgba(44, 44, 44, 0.09);
       border: 1px solid #EAE2D3;
-      padding: 36px 42px;
+      padding: 32px 40px;
       display: grid;
-      grid-template-columns: 356px 1fr;
-      gap: 34px;
+      grid-template-columns: 364px 1fr;
+      grid-template-rows: minmax(0, 1fr);
+      gap: 32px;
+      overflow: hidden;
       transform-origin: center center;
       flex-shrink: 0;
       user-select: none;
@@ -80,11 +82,14 @@
 
     /* 左侧主卡 */
     .left-main-card {
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
       background: #FFFFFF;
       border-radius: 24px;
       border: 1.5px solid #EFE7D8;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03);
-      padding: 24px 20px;
+      padding: 20px 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -92,11 +97,12 @@
       position: relative;
     }
 
-    /* 田字格容器 (240x240) */
+    /* 田字格容器 (默认 240x240，长注释时自动微缩以防底部按钮溢出) */
     .tian-zi-ge {
       position: relative;
       width: 240px;
       height: 240px;
+      flex-shrink: 0;
       background-color: #FFFDF9;
       border: 3px solid #D97706;
       border-radius: 26px;
@@ -131,19 +137,23 @@
 
     /* 右侧 5 张词卡：6 列网格实现上 3 下 2 居中 */
     .words-grid-6 {
+      height: 100%;
+      min-height: 0;
       display: grid;
       grid-template-columns: repeat(6, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-      gap: 24px;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 22px;
     }
 
     .word-card-item {
       grid-column: span 2;
+      min-height: 0;
+      overflow: hidden;
       background: #FFFFFF;
       border-radius: 22px;
       border: 1.5px solid #EFE7D8;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.032);
-      padding: 18px 14px;
+      padding: 14px 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -910,7 +920,7 @@
         <div id="flashcard-canvas">
           <!-- 左侧：核心主字 / 偏旁部首卡 -->
           <div id="left-main-card" class="left-main-card">
-            <div id="card-display-title" class="font-kaiti text-[38px] text-[#5C554B] tracking-[0.28em] indent-[0.28em] mb-4">
+            <div id="card-display-title" class="font-kaiti text-[36px] text-[#5C554B] tracking-[0.28em] indent-[0.28em] mb-3 shrink-0">
               每日一字
             </div>
 
@@ -929,19 +939,19 @@
             </div>
 
             <!-- 单字模式：主字拼音 + 偏旁部首注释 + 笔顺/描红/甲骨文控制按钮 -->
-            <div id="char-mode-left-footer" class="w-full flex flex-col items-center mt-3.5 px-2 text-center">
-              <div id="main-char-pinyin" class="pinyin-node text-[40px] font-bold text-[#D97706] leading-tight tracking-wide">
+            <div id="char-mode-left-footer" class="w-full flex flex-col items-center mt-2.5 px-1 text-center min-h-0">
+              <div id="main-char-pinyin" class="pinyin-node text-[38px] font-bold text-[#D97706] leading-tight tracking-wide shrink-0">
                 rì
               </div>
 
-              <!-- 偏旁部首含义注释框（有注释时自动展示） -->
-              <div id="main-char-note-box" class="hidden w-full mt-2.5 px-3.5 py-2 rounded-2xl bg-[#FFF9EE] border-[1.5px] border-[#F3DFBA]">
-                <div id="main-char-note-cn" class="text-[20px] font-bold text-[#7C3F00] leading-snug"></div>
-                <div id="main-char-note-en" class="text-[15px] text-[#8C6D46] mt-0.5 leading-snug"></div>
+              <!-- 偏旁部首含义注释框（有注释时自动展示，支持长文本自动缩放不溢出） -->
+              <div id="main-char-note-box" class="hidden w-full mt-2 px-3 py-1.5 rounded-2xl bg-[#FFF9EE] border-[1.5px] border-[#F3DFBA]">
+                <div id="main-char-note-cn" class="text-[19px] font-bold text-[#7C3F00] leading-snug"></div>
+                <div id="main-char-note-en" class="text-[14.5px] text-[#8C6D46] mt-0.5 leading-snug"></div>
               </div>
 
               <!-- 互动工具条（导出 PNG 时自动隐藏） -->
-              <div class="export-hide flex flex-wrap items-center justify-center gap-1.5 mt-4 px-1">
+              <div id="char-mode-toolbar" class="export-hide flex flex-wrap items-center justify-center gap-1.5 mt-3 px-1 shrink-0">
                 <button
                   type="button"
                   onclick="replayHanziStroke()"
@@ -3332,26 +3342,63 @@
         const noteBox = document.getElementById("main-char-note-box");
         const noteCnEl = document.getElementById("main-char-note-cn");
         const noteEnEl = document.getElementById("main-char-note-en");
+        let targetTianSize = 240;
+
         if (currentCard.noteCn || currentCard.noteEn) {
-          noteCnEl.textContent = toDisplayText(currentCard.noteCn || "");
-          noteEnEl.textContent = getLocalizedText(currentCard.noteEn || "", currentCard.mainChar + "_note");
-          noteEnEl.classList.toggle("hidden", !currentCard.noteEn);
+          const dispNoteCn = toDisplayText(currentCard.noteCn || "");
+          const dispNoteEn = getLocalizedText(currentCard.noteEn || "", currentCard.mainChar + "_note");
+          noteCnEl.textContent = dispNoteCn;
+          noteEnEl.textContent = dispNoteEn;
+          noteEnEl.classList.toggle("hidden", !dispNoteEn);
           noteBox.classList.remove("hidden");
+
+          // 根据注释长度自适应字号与田字格高度，防止长注释把底部按钮挤出卡片
+          const cnLen = dispNoteCn.length;
+          const enLen = dispNoteEn.length;
+          if (cnLen > 36) {
+            noteCnEl.className = "text-[14px] font-bold text-[#7C3F00] leading-snug";
+          } else if (cnLen > 22) {
+            noteCnEl.className = "text-[16px] font-bold text-[#7C3F00] leading-snug";
+          } else {
+            noteCnEl.className = "text-[19px] font-bold text-[#7C3F00] leading-snug";
+          }
+
+          if (enLen > 90) {
+            noteEnEl.className = "text-[11.5px] text-[#8C6D46] mt-0.5 leading-tight";
+          } else if (enLen > 52) {
+            noteEnEl.className = "text-[12.5px] text-[#8C6D46] mt-0.5 leading-snug";
+          } else {
+            noteEnEl.className = "text-[14.5px] text-[#8C6D46] mt-0.5 leading-snug";
+          }
+
+          if (cnLen > 32 || enLen > 80) {
+            targetTianSize = 188;
+          } else if (cnLen > 20 || enLen > 48) {
+            targetTianSize = 212;
+          }
         } else {
           noteBox.classList.add("hidden");
         }
 
         const displayChar = toDisplayText((currentCard.mainChar || "日").trim().charAt(0) || "日");
-        initHanziWriter(displayChar);
+        applyTianZiGeBoxSize(targetTianSize);
+        initHanziWriter(displayChar, targetTianSize);
 
         (currentCard.words || []).slice(0, 5).forEach((w, idx) => {
           const dispWord = toDisplayText(w.hanzi || "");
           const len = dispWord.length;
-          const hanziSizeClass = len >= 4 ? "text-[40px]" : len === 3 ? "text-[48px]" : "text-[58px]";
+          const hanziSizeClass = len >= 4 ? "text-[38px]" : len === 3 ? "text-[46px]" : "text-[56px]";
           const pinyinLen = (w.pinyin || "").length;
-          const pinyinSizeClass = pinyinLen > 12 ? "text-[23px]" : "text-[28px]";
-          const enLen = (w.en || "").length;
-          const enSizeClass = enLen > 16 ? "text-[19px]" : "text-[23px]";
+          const pinyinSizeClass = pinyinLen > 12 ? "text-[22px]" : "text-[26px]";
+          const localizedEn = getLocalizedText(w.en || "", w.hanzi);
+          const enLen = localizedEn.length;
+          const enSizeClass = enLen > 28
+            ? "text-[15.5px] leading-snug"
+            : enLen > 20
+              ? "text-[17.5px] leading-snug"
+              : enLen > 14
+                ? "text-[20px] leading-tight"
+                : "text-[22.5px] leading-tight";
 
           const card = document.createElement("div");
           card.id = `word-card-${idx}`;
@@ -3360,26 +3407,26 @@
 
           const mediaHtml = isImageSource(w.img)
             ? `<img src="${w.img}" alt="${dispWord}" class="w-full h-full object-contain rounded-xl" />`
-            : `<span class="text-[66px] leading-none">${w.img || "📝"}</span>`;
+            : `<span class="text-[62px] leading-none">${w.img || "📝"}</span>`;
 
           card.innerHTML = `
             <button
               type="button"
               onclick="event.stopPropagation(); speakWordCardOnly(${idx})"
-              class="export-hide absolute top-3.5 right-3.5 w-10 h-10 rounded-full bg-[#FAF8F5] hover:bg-amber-100 border border-[#EBE2D3] text-[#7A7267] hover:text-amber-800 flex items-center justify-center text-base transition cursor-pointer"
+              class="export-hide absolute top-3 right-3 w-9 h-9 rounded-full bg-[#FAF8F5] hover:bg-amber-100 border border-[#EBE2D3] text-[#7A7267] hover:text-amber-800 flex items-center justify-center text-sm transition cursor-pointer"
               title="仅朗读该词语"
             >🔊</button>
-            <div class="w-[104px] h-[104px] flex items-center justify-center mb-2.5 overflow-hidden">
+            <div class="w-[96px] h-[96px] flex items-center justify-center mb-2 shrink-0 overflow-hidden">
               ${mediaHtml}
             </div>
-            <div class="pinyin-node ${pinyinSizeClass} text-[#524B44] font-semibold leading-tight mb-1">
+            <div class="pinyin-node ${pinyinSizeClass} text-[#524B44] font-semibold leading-tight mb-0.5">
               ${escapeHtml(w.pinyin || "")}
             </div>
-            <div class="font-kaiti ${hanziSizeClass} font-bold text-[#1F1F1F] tracking-[0.06em] leading-[1.15] mb-1.5">
+            <div class="font-kaiti ${hanziSizeClass} font-bold text-[#1F1F1F] tracking-[0.06em] leading-[1.12] mb-1">
               ${escapeHtml(dispWord)}
             </div>
-            <div class="${enSizeClass} text-[#6B655E] font-medium leading-tight px-1">
-              (${escapeHtml(getLocalizedText(w.en || "", w.hanzi))})
+            <div class="${enSizeClass} text-[#6B655E] font-medium px-1 line-clamp-2">
+              (${escapeHtml(localizedEn)})
             </div>
           `;
           grid.appendChild(card);
@@ -3391,7 +3438,8 @@
         radFooter.classList.remove("hidden");
 
         const radSymbol = toDisplayRadical((currentRadicalCard.radical || "氵").trim());
-        initHanziWriter(radSymbol.charAt(0) || "氵");
+        applyTianZiGeBoxSize(230);
+        initHanziWriter(radSymbol.charAt(0) || "氵", 230);
 
         document.getElementById("radical-display-name").textContent = toDisplayText(currentRadicalCard.name || "");
         document.getElementById("radical-display-pinyin").textContent = currentRadicalCard.pinyin ? `· ${currentRadicalCard.pinyin}` : "";
@@ -3400,8 +3448,9 @@
 
         (currentRadicalCard.chars || []).slice(0, 5).forEach((item, idx) => {
           const dispChar = toDisplayText(item.hanzi || "");
-          const enLen = (item.en || "").length;
-          const enSizeClass = enLen > 15 ? "text-[19px]" : "text-[23px]";
+          const localizedEn = getLocalizedText(item.en || "", item.hanzi);
+          const enLen = localizedEn.length;
+          const enSizeClass = enLen > 24 ? "text-[16px] leading-snug" : enLen > 15 ? "text-[18.5px] leading-snug" : "text-[22px] leading-tight";
 
           const card = document.createElement("div");
           card.id = `word-card-${idx}`;
@@ -3428,8 +3477,8 @@
             <div class="font-kaiti text-[68px] font-bold text-[#1F1F1F] leading-[1.1] mb-1.5">
               ${escapeHtml(dispChar)}
             </div>
-            <div class="${enSizeClass} text-[#6B655E] font-medium leading-tight px-1">
-              (${escapeHtml(getLocalizedText(item.en || "", item.hanzi))})
+            <div class="${enSizeClass} text-[#6B655E] font-medium px-1 line-clamp-2">
+              (${escapeHtml(localizedEn)})
             </div>
           `;
           grid.appendChild(card);
@@ -3471,11 +3520,45 @@
       if (writerBox) writerBox.classList.remove("hidden");
     }
 
-    function initHanziWriter(char) {
+    function applyTianZiGeBoxSize(boxSize = 240) {
+      const box = document.getElementById("tian-zi-ge-box");
+      const writerBox = document.getElementById("hanzi-writer-target");
+      const fallback = document.getElementById("fallback-main-char");
+      const titleEl = document.getElementById("card-display-title");
+      const pinyinEl = document.getElementById("main-char-pinyin");
+      const toolbarEl = document.getElementById("char-mode-toolbar");
+      const innerSize = Math.round(boxSize * 0.875);
+      const fontSize = Math.round(boxSize * 0.7);
+
+      if (box) {
+        box.style.width = `${boxSize}px`;
+        box.style.height = `${boxSize}px`;
+      }
+      if (writerBox) {
+        writerBox.style.width = `${innerSize}px`;
+        writerBox.style.height = `${innerSize}px`;
+      }
+      if (fallback) {
+        fallback.style.fontSize = `${fontSize}px`;
+      }
+      if (titleEl) {
+        titleEl.style.marginBottom = boxSize < 220 ? "8px" : "12px";
+        titleEl.style.fontSize = boxSize < 200 ? "32px" : "36px";
+      }
+      if (pinyinEl) {
+        pinyinEl.style.fontSize = boxSize < 200 ? "32px" : "38px";
+      }
+      if (toolbarEl) {
+        toolbarEl.style.marginTop = boxSize < 220 ? "8px" : "12px";
+      }
+    }
+
+    function initHanziWriter(char, boxSize = 240) {
       const writerBox = document.getElementById("hanzi-writer-target");
       const fallback = document.getElementById("fallback-main-char");
       if (!writerBox || !fallback) return;
 
+      const innerSize = Math.round(boxSize * 0.875);
       fallback.textContent = char;
       writerBox.innerHTML = "";
 
@@ -3487,8 +3570,8 @@
       hideFallbackChar();
       try {
         hanziWriterInstance = HanziWriter.create(writerBox, char, {
-          width: 210,
-          height: 210,
+          width: innerSize,
+          height: innerSize,
           padding: 10,
           showOutline: true,
           strokeAnimationSpeed: 1.05,
@@ -4209,19 +4292,19 @@
           const targetChar = simpInput.charAt(0);
           showToast(`正在为「${toDisplayText(targetChar)}」生成词组与教学例句…`, "info");
           const prompt = `你是一位专业的对外汉语教师。请为输入的汉字或偏旁部首「${targetChar}」生成一张教学字卡 JSON 数据。
-请将 "title" 设为 "每日一字"，并在 "noteCn" 和 "noteEn" 中简明注释该字或偏旁部首的意思与造字/构字提示。
+请将 "title" 设为 "每日一字"，并在 "noteCn" 和 "noteEn" 中用极简短的一句话注释该字的核心字义或偏旁含义（严禁写长段落！noteCn 严格控制在 10~20 个汉字以内，例如“草字头：多与花草、植物有关”；noteEn 严格控制在 55 个字符以内）。
 要求严格输出纯 JSON（不要任何 markdown 或解释），结构如下：
 {
   "title": "每日一字",
   "mainChar": "${targetChar}",
   "mainPinyin": "带声调拼音",
-  "noteCn": "字义或偏旁部首意思注释",
-  "noteEn": "${getTargetLangPromptName()} meaning of the character/radical",
+  "noteCn": "10~20字以内的简短字义或偏旁注释",
+  "noteEn": "Concise ${getTargetLangPromptName()} meaning (under 55 chars)",
   "words": [
     {
       "hanzi": "包含${targetChar}的常用词1",
       "pinyin": "带声调拼音",
-      "en": "简洁${getTargetLangCnName()}释义 (${getTargetLangPromptName()})",
+      "en": "简洁${getTargetLangCnName()}释义（1~3个词，不超过24个字符）",
       "img": "一个最贴切的单个Emoji",
       "sentence": "包含该词语的简单日常例句",
       "sentencePinyin": "整句带声调拼音",
