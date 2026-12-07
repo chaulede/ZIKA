@@ -503,6 +503,34 @@
           </button>
         </div>
 
+        <!-- 多国语言选择器 -->
+        <div class="flex items-center gap-1 shrink-0">
+          <select
+            id="target-lang-select"
+            onchange="setTargetLang(this.value)"
+            class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-xs font-bold text-[#5C554B] outline-none cursor-pointer shrink-0"
+            title="切换字卡释义与 AI 生成的目标外语（支持 8 国语言）"
+          >
+            <option value="en">🌐 EN 英语</option>
+            <option value="es">🌐 ES 西班牙语</option>
+            <option value="fr">🌐 FR 法语</option>
+            <option value="ja">🌐 JA 日语</option>
+            <option value="ko">🌐 KO 韩语</option>
+            <option value="vi">🌐 VI 越南语</option>
+            <option value="de">🌐 DE 德语</option>
+            <option value="ru">🌐 RU 俄语</option>
+          </select>
+          <button
+            type="button"
+            id="btn-ai-translate-card"
+            onclick="translateCurrentCardWithAi()"
+            class="hidden px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer"
+            title="使用 AI 将当前字卡的词义、例句与对话翻译为所选语言"
+          >
+            ✨ AI翻译整卡
+          </button>
+        </div>
+
         <!-- 语速选择 -->
         <select
           id="speech-rate-select"
@@ -557,49 +585,136 @@
       <aside id="sidebar-wrapper" class="h-full bg-[#F7F4EE] border-r border-[#E5DEC9] shrink-0">
         <div class="w-[356px] h-full overflow-y-auto custom-scroll p-4 space-y-4">
 
-          <!-- 卡片 1：免费 AI 引擎设置 -->
+          <!-- 卡片 1：AI 引擎设置（Google / DeepSeek 通用 / Cloudflare） -->
           <div class="bg-white rounded-2xl border border-[#E6DFD1] p-4 shadow-sm space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <div class="text-xs font-bold text-[#2C2C2C] flex items-center gap-1.5">
                 <span>🤖</span>
-                <span>免费 AI 引擎设置</span>
+                <span>AI 引擎设置</span>
               </div>
-              <span id="ai-engine-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-                Google Key
-              </span>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  id="btn-test-ai"
+                  onclick="testAiConnection()"
+                  class="px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition cursor-pointer"
+                  title="测试当前 API Key 与网络是否连通"
+                >
+                  🔌 测试连接
+                </button>
+                <span id="ai-engine-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                  Google Key
+                </span>
+              </div>
             </div>
 
-            <!-- 双引擎切换 -->
-            <div class="grid grid-cols-2 gap-1.5 bg-[#F5F1E8] p-1 rounded-xl border border-[#E5DEC9]">
+            <!-- 三引擎切换 -->
+            <div class="grid grid-cols-3 gap-1 bg-[#F5F1E8] p-1 rounded-xl border border-[#E5DEC9]">
+              <button
+                type="button"
+                id="tab-engine-deepseek"
+                onclick="setAiEngine('deepseek')"
+                class="py-1.5 px-1.5 rounded-lg text-[11px] font-semibold text-[#6B655E] hover:text-[#1F1F1F] transition cursor-pointer whitespace-nowrap"
+              >
+                DeepSeek/通用
+              </button>
               <button
                 type="button"
                 id="tab-engine-google"
                 onclick="setAiEngine('google')"
-                class="py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-amber-800 shadow-sm transition cursor-pointer"
+                class="py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-white text-amber-800 shadow-sm transition cursor-pointer whitespace-nowrap"
               >
-                Google Key (推荐)
+                Google Key
               </button>
               <button
                 type="button"
                 id="tab-engine-cf"
                 onclick="setAiEngine('cloudflare')"
-                class="py-1.5 px-2 rounded-lg text-xs font-semibold text-[#6B655E] hover:text-[#1F1F1F] transition cursor-pointer"
+                class="py-1.5 px-1.5 rounded-lg text-[11px] font-semibold text-[#6B655E] hover:text-[#1F1F1F] transition cursor-pointer whitespace-nowrap"
               >
-                Cloudflare 接口
+                Cloudflare
               </button>
+            </div>
+
+            <!-- DeepSeek / OpenAI 兼容接口配置面板（国内直连免代理） -->
+            <div id="panel-engine-deepseek" class="hidden space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-[#6B655E] mb-1">快捷服务商预设（国内网络直连）</label>
+                <select
+                  id="select-ds-preset"
+                  onchange="applyDeepSeekPreset(this.value)"
+                  class="w-full px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] text-xs font-medium text-[#2C2C2C] outline-none cursor-pointer"
+                >
+                  <option value="deepseek">DeepSeek 官方（api.deepseek.com · 推荐）</option>
+                  <option value="siliconflow">硅基流动 SiliconFlow（免费额度）</option>
+                  <option value="zhipu">智谱清言 GLM-4-Flash（免费模型）</option>
+                  <option value="qwen">通义千问 DashScope（OpenAI 兼容）</option>
+                  <option value="custom">自定义 OpenAI 兼容接口</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-[#6B655E] mb-1">
+                  API Key（仅存本地浏览器）
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <input
+                    id="input-ds-key"
+                    type="password"
+                    placeholder="粘贴 sk-... 开头的 API Key"
+                    oninput="saveDsKey(this.value)"
+                    class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] focus:border-amber-500 outline-none text-xs text-[#1F1F1F]"
+                  />
+                  <button
+                    type="button"
+                    onclick="toggleDsKeyVisibility()"
+                    id="btn-toggle-ds-key-vis"
+                    class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] border border-[#E5DEC9] text-[11px] font-semibold text-[#5C554B] whitespace-nowrap cursor-pointer"
+                  >
+                    显示
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#6B655E] mb-1">接口地址 (Endpoint URL)</label>
+                  <input
+                    id="input-ds-url"
+                    type="url"
+                    placeholder="https://api.deepseek.com/chat/completions"
+                    oninput="saveDsUrl(this.value)"
+                    class="w-full px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] focus:border-amber-500 outline-none text-[11px] text-[#1F1F1F]"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#6B655E] mb-1">模型名称 (Model)</label>
+                  <input
+                    id="input-ds-model"
+                    type="text"
+                    placeholder="deepseek-chat"
+                    oninput="saveDsModel(this.value)"
+                    class="w-full px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] focus:border-amber-500 outline-none text-xs text-[#1F1F1F]"
+                  />
+                </div>
+              </div>
+
+              <div class="text-[11px] text-[#6B655E] bg-[#FAF8F5] rounded-xl border border-[#EBE3D5] px-3 py-2 leading-relaxed">
+                💡 无需代理即可直连；配图将自动用该模型绘制<strong>免费儿童绘本风 SVG 插画</strong>（离线或超时自动无缝兜底）。
+              </div>
             </div>
 
             <!-- Google Gemini Key 配置面板 -->
             <div id="panel-engine-google" class="space-y-2.5">
               <div>
                 <label class="block text-[11px] font-semibold text-[#6B655E] mb-1">
-                  Google Gemini API Key（仅存本地浏览器）
+                  Google Gemini API Key（支持 AQ. / AIza 开头，仅存本地）
                 </label>
                 <div class="flex items-center gap-1.5">
                   <input
                     id="input-google-key"
                     type="password"
-                    placeholder="粘贴 AIza... 开头的免费密钥"
+                    placeholder="粘贴 AQ. 或 AIza 开头的 AI Studio 密钥"
                     oninput="saveGoogleKey(this.value)"
                     class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] focus:border-amber-500 outline-none text-xs text-[#1F1F1F]"
                   />
@@ -611,6 +726,9 @@
                   >
                     显示
                   </button>
+                </div>
+                <div id="google-key-warn" class="hidden mt-1.5 text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 leading-snug">
+                  ⚠️ 检测到当前密钥不是 <code>AIza...</code> 开头（可能是 Vertex AI 密钥）。请前往 AI Studio 创建标准免费 Key，或切换到「DeepSeek/通用」接口。
                 </div>
               </div>
 
@@ -632,8 +750,8 @@
                 </summary>
                 <ol class="list-decimal list-inside space-y-1 mt-2 leading-relaxed">
                   <li>打开 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-amber-700 underline font-semibold">Google AI Studio</a> 登录 Google 账号。</li>
-                  <li>点击 <strong>Create API key</strong> 复制生成的 <code>AIza...</code> 密钥。</li>
-                  <li>粘贴到上方输入框即可；文本自动支持 <code>gemini-3.5-flash-lite</code> → <code>gemini-3.8-flash</code> 稳定回退。</li>
+                  <li>点击 <strong>Create API key</strong> 复制生成的密钥（<code>AQ.</code> 或 <code>AIza</code> 开头均可正常使用）。</li>
+                  <li>下载本 HTML 文件后，用 Chrome / Edge 浏览器本地打开；文本自动支持 <code>gemini-3.5-flash-lite</code> → <code>gemini-3.8-flash</code> 稳定回退。</li>
                 </ol>
               </details>
             </div>
@@ -2637,11 +2755,15 @@
     let isSidebarCollapsed = false;
     let isEditorOpen = false;
 
-    let aiEngine = localStorage.getItem("hanzi_ai_engine") || "google";
-    if (aiEngine !== "google" && aiEngine !== "cloudflare") aiEngine = "google";
+    let aiEngine = localStorage.getItem("hanzi_ai_engine") || "deepseek";
+    if (!["google", "deepseek", "cloudflare"].includes(aiEngine)) aiEngine = "deepseek";
     let googleApiKey = localStorage.getItem("hanzi_google_key") || "";
     let googleImgMode = localStorage.getItem("hanzi_google_img_mode") || "svg";
     let cfWorkerUrl = localStorage.getItem("hanzi_cf_url") || "";
+    let dsApiKey = localStorage.getItem("hanzi_ds_key") || "";
+    let dsApiUrl = localStorage.getItem("hanzi_ds_url") || "https://api.deepseek.com/chat/completions";
+    let dsModel = localStorage.getItem("hanzi_ds_model") || "deepseek-chat";
+    let dsPreset = localStorage.getItem("hanzi_ds_preset") || "deepseek";
 
     let currentCard = JSON.parse(JSON.stringify(PRESET_CHAR_CARDS["日"]));
     let currentRadicalCard = JSON.parse(JSON.stringify(PRESET_RADICAL_CARDS["氵"]));
@@ -2752,10 +2874,21 @@
     // 4. 初始化与布局自适应
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
+      // 恢复本地多国语言设置
+      const langSel = document.getElementById("target-lang-select");
+      if (langSel) langSel.value = targetLang;
+      syncTargetLangUI();
+
       // 恢复本地 AI 配置
       document.getElementById("input-google-key").value = googleApiKey;
       document.getElementById("select-google-img-mode").value = googleImgMode;
       document.getElementById("input-cf-url").value = cfWorkerUrl;
+      document.getElementById("input-ds-key").value = dsApiKey;
+      document.getElementById("input-ds-url").value = dsApiUrl;
+      document.getElementById("input-ds-model").value = dsModel;
+      const dsPresetSel = document.getElementById("select-ds-preset");
+      if (dsPresetSel) dsPresetSel.value = dsPreset;
+      checkGoogleKeyWarning(googleApiKey);
       setAiEngine(aiEngine, true);
 
       // 渲染初始预设与画布
@@ -2916,42 +3049,106 @@
     }
 
     // =========================================================================
-    // 6. AI 引擎配置（Google Key + Cloudflare）
+    // 6. AI 引擎配置（DeepSeek 通用 + Google Key + Cloudflare）
     // =========================================================================
+    const DS_PRESETS = {
+      deepseek: { url: "https://api.deepseek.com/chat/completions", model: "deepseek-chat" },
+      siliconflow: { url: "https://api.siliconflow.cn/v1/chat/completions", model: "deepseek-ai/DeepSeek-V3" },
+      zhipu: { url: "https://open.bigmodel.cn/api/paas/v4/chat/completions", model: "glm-4-flash" },
+      qwen: { url: "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions", model: "qwen-plus" }
+    };
+
+    function applyDeepSeekPreset(presetKey) {
+      dsPreset = presetKey;
+      localStorage.setItem("hanzi_ds_preset", dsPreset);
+      if (DS_PRESETS[presetKey]) {
+        dsApiUrl = DS_PRESETS[presetKey].url;
+        dsModel = DS_PRESETS[presetKey].model;
+        localStorage.setItem("hanzi_ds_url", dsApiUrl);
+        localStorage.setItem("hanzi_ds_model", dsModel);
+        document.getElementById("input-ds-url").value = dsApiUrl;
+        document.getElementById("input-ds-model").value = dsModel;
+      }
+    }
+
+    function saveDsKey(val) {
+      dsApiKey = val.trim();
+      localStorage.setItem("hanzi_ds_key", dsApiKey);
+    }
+
+    function saveDsUrl(val) {
+      dsApiUrl = val.trim();
+      localStorage.setItem("hanzi_ds_url", dsApiUrl);
+    }
+
+    function saveDsModel(val) {
+      dsModel = val.trim();
+      localStorage.setItem("hanzi_ds_model", dsModel);
+    }
+
+    function toggleDsKeyVisibility() {
+      const inp = document.getElementById("input-ds-key");
+      const btn = document.getElementById("btn-toggle-ds-key-vis");
+      if (inp.type === "password") {
+        inp.type = "text";
+        btn.textContent = "隐藏";
+      } else {
+        inp.type = "password";
+        btn.textContent = "显示";
+      }
+    }
+
+    function checkGoogleKeyWarning(val) {
+      const warnEl = document.getElementById("google-key-warn");
+      if (!warnEl) return;
+      warnEl.classList.add("hidden");
+    }
+
     function setAiEngine(engine, silent = false) {
-      aiEngine = engine === "cloudflare" ? "cloudflare" : "google";
+      aiEngine = ["google", "deepseek", "cloudflare"].includes(engine) ? engine : "deepseek";
       localStorage.setItem("hanzi_ai_engine", aiEngine);
 
-      const tabGoogle = document.getElementById("tab-engine-google");
-      const tabCf = document.getElementById("tab-engine-cf");
-      const panelGoogle = document.getElementById("panel-engine-google");
-      const panelCf = document.getElementById("panel-engine-cf");
+      const tabs = {
+        deepseek: document.getElementById("tab-engine-deepseek"),
+        google: document.getElementById("tab-engine-google"),
+        cloudflare: document.getElementById("tab-engine-cf")
+      };
+      const panels = {
+        deepseek: document.getElementById("panel-engine-deepseek"),
+        google: document.getElementById("panel-engine-google"),
+        cloudflare: document.getElementById("panel-engine-cf")
+      };
       const badge = document.getElementById("ai-engine-badge");
+      const names = {
+        deepseek: "DeepSeek/通用",
+        google: "Google Key",
+        cloudflare: "Cloudflare"
+      };
 
-      if (aiEngine === "google") {
-        tabGoogle.className = "py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-amber-800 shadow-sm transition cursor-pointer";
-        tabCf.className = "py-1.5 px-2 rounded-lg text-xs font-semibold text-[#6B655E] hover:text-[#1F1F1F] transition cursor-pointer";
-        panelGoogle.classList.remove("hidden");
-        panelCf.classList.add("hidden");
-        badge.textContent = "Google Key";
-      } else {
-        tabCf.className = "py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-amber-800 shadow-sm transition cursor-pointer";
-        tabGoogle.className = "py-1.5 px-2 rounded-lg text-xs font-semibold text-[#6B655E] hover:text-[#1F1F1F] transition cursor-pointer";
-        panelCf.classList.remove("hidden");
-        panelGoogle.classList.add("hidden");
-        badge.textContent = "Cloudflare";
-      }
-      if (!silent) showToast(`已切换至 ${aiEngine === "google" ? "Google Gemini Key" : "Cloudflare Workers AI"} 引擎`);
+      Object.keys(tabs).forEach((k) => {
+        const isAct = k === aiEngine;
+        if (tabs[k]) {
+          tabs[k].className = isAct
+            ? "py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-white text-amber-800 shadow-sm transition cursor-pointer whitespace-nowrap"
+            : "py-1.5 px-1.5 rounded-lg text-[11px] font-semibold text-[#6B655E] hover:text-[#1F1F1F] transition cursor-pointer whitespace-nowrap";
+        }
+        if (panels[k]) panels[k].classList.toggle("hidden", !isAct);
+      });
+
+      if (badge) badge.textContent = names[aiEngine];
+      if (!silent) showToast(`已切换至 ${names[aiEngine]} 引擎`);
     }
 
     function isAiConfigured() {
       if (aiEngine === "google") return googleApiKey.trim().length > 10;
+      if (aiEngine === "deepseek") return dsApiKey.trim().length > 6 && dsApiUrl.trim().startsWith("http");
       return cfWorkerUrl.trim().startsWith("http");
     }
 
     function saveGoogleKey(val) {
       googleApiKey = val.trim();
       localStorage.setItem("hanzi_google_key", googleApiKey);
+      checkGoogleKeyWarning(googleApiKey);
     }
 
     function saveGoogleImgMode(val) {
@@ -2973,6 +3170,33 @@
       } else {
         inp.type = "password";
         btn.textContent = "显示";
+      }
+    }
+
+    async function testAiConnection() {
+      if (!isAiConfigured()) {
+        showToast("请先填写当前引擎的 API Key 或接口地址", "warn");
+        return;
+      }
+      const btn = document.getElementById("btn-test-ai");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "测试中…";
+      }
+      try {
+        const res = await callAiText("请只回复：OK");
+        if (res) {
+          showToast("✅ 连接成功！可以正常一键生成字卡与多语翻译", "success");
+        } else {
+          showToast("接口返回为空，请检查模型名称", "warn");
+        }
+      } catch (e) {
+        showToast(`连接失败：${e.message}`, "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "🔌 测试连接";
+        }
       }
     }
 
@@ -3081,7 +3305,7 @@
         const noteEnEl = document.getElementById("main-char-note-en");
         if (currentCard.noteCn || currentCard.noteEn) {
           noteCnEl.textContent = toDisplayText(currentCard.noteCn || "");
-          noteEnEl.textContent = currentCard.noteEn || "";
+          noteEnEl.textContent = getLocalizedText(currentCard.noteEn || "", currentCard.mainChar + "_note");
           noteEnEl.classList.toggle("hidden", !currentCard.noteEn);
           noteBox.classList.remove("hidden");
         } else {
@@ -3126,7 +3350,7 @@
               ${escapeHtml(dispWord)}
             </div>
             <div class="${enSizeClass} text-[#6B655E] font-medium leading-tight px-1">
-              (${escapeHtml(w.en || "")})
+              (${escapeHtml(getLocalizedText(w.en || "", w.hanzi))})
             </div>
           `;
           grid.appendChild(card);
@@ -3143,7 +3367,7 @@
         document.getElementById("radical-display-name").textContent = toDisplayText(currentRadicalCard.name || "");
         document.getElementById("radical-display-pinyin").textContent = currentRadicalCard.pinyin ? `· ${currentRadicalCard.pinyin}` : "";
         document.getElementById("radical-display-meaning-cn").textContent = toDisplayText(currentRadicalCard.meaningCn || "");
-        document.getElementById("radical-display-meaning-en").textContent = currentRadicalCard.meaningEn || "";
+        document.getElementById("radical-display-meaning-en").textContent = getLocalizedText(currentRadicalCard.meaningEn || "", "rad_" + currentRadicalCard.radical);
 
         (currentRadicalCard.chars || []).slice(0, 5).forEach((item, idx) => {
           const dispChar = toDisplayText(item.hanzi || "");
@@ -3176,7 +3400,7 @@
               ${escapeHtml(dispChar)}
             </div>
             <div class="${enSizeClass} text-[#6B655E] font-medium leading-tight px-1">
-              (${escapeHtml(item.en || "")})
+              (${escapeHtml(getLocalizedText(item.en || "", item.hanzi))})
             </div>
           `;
           grid.appendChild(card);
@@ -3560,11 +3784,49 @@
     }
 
     // =========================================================================
-    // 9. AI 接口封装（Google Gemini + Cloudflare）
+    // 9. AI 接口封装（DeepSeek 通用 + Google Gemini + Cloudflare）
     // =========================================================================
+    function formatFetchError(err, engineName) {
+      const msg = (err && err.message) ? err.message : String(err || "网络请求失败");
+      if (/failed to fetch|networkerror|load failed/i.test(msg)) {
+        if (engineName === "google") {
+          return new Error("无法连接 Google 接口（Failed to fetch）：请将 HTML 下载后用 Chrome/Edge 本地打开并确保可访问 Google，或直接切换到「DeepSeek/通用」国内直连引擎");
+        }
+        return new Error("网络请求被拦截（Failed to fetch）：请将本 HTML 文件下载到电脑后，用 Chrome / Edge 浏览器直接打开（不要在内置预览弹窗中调用 API）");
+      }
+      return err instanceof Error ? err : new Error(msg);
+    }
+
     async function callAiText(prompt) {
-      if (aiEngine === "google") {
+      if (aiEngine === "deepseek") {
+        if (!dsApiKey) throw new Error("请先在左侧输入 DeepSeek / 通用 API Key");
+        if (!dsApiUrl || !dsApiUrl.startsWith("http")) throw new Error("请填写有效的接口地址 (Endpoint URL)");
+        try {
+          const resp = await fetch(dsApiUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${dsApiKey}`
+            },
+            body: JSON.stringify({
+              model: dsModel || "deepseek-chat",
+              messages: [{ role: "user", content: prompt }],
+              temperature: 0.7
+            })
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            throw new Error(data.error?.message || data.message || `HTTP ${resp.status}`);
+          }
+          const text = data.choices?.[0]?.message?.content;
+          if (!text) throw new Error("接口未返回文本内容");
+          return text;
+        } catch (e) {
+          throw formatFetchError(e, "deepseek");
+        }
+      } else if (aiEngine === "google") {
         if (!googleApiKey) throw new Error("请先在左侧输入免费的 Google Gemini API Key");
+
         const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
         let lastErr = null;
         for (const model of models) {
@@ -3584,19 +3846,26 @@
             if (text) return text;
           } catch (e) {
             lastErr = e;
+            if (/failed to fetch|networkerror|load failed/i.test(e?.message || "")) {
+              break;
+            }
           }
         }
-        throw lastErr || new Error("Google Gemini 调用失败");
+        throw formatFetchError(lastErr || new Error("Google Gemini 调用失败"), "google");
       } else {
         if (!cfWorkerUrl) throw new Error("请先填写 Cloudflare Worker 接口地址");
-        const resp = await fetch(cfWorkerUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "text", prompt })
-        });
-        const data = await resp.json();
-        if (!resp.ok || data.error) throw new Error(data.error || `HTTP ${resp.status}`);
-        return data.text || "";
+        try {
+          const resp = await fetch(cfWorkerUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "text", prompt })
+          });
+          const data = await resp.json();
+          if (!resp.ok || data.error) throw new Error(data.error || `HTTP ${resp.status}`);
+          return data.text || "";
+        } catch (e) {
+          throw formatFetchError(e, "cloudflare");
+        }
       }
     }
 
@@ -3771,10 +4040,12 @@
 
       try {
         let resultUrl = "";
-        if (aiEngine === "google") {
+        if (aiEngine === "deepseek") {
+          resultUrl = await generateCuteSvgIllustration(concept, aspect);
+        } else if (aiEngine === "google") {
           if (googleImgMode === "native") {
             try {
-              const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${encodeURIComponent(googleApiKey)}`;
+              const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(googleApiKey)}`;
               const resp = await fetch(url, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -3870,16 +4141,16 @@
   "mainChar": "${targetChar}",
   "mainPinyin": "带声调拼音",
   "noteCn": "字义或偏旁部首意思注释",
-  "noteEn": "English meaning of the character/radical",
+  "noteEn": "${getTargetLangPromptName()} meaning of the character/radical",
   "words": [
     {
       "hanzi": "包含${targetChar}的常用词1",
       "pinyin": "带声调拼音",
-      "en": "简洁英文释义",
+      "en": "简洁${getTargetLangCnName()}释义 (${getTargetLangPromptName()})",
       "img": "一个最贴切的单个Emoji",
       "sentence": "包含该词语的简单日常例句",
       "sentencePinyin": "整句带声调拼音",
-      "sentenceEn": "自然英文翻译"
+      "sentenceEn": "自然${getTargetLangCnName()}翻译 (${getTargetLangPromptName()})"
     }
   ]
 }
@@ -3938,21 +4209,21 @@ ${scriptConstraint}
   "name": "部首中文名称（如 提手旁）",
   "pinyin": "部首名称拼音（如 tí shǒu páng）",
   "meaningCn": "偏旁表意说明（如 与手部动作有关）",
-  "meaningEn": "English meaning of the radical",
+  "meaningEn": "${getTargetLangPromptName()} meaning of the radical",
   "chars": [
     {
       "hanzi": "带有该偏旁的常用汉字（必须严格满足上述部首一致性要求）",
       "pinyin": "带声调拼音",
-      "en": "英文释义",
+      "en": "${getTargetLangCnName()}释义 (${getTargetLangPromptName()})",
       "img": "单个贴切Emoji",
       "words": [
         {
           "word": "常用词1",
           "pinyin": "词拼音",
-          "en": "英文",
+          "en": "${getTargetLangCnName()}释义",
           "dialogue": [
-            { "speaker": "A", "text": "包含该词的自然对话第一句", "pinyin": "拼音", "en": "英文" },
-            { "speaker": "B", "text": "回应句", "pinyin": "拼音", "en": "英文" }
+            { "speaker": "A", "text": "包含该词的自然对话第一句", "pinyin": "拼音", "en": "${getTargetLangCnName()}翻译" },
+            { "speaker": "B", "text": "回应句", "pinyin": "拼音", "en": "${getTargetLangCnName()}翻译" }
           ]
         }
       ]
@@ -4119,7 +4390,7 @@ ${scriptConstraint}
 
       document.getElementById("modal-word-pinyin").textContent = w.pinyin || "";
       document.getElementById("modal-word-hanzi").textContent = dispWord;
-      document.getElementById("modal-word-en").textContent = `(${w.en || ""})`;
+      document.getElementById("modal-word-en").textContent = `(${getLocalizedText(w.en || "", w.hanzi)})`;
 
       document.getElementById("modal-sentence-pinyin").textContent = w.sentencePinyin || "";
       document.getElementById("modal-sentence-hanzi").innerHTML = highlightTargetWord(w.sentence, w.hanzi);
@@ -4211,7 +4482,9 @@ ${scriptConstraint}
       setTimeout(() => {
         const inp = aiEngine === "google"
           ? document.getElementById("input-google-key")
-          : document.getElementById("input-cf-url");
+          : aiEngine === "deepseek"
+            ? document.getElementById("input-ds-key")
+            : document.getElementById("input-cf-url");
         if (inp) inp.focus();
       }, 200);
     }
@@ -4245,7 +4518,7 @@ ${scriptConstraint}
 {
   "sentence": "新中文例句（必须包含${w.hanzi}）",
   "sentencePinyin": "带声调拼音",
-  "sentenceEn": "自然英文翻译"
+  "sentenceEn": "自然${getTargetLangCnName()}翻译 (${getTargetLangPromptName()})"
 }`;
         const raw = await callAiText(prompt);
         const parsed = extractJsonObject(raw);
@@ -4310,7 +4583,9 @@ ${scriptConstraint}
       setTimeout(() => {
         const inp = aiEngine === "google"
           ? document.getElementById("input-google-key")
-          : document.getElementById("input-cf-url");
+          : aiEngine === "deepseek"
+            ? document.getElementById("input-ds-key")
+            : document.getElementById("input-cf-url");
         if (inp) inp.focus();
       }, 200);
     }
@@ -4524,7 +4799,7 @@ ${scriptConstraint}
     "阶段4：现代汉字「${char}」定型一句话解说"
   ],
   "story": "适合给学生讲解的生动字源故事（60~100字中文）",
-  "storyEn": "Clear English explanation of the character's etymology for students.",
+  "storyEn": "Clear ${getTargetLangPromptName()} explanation of the character's etymology for students.",
   "pictographSvg": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'>彩色简笔象形插画（无文字）</svg>",
   "oracleSvg": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'>用 #5C3D1E 深棕线条(stroke-width='8', fill='none')绘制的商代甲骨文矢量路径</svg>",
   "sealSvg": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'>用 #3B2F2F 墨色线条(stroke-width='8', fill='none')绘制的秦代小篆矢量路径</svg>"
@@ -4585,7 +4860,7 @@ ${scriptConstraint}
 
       document.getElementById("rm-hanzi-pinyin").textContent = item.pinyin || "";
       document.getElementById("rm-hanzi-char").textContent = dispChar;
-      document.getElementById("rm-hanzi-en").textContent = `(${item.en || ""})`;
+      document.getElementById("rm-hanzi-en").textContent = `(${getLocalizedText(item.en || "", item.hanzi)})`;
       document.getElementById("rm-radical-tag").textContent = `偏旁「${toDisplayRadical(currentRadicalCard.radical)}」· ${toDisplayText(currentRadicalCard.meaningCn)}`;
 
       // 渲染第一步：词组按钮列表
@@ -4711,8 +4986,8 @@ ${scriptConstraint}
 严格输出纯 JSON：
 {
   "dialogue": [
-    { "speaker": "A", "text": "包含${wObj.word}的对话第一句", "pinyin": "带声调拼音", "en": "英文翻译" },
-    { "speaker": "B", "text": "自然回应句", "pinyin": "带声调拼音", "en": "英文翻译" }
+    { "speaker": "A", "text": "包含${wObj.word}的对话第一句", "pinyin": "带声调拼音", "en": "${getTargetLangCnName()}翻译 (${getTargetLangPromptName()})" },
+    { "speaker": "B", "text": "自然回应句", "pinyin": "带声调拼音", "en": "${getTargetLangCnName()}翻译 (${getTargetLangPromptName()})" }
   ]
 }`;
         const raw = await callAiText(prompt);
@@ -4774,7 +5049,8 @@ ${scriptConstraint}
           ? `每日一部_${toDisplayRadical(currentRadicalCard.radical) || "部首"}`
           : `每日一字_${toDisplayText(currentCard.mainChar || "字卡")}`;
         const langTag = isTraditional ? "_繁體" : "_简体";
-        link.download = `${exportSubject}${langTag}${hidePinyin ? "_无拼音" : ""}.png`;
+        const targetLangTag = targetLang !== "en" ? `_${targetLang.toUpperCase()}` : "";
+        link.download = `${exportSubject}${langTag}${targetLangTag}${hidePinyin ? "_无拼音" : ""}.png`;
         link.href = rendered.toDataURL("image/png");
         link.click();
         showToast("高清字卡 PNG 已导出！", "success");
@@ -6826,6 +7102,169 @@ ${scriptConstraint}
         ? `已切换「${dispRad} ${toDisplayText(item.name)}」部首卡（点击左侧「一键生成部首卡」可由 AI 丰富更多词组与情景对话）`
         : `已加载「${dispRad} ${toDisplayText(item.name)}」部首卡！`;
       showToast(tipMsg, "success");
+    }
+
+
+    // =========================================================================
+    // 17. 多国语言支持（8 国语言离线词典 + AI 一键整卡翻译 + 生成语种联动）
+    // =========================================================================
+    const MULTI_LANG_CONFIG = {"en": {"cn": "英语", "prompt": "English", "praise": "Great Job!", "starSub": "+1 Star ⭐"}, "es": {"cn": "西班牙语", "prompt": "Spanish (Español)", "praise": "¡Muy bien!", "starSub": "+1 Estrella ⭐"}, "fr": {"cn": "法语", "prompt": "French (Français)", "praise": "Très bien !", "starSub": "+1 Étoile ⭐"}, "ja": {"cn": "日语", "prompt": "Japanese (日本語)", "praise": "よくできました！", "starSub": "+1 スター ⭐"}, "ko": {"cn": "韩语", "prompt": "Korean (한국어)", "praise": "잘했어요!", "starSub": "+1 별 ⭐"}, "vi": {"cn": "越南语", "prompt": "Vietnamese (Tiếng Việt)", "praise": "Tuyệt vời!", "starSub": "+1 Ngôi sao ⭐"}, "de": {"cn": "德语", "prompt": "German (Deutsch)", "praise": "Sehr gut!", "starSub": "+1 Stern ⭐"}, "ru": {"cn": "俄语", "prompt": "Russian (Русский)", "praise": "Отлично!", "starSub": "+1 Звезда ⭐"}};
+    const OFFLINE_MULTI_DICT = {"日_note": {"es": "radical de sol: sol, tiempo y luz", "fr": "radical du soleil : soleil, temps et lumière", "ja": "日部：太陽・時間・光に関係", "ko": "날 일 부수: 태양·시간·빛과 관련", "vi": "bộ nhật: liên quan mặt trời, thời gian", "de": "Sonnen-Radikal: Sonne, Zeit & Licht", "ru": "ключ солнце: солнце, время и свет"}, "水_note": {"es": "radical de agua: ríos y líquidos", "fr": "radical de l'eau : rivières et liquides", "ja": "水部：川・液体・水に関係", "ko": "물 수 부수: 강·액체·물과 관련", "vi": "bộ thủy: liên quan sông ngòi, chất lỏng", "de": "Wasser-Radikal: Flüsse & Flüssigkeiten", "ru": "ключ вода: реки и жидкости"}, "木_note": {"es": "radical de madera: árboles y objetos de madera", "fr": "radical du bois : arbres et objets en bois", "ja": "木部：木・植物・木製品に関係", "ko": "나무 목 부수: 나무·식물·목제품과 관련", "vi": "bộ mộc: liên quan cây cối, đồ gỗ", "de": "Holz-Radikal: Bäume & Holzgegenstände", "ru": "ключ дерево: деревья и изделия из дерева"}, "心_note": {"es": "radical de corazón: sentimientos y pensamientos", "fr": "radical du cœur : émotions et pensées", "ja": "心部：感情・思考・心に関係", "ko": "마음 심 부수: 감정·생각과 관련", "vi": "bộ tâm: liên quan cảm xúc, suy nghĩ", "de": "Herz-Radikal: Gefühle & Gedanken", "ru": "ключ сердце: чувства и мысли"}, "人_note": {"es": "radical de persona: personas y acciones", "fr": "radical de personne : humains et actions", "ja": "人部：人・身分・行動に関係", "ko": "사람 인 부수: 사람·행동과 관련", "vi": "bộ nhân: liên quan con người, hành động", "de": "Mensch-Radikal: Menschen & Handlungen", "ru": "ключ человек: люди и действия"}, "山_note": {"es": "radical de montaña: cumbres y relieve", "fr": "radical de montagne : sommets et relief", "ja": "山部：山・地形・岩に関係", "ko": "뫼 산 부수: 산봉우리·지형과 관련", "vi": "bộ sơn: liên quan núi non, địa hình", "de": "Berg-Radikal: Gipfel & Landschaft", "ru": "ключ гора: горы и рельеф"}, "rad_氵": {"es": "relacionado con agua, ríos y líquidos", "fr": "lié à l'eau, aux rivières et aux liquides", "ja": "水・川・液体に関係する", "ko": "물, 강, 액체와 관련됨", "vi": "liên quan đến nước, sông và chất lỏng", "de": "bezogen auf Wasser, Flüsse & Flüssigkeiten", "ru": "связано с водой, реками и жидкостями"}, "rad_木": {"es": "relacionado con árboles, plantas y madera", "fr": "lié aux arbres, plantes et objets en bois", "ja": "木・植物・木製品に関係する", "ko": "나무, 식물, 목제품과 관련됨", "vi": "liên quan đến cây cối, thực vật và đồ gỗ", "de": "bezogen auf Bäume, Pflanzen & Holz", "ru": "связано с деревьями, растениями и деревом"}, "rad_口": {"es": "relacionado con la boca, comer y hablar", "fr": "lié à la bouche, manger et parler", "ja": "口・飲食・話すことに関係する", "ko": "입, 먹기, 말하기와 관련됨", "vi": "liên quan đến miệng, ăn uống và nói", "de": "bezogen auf Mund, Essen & Sprechen", "ru": "связано со ртом, едой и речью"}, "rad_讠": {"es": "relacionado con el lenguaje y el habla", "fr": "lié au langage et à la parole", "ja": "言葉・話すこと・表現に関係する", "ko": "언어, 말하기, 소통과 관련됨", "vi": "liên quan đến ngôn ngữ và lời nói", "de": "bezogen auf Sprache & Sprechen", "ru": "связано с языком и речью"}, "rad_亻": {"es": "relacionado con personas y acciones humanas", "fr": "lié aux personnes et aux actions humaines", "ja": "人・呼び名・人の動作に関係する", "ko": "사람, 호칭, 행동과 관련됨", "vi": "liên quan đến con người và hành động", "de": "bezogen auf Menschen & Handlungen", "ru": "связано с людьми и действиями"}, "rad_艹": {"es": "relacionado con hierba, flores y verduras", "fr": "lié à l'herbe, aux fleurs et aux légumes", "ja": "草・花・野菜・植物に関係する", "ko": "풀, 꽃, 채소, 식물과 관련됨", "vi": "liên quan đến cỏ, hoa và rau củ", "de": "bezogen auf Gras, Blumen & Gemüse", "ru": "связано с травой, цветами и овощами"}, "日出": {"es": "amanecer", "fr": "lever du soleil", "ja": "日の出", "ko": "일출", "vi": "bình minh", "de": "Sonnenaufgang", "ru": "рассвет"}, "日历": {"es": "calendario", "fr": "calendrier", "ja": "カレンダー", "ko": "달력", "vi": "lịch", "de": "Kalender", "ru": "календарь"}, "日用品": {"es": "artículos diarios", "fr": "articles quotidiens", "ja": "日用品", "ko": "일용품", "vi": "đồ dùng hằng ngày", "de": "Alltagsbedarf", "ru": "товары повседневного спроса"}, "日记": {"es": "diario", "fr": "journal intime", "ja": "日記", "ko": "일기", "vi": "nhật ký", "de": "Tagebuch", "ru": "дневник"}, "日常": {"es": "vida diaria", "fr": "vie quotidienne", "ja": "日常", "ko": "일상", "vi": "hằng ngày", "de": "Alltag", "ru": "повседневность"}, "喝水": {"es": "beber agua", "fr": "boire de l'eau", "ja": "水を飲む", "ko": "물을 마시다", "vi": "uống nước", "de": "Wasser trinken", "ru": "пить воду"}, "水果": {"es": "fruta", "fr": "fruit", "ja": "果物", "ko": "과일", "vi": "trái cây", "de": "Obst", "ru": "фрукты"}, "水杯": {"es": "vaso de agua", "fr": "verre d'eau", "ja": "コップ", "ko": "물컵", "vi": "cốc nước", "de": "Wasserbecher", "ru": "стакан"}, "山水": {"es": "paisaje", "fr": "paysage", "ja": "山水", "ko": "산수", "vi": "sơn thủy", "de": "Landschaft", "ru": "пейзаж"}, "雨水": {"es": "agua de lluvia", "fr": "eau de pluie", "ja": "雨水", "ko": "빗물", "vi": "nước mưa", "de": "Regenwasser", "ru": "дождевая вода"}, "树木": {"es": "árboles", "fr": "arbres", "ja": "樹木", "ko": "나무", "vi": "cây cối", "de": "Bäume", "ru": "деревья"}, "木头": {"es": "madera", "fr": "bois", "ja": "木材", "ko": "나무토막", "vi": "gỗ", "de": "Holz", "ru": "дерево / древесина"}, "积木": {"es": "bloques", "fr": "cubes de jeu", "ja": "積み木", "ko": "블록", "vi": "xếp hình", "de": "Bauklötze", "ru": "кубики"}, "木马": {"es": "caballito", "fr": "cheval à bascule", "ja": "木馬", "ko": "목마", "vi": "ngựa gỗ", "de": "Schaukelpferd", "ru": "лошадка-качалка"}, "木桥": {"es": "puente de madera", "fr": "pont en bois", "ja": "木の橋", "ko": "나무 다리", "vi": "cầu gỗ", "de": "Holzbrücke", "ru": "деревянный мост"}, "开心": {"es": "feliz", "fr": "heureux", "ja": "嬉しい", "ko": "기쁘다", "vi": "vui vẻ", "de": "glücklich", "ru": "радостный"}, "关心": {"es": "cuidar", "fr": "se soucier", "ja": "気にかける", "ko": "관심을 갖다", "vi": "quan tâm", "de": "sich kümmern", "ru": "заботиться"}, "小心": {"es": "tener cuidado", "fr": "faire attention", "ja": "気をつける", "ko": "조심하다", "vi": "cẩn thận", "de": "vorsichtig sein", "ru": "быть осторожным"}, "爱心": {"es": "amor / cariño", "fr": "cœur aimant", "ja": "愛の心", "ko": "사랑의 마음", "vi": "lòng yêu thương", "de": "Liebe", "ru": "доброе сердце"}, "点心": {"es": "bocadillo", "fr": "goûter / pâtisserie", "ja": "お菓子", "ko": "간식", "vi": "bánh ngọt", "de": "Gebäck / Snack", "ru": "выпечка / десерт"}, "家人": {"es": "familia", "fr": "famille", "ja": "家族", "ko": "가족", "vi": "gia đình", "de": "Familie", "ru": "семья"}, "大人": {"es": "adulto", "fr": "adulte", "ja": "大人", "ko": "어른", "vi": "người lớn", "de": "Erwachsener", "ru": "взрослый"}, "好人": {"es": "buena persona", "fr": "bonne personne", "ja": "いい人", "ko": "좋은 사람", "vi": "người tốt", "de": "guter Mensch", "ru": "добрый человек"}, "人口": {"es": "población", "fr": "population", "ja": "人口", "ko": "인구", "vi": "dân số", "de": "Bevölkerung", "ru": "население"}, "人们": {"es": "la gente", "fr": "les gens", "ja": "人々", "ko": "사람들", "vi": "mọi người", "de": "die Menschen", "ru": "люди"}, "爬山": {"es": "escalar", "fr": "faire de la randonnée", "ja": "山登り", "ko": "등산", "vi": "leo núi", "de": "Bergsteigen", "ru": "подниматься в горы"}, "山顶": {"es": "cima", "fr": "sommet", "ja": "山頂", "ko": "산꼭대기", "vi": "đỉnh núi", "de": "Berggipfel", "ru": "вершина горы"}, "火山": {"es": "volcán", "fr": "volcan", "ja": "火山", "ko": "화산", "vi": "núi lửa", "de": "Vulkan", "ru": "вулкан"}, "山羊": {"es": "cabra", "fr": "chèvre", "ja": "ヤギ", "ko": "염소", "vi": "con dê", "de": "Ziege", "ru": "коза"}, "高山": {"es": "montaña alta", "fr": "haute montagne", "ja": "高い山", "ko": "높은 산", "vi": "núi cao", "de": "hoher Berg", "ru": "высокая гора"}, "河": {"es": "río", "fr": "rivière", "ja": "川", "ko": "강", "vi": "sông", "de": "Fluss", "ru": "река"}, "海": {"es": "mar / océano", "fr": "mer / océan", "ja": "海", "ko": "바다", "vi": "biển", "de": "Meer", "ru": "море"}, "洗": {"es": "lavar", "fr": "laver", "ja": "洗う", "ko": "씻다", "vi": "rửa / giặt", "de": "waschen", "ru": "мыть"}, "湖": {"es": "lago", "fr": "lac", "ja": "湖", "ko": "호수", "vi": "hồ", "de": "See", "ru": "озеро"}, "泪": {"es": "lágrimas", "fr": "larmes", "ja": "涙", "ko": "눈물", "vi": "nước mắt", "de": "Tränen", "ru": "слёзы"}, "林": {"es": "bosque", "fr": "forêt", "ja": "林", "ko": "숲", "vi": "rừng", "de": "Wald", "ru": "лес"}, "树": {"es": "árbol", "fr": "arbre", "ja": "木", "ko": "나무", "vi": "cây", "de": "Baum", "ru": "дерево"}, "椅": {"es": "silla", "fr": "chaise", "ja": "椅子", "ko": "의자", "vi": "ghế", "de": "Stuhl", "ru": "стул"}, "桥": {"es": "puente", "fr": "pont", "ja": "橋", "ko": "다리", "vi": "cầu", "de": "Brücke", "ru": "мост"}, "桃": {"es": "melocotón", "fr": "pêche", "ja": "桃", "ko": "복숭아", "vi": "quả đào", "de": "Pfirsich", "ru": "персик"}, "吃": {"es": "comer", "fr": "manger", "ja": "食べる", "ko": "먹다", "vi": "ăn", "de": "essen", "ru": "есть"}, "喝": {"es": "beber", "fr": "boire", "ja": "飲む", "ko": "마시다", "vi": "uống", "de": "trinken", "ru": "пить"}, "唱": {"es": "cantar", "fr": "chanter", "ja": "歌う", "ko": "노래하다", "vi": "hát", "de": "singen", "ru": "петь"}, "吹": {"es": "soplar", "fr": "souffler", "ja": "吹く", "ko": "불다", "vi": "thổi", "de": "blasen", "ru": "дуть"}, "叫": {"es": "llamar", "fr": "appeler", "ja": "呼ぶ", "ko": "부르다", "vi": "gọi", "de": "rufen", "ru": "звать"}, "说": {"es": "hablar / decir", "fr": "parler / dire", "ja": "話す", "ko": "말하다", "vi": "nói", "de": "sprechen", "ru": "говорить"}, "话": {"es": "palabras", "fr": "paroles", "ja": "言葉", "ko": "말", "vi": "lời nói", "de": "Worte", "ru": "слова / речь"}, "读": {"es": "leer", "fr": "lire", "ja": "読む", "ko": "읽다", "vi": "đọc", "de": "lesen", "ru": "читать"}, "请": {"es": "por favor", "fr": "s'il vous plaît", "ja": "どうぞ", "ko": "청하다", "vi": "mời / xin", "de": "bitte", "ru": "пожалуйста"}, "谢": {"es": "agradecer", "fr": "remercier", "ja": "感謝する", "ko": "감사하다", "vi": "cảm ơn", "de": "danken", "ru": "благодарить"}, "你": {"es": "tú", "fr": "tu / vous", "ja": "あなた", "ko": "너 / 당신", "vi": "bạn", "de": "du", "ru": "ты"}, "他": {"es": "él", "fr": "il / lui", "ja": "彼", "ko": "그", "vi": "anh ấy", "de": "er", "ru": "он"}, "休": {"es": "descansar", "fr": "se reposer", "ja": "休む", "ko": "쉬다", "vi": "nghỉ ngơi", "de": "ausruhen", "ru": "отдыхать"}, "住": {"es": "vivir / alojarse", "fr": "habiter", "ja": "住む", "ko": "살다", "vi": "sống / ở", "de": "wohnen", "ru": "жить"}, "作": {"es": "hacer / trabajar", "fr": "faire / travail", "ja": "作る", "ko": "만들다", "vi": "làm", "de": "machen / Arbeit", "ru": "делать / работа"}, "花": {"es": "flor", "fr": "fleur", "ja": "花", "ko": "꽃", "vi": "hoa", "de": "Blume", "ru": "цветок"}, "草": {"es": "hierba", "fr": "herbe", "ja": "草", "ko": "풀", "vi": "cỏ", "de": "Gras", "ru": "трава"}, "茶": {"es": "té", "fr": "thé", "ja": "お茶", "ko": "차", "vi": "trà", "de": "Tee", "ru": "чай"}, "菜": {"es": "verdura / plato", "fr": "légume / plat", "ja": "野菜・料理", "ko": "채소 / 요리", "vi": "rau / món ăn", "de": "Gemüse / Gericht", "ru": "овощи / блюдо"}, "苹": {"es": "manzana", "fr": "pomme", "ja": "りんご", "ko": "사과", "vi": "táo", "de": "Apfel", "ru": "яблоко"}};
+    let targetLang = localStorage.getItem("hanzi_target_lang") || "en";
+    if (!MULTI_LANG_CONFIG[targetLang]) targetLang = "en";
+
+    function getTargetLangCnName() {
+      return (MULTI_LANG_CONFIG[targetLang] || MULTI_LANG_CONFIG.en).cn;
+    }
+
+    function getTargetLangPromptName() {
+      return (MULTI_LANG_CONFIG[targetLang] || MULTI_LANG_CONFIG.en).prompt;
+    }
+
+    function getLocalizedText(fallbackEn, dictKey = "") {
+      if (targetLang === "en") return fallbackEn || "";
+      if (dictKey && OFFLINE_MULTI_DICT[dictKey] && OFFLINE_MULTI_DICT[dictKey][targetLang]) {
+        return OFFLINE_MULTI_DICT[dictKey][targetLang];
+      }
+      return fallbackEn || "";
+    }
+
+    function syncTargetLangUI() {
+      const btnTr = document.getElementById("btn-ai-translate-card");
+      if (btnTr) {
+        btnTr.classList.toggle("hidden", targetLang === "en");
+        btnTr.textContent = `✨ AI译为${getTargetLangCnName()}`;
+      }
+    }
+
+    function setTargetLang(langCode) {
+      if (!MULTI_LANG_CONFIG[langCode]) langCode = "en";
+      targetLang = langCode;
+      localStorage.setItem("hanzi_target_lang", targetLang);
+      syncTargetLangUI();
+
+      renderFlashcard();
+      if (activeModalWordIndex !== null) renderSentenceModalContent(activeModalWordIndex);
+      if (activeRadicalHanziIndex !== null) renderRadicalDetailModal();
+      if (isEditorOpen) renderEditorInputs();
+
+      const langName = getTargetLangCnName();
+      if (targetLang === "en") {
+        showToast("已切换目标语言为：英语 (English)", "info");
+      } else if (isAiConfigured()) {
+        showToast(`已切换目标语言为：${langName}（内置词义已更新，点击「✨ AI译为${langName}」可翻译整卡例句与对话）`, "success");
+      } else {
+        showToast(`已切换目标语言为：${langName}（已加载离线多语词义；配置 AI 后可一键翻译所有例句与对话）`, "info");
+      }
+    }
+
+    async function translateCurrentCardWithAi() {
+      if (targetLang === "en") {
+        showToast("当前已是英语模式", "info");
+        return;
+      }
+      if (!isAiConfigured()) {
+        showToast("请先在左上角配置免费的 Google Key 或 Cloudflare 接口", "warn");
+        if (isSidebarCollapsed) toggleSidebar();
+        return;
+      }
+
+      const btn = document.getElementById("btn-ai-translate-card");
+      const langName = getTargetLangCnName();
+      const langPrompt = getTargetLangPromptName();
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "翻译中…";
+      }
+
+      try {
+        if (cardMode === "char") {
+          const payload = {
+            noteCn: currentCard.noteCn || "",
+            words: (currentCard.words || []).map((w) => ({ hanzi: w.hanzi, sentence: w.sentence || "" }))
+          };
+          const prompt = `请将以下中文教学字卡内容翻译为自然、简洁、适合学生理解的${langName} (${langPrompt})。
+待翻译内容 JSON：${JSON.stringify(payload)}
+严格输出纯 JSON（不要 markdown）：
+{
+  "noteEn": "noteCn 的${langName}翻译",
+  "words": [
+    { "en": "词语1的简洁${langName}释义", "sentenceEn": "例句1的${langName}翻译" }
+  ]
+}`;
+          const raw = await callAiText(prompt);
+          const parsed = extractJsonObject(raw);
+          if (parsed.noteEn) currentCard.noteEn = parsed.noteEn;
+          if (Array.isArray(parsed.words)) {
+            parsed.words.forEach((tw, idx) => {
+              if (currentCard.words[idx]) {
+                if (tw.en) currentCard.words[idx].en = tw.en;
+                if (tw.sentenceEn) currentCard.words[idx].sentenceEn = tw.sentenceEn;
+              }
+            });
+          }
+        } else {
+          const payload = {
+            meaningCn: currentRadicalCard.meaningCn || "",
+            chars: (currentRadicalCard.chars || []).map((c) => ({
+              hanzi: c.hanzi,
+              words: (c.words || []).map((w) => ({
+                word: w.word,
+                dialogue: (w.dialogue || []).map((d) => d.text)
+              }))
+            }))
+          };
+          const prompt = `请将以下中文偏旁部首教学字卡内容翻译为自然、简洁的${langName} (${langPrompt})。
+待翻译内容 JSON：${JSON.stringify(payload)}
+严格输出纯 JSON（不要 markdown）：
+{
+  "meaningEn": "meaningCn 的${langName}翻译",
+  "chars": [
+    {
+      "en": "汉字释义",
+      "words": [
+        { "en": "词组释义", "dialogueEn": ["对话第1句翻译", "对话第2句翻译"] }
+      ]
+    }
+  ]
+}`;
+          const raw = await callAiText(prompt);
+          const parsed = extractJsonObject(raw);
+          if (parsed.meaningEn) currentRadicalCard.meaningEn = parsed.meaningEn;
+          if (Array.isArray(parsed.chars)) {
+            parsed.chars.forEach((tc, cIdx) => {
+              const targetC = currentRadicalCard.chars[cIdx];
+              if (!targetC) return;
+              if (tc.en) targetC.en = tc.en;
+              if (Array.isArray(tc.words)) {
+                tc.words.forEach((tw, wIdx) => {
+                  const targetW = targetC.words?.[wIdx];
+                  if (!targetW) return;
+                  if (tw.en) targetW.en = tw.en;
+                  if (Array.isArray(tw.dialogueEn) && Array.isArray(targetW.dialogue)) {
+                    tw.dialogueEn.forEach((lineTr, lIdx) => {
+                      if (targetW.dialogue[lIdx] && lineTr) targetW.dialogue[lIdx].en = lineTr;
+                    });
+                  }
+                });
+              }
+            });
+          }
+        }
+
+        renderFlashcard();
+        if (activeModalWordIndex !== null) renderSentenceModalContent(activeModalWordIndex);
+        if (activeRadicalHanziIndex !== null) renderRadicalDetailModal();
+        if (isEditorOpen) renderEditorInputs();
+        showToast(`已将整张字卡翻译为${langName}！`, "success");
+      } catch (e) {
+        showToast(`翻译失败：${e.message}`, "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          syncTargetLangUI();
+        }
+      }
     }
 
   </script>
