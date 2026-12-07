@@ -94,8 +94,8 @@
     /* 田字格容器 */
     .tianzige-box {
       position: relative;
-      width: 236px;
-      height: 236px;
+      width: 240px;
+      height: 240px;
       background-color: #FFFDF9;
       border: 3px solid var(--accent-amber);
       border-radius: 24px;
@@ -172,7 +172,7 @@
       background: var(--bg-card);
       border: 1.5px solid var(--border-soft);
       border-radius: 20px;
-      padding: 16px 14px;
+      padding: 12px 12px 14px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.035);
       display: flex;
       flex-direction: column;
@@ -184,57 +184,60 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
       overflow: hidden;
     }
-
-    .word-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 26px rgba(217, 119, 6, 0.12);
-      border-color: #F5CBA7;
-    }
-
-    .word-card:nth-child(4) {
-      grid-column: 2 / span 2;
-    }
-    .word-card:nth-child(5) {
-      grid-column: 4 / span 2;
-    }
-
-    /* 词卡内部大字号护眼排版 */
+    /* 词卡内部大字号护眼排版（适配网课投屏） */
     .word-img-box {
-      width: 102px;
-      height: 102px;
-      margin-bottom: 10px;
+      width: 90px;
+      height: 90px;
+      margin-bottom: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
     .word-pinyin {
-      font-size: 23px;
+      font-size: 28px;
       font-weight: 500;
-      color: #5A534A;
-      line-height: 1.25;
+      color: #4A443E;
+      line-height: 1.15;
       margin-bottom: 2px;
       letter-spacing: 0.02em;
     }
+    .word-pinyin.long-pinyin {
+      font-size: 23px;
+      letter-spacing: 0.01em;
+    }
     .word-hanzi {
       font-family: "KaiTi", "STKaiti", "BiauKai", "楷体", serif;
-      font-size: 48px;
-      font-weight: 700;
-      color: #2C2C2C;
-      letter-spacing: 0.08em;
-      line-height: 1.18;
+      font-size: 58px;
+      font-weight: 600;
+      color: #1F1F1F;
+      letter-spacing: 0.06em;
+      line-height: 1.15;
       margin-bottom: 4px;
     }
-    .word-hanzi.long-word {
-      font-size: 40px;
+    .word-hanzi.len-3 {
+      font-size: 48px;
       letter-spacing: 0.04em;
     }
+    .word-hanzi.len-4 {
+      font-size: 40px;
+      letter-spacing: 0.02em;
+    }
+    .word-hanzi.radical-char {
+      font-size: 68px;
+      line-height: 1.12;
+      letter-spacing: 0.02em;
+    }
     .word-en {
-      font-size: 19px;
-      color: #787168;
-      line-height: 1.25;
+      font-size: 23px;
+      font-weight: 500;
+      color: #5E5852;
+      line-height: 1.2;
       max-width: 100%;
       word-break: break-word;
+    }
+    .word-en.long-en {
+      font-size: 19.5px;
     }
 
     /* 悬停提示标签 */
@@ -355,8 +358,72 @@
     body.no-pinyin-mode #card-main-pinyin-display,
     body.no-pinyin-mode .word-pinyin,
     body.no-pinyin-mode #modal-word-pinyin,
-    body.no-pinyin-mode #modal-sentence-pinyin {
+    body.no-pinyin-mode #modal-sentence-pinyin,
+    body.no-pinyin-mode #rm-hanzi-pinyin,
+    body.no-pinyin-mode .rm-word-pinyin,
+    body.no-pinyin-mode .rm-dialogue-pinyin {
       display: none !important;
+    }
+
+    /* ================= 偏旁部首模式：部首含义卡与词组/对话样式 ================= */
+    .radical-meaning-box {
+      width: 100%;
+      background: linear-gradient(180deg, #FFFDF8 0%, #FEF6E4 100%);
+      border: 1.5px solid #F3D19C;
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .radical-meaning-cn {
+      font-size: 24px;
+      font-weight: 700;
+      color: #5C3A12;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .radical-meaning-en {
+      font-size: 18px;
+      color: #6E563B;
+      line-height: 1.28;
+    }
+
+    .rm-word-chip {
+      padding: 10px 16px;
+      border-radius: 16px;
+      border: 2px solid #EBE5DA;
+      background: #FFFFFF;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      min-width: 112px;
+    }
+    .rm-word-chip:hover {
+      border-color: #F5CBA7;
+      background: #FFFBF2;
+      transform: translateY(-2px);
+    }
+    .rm-word-chip.active {
+      border-color: #D97706;
+      background: #FEF3C7;
+      box-shadow: 0 6px 16px rgba(217, 119, 6, 0.16);
+    }
+
+    .rm-dialogue-line {
+      border: 1.5px solid #F0EBE1;
+      border-radius: 18px;
+      padding: 14px 16px;
+      background: #FFFFFF;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .rm-dialogue-line:hover {
+      border-color: #F5CBA7;
+      background: #FFFDF9;
+    }
+    .rm-dialogue-line.speaking-active {
+      border-color: #D97706 !important;
+      background: #FFFBEB !important;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18) !important;
     }
 
     /* ================= 甲骨文象形演变剧场样式 ================= */
@@ -505,13 +572,23 @@
           每日一字 · 汉字字卡生成器
         </h1>
         <p class="text-[11px] text-[#7A7267] hidden xl:block truncate">
-          16:9 护眼字卡 · 甲骨文象形演变 · 去拼音认字 · 简繁转换
+          16:9 护眼字卡 · 偏旁部首识字 · 甲骨文演变 · 去拼音 · 简繁转换
         </p>
       </div>
     </div>
 
-    <!-- 右侧：去拼音切换 + 简繁切换 + 语速 + 朗读 + 重绘 + 导出 -->
+    <!-- 右侧：单字/部首模式 + 去拼音切换 + 简繁切换 + 语速 + 朗读 + 重绘 + 导出 -->
     <div class="flex items-center gap-2 shrink-0">
+      <!-- 单字模式 / 部首模式 切换 -->
+      <div class="nav-pill-group" title="切换「单字组词模式」或「偏旁部首识字模式」">
+        <button id="btn-mode-char" type="button" onclick="setCardMode('char')" class="nav-pill-btn active">
+          单字模式
+        </button>
+        <button id="btn-mode-radical" type="button" onclick="setCardMode('radical')" class="nav-pill-btn">
+          部首模式
+        </button>
+      </div>
+
       <!-- 有拼音 / 去拼音 切换 -->
       <div class="nav-pill-group" title="切换显示或隐藏全部拼音，帮助学生直接记汉字">
         <button id="btn-pinyin-show" type="button" onclick="setHidePinyinMode(false)" class="nav-pill-btn active">
@@ -685,25 +762,25 @@
                   onclick="copyWorkerCode()"
                   class="w-full py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition cursor-pointer"
                 >
-                  📋 一键复制完整 worker.js 代码
+                  📋 一键复制 worker.js 部署代码
                 </button>
               </div>
             </details>
           </div>
         </section>
 
-        <!-- 面板 2：汉字生成与内置离线示例 -->
+        <!-- 面板 2：汉字 / 偏旁部首生成与内置离线示例 -->
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-[#EBE5DA]">
-          <label class="block text-xs font-bold text-[#5C554B] mb-2">输入任意单个汉字</label>
+          <label id="input-label-text" class="block text-xs font-bold text-[#5C554B] mb-2">输入任意单个汉字</label>
           <div class="flex gap-2 mb-3">
             <input
               id="input-hanzi"
               type="text"
-              maxlength="2"
+              maxlength="6"
               value="日"
               placeholder="日"
               onkeydown="if(event.key==='Enter') handleGenerateCard()"
-              class="w-16 h-11 text-center font-kaiti text-2xl font-bold rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] focus:border-amber-500 outline-none"
+              class="w-24 h-11 px-2 text-center font-kaiti text-2xl font-bold rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] focus:border-amber-500 outline-none"
             />
             <button
               id="btn-generate"
@@ -715,7 +792,7 @@
             </button>
           </div>
 
-          <div class="text-[11px] text-[#7A7267] mb-2">内置离线示例字卡（含笔顺与例句，点击即用）：</div>
+          <div id="preset-label-text" class="text-[11px] text-[#7A7267] mb-2">内置离线示例字卡（含笔顺与例句，点击即用）：</div>
           <div id="preset-buttons" class="flex flex-wrap gap-1.5"></div>
         </section>
 
@@ -737,19 +814,29 @@
           </button>
 
           <div id="editor-panel-body" class="hidden px-4 pb-4 space-y-3 border-t border-[#F0EBE1] pt-3">
-            <!-- 标题与主字 -->
+            <!-- 标题与主字 / 偏旁部首 -->
             <div class="grid grid-cols-3 gap-2">
               <div class="col-span-3">
                 <label class="block text-[11px] text-[#6B655E] mb-1">字卡标题</label>
                 <input id="edit-title" type="text" oninput="updateCardMeta('title', this.value)" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[#FAF8F5] border border-[#E5DEC9] outline-none focus:border-amber-500" />
               </div>
               <div>
-                <label class="block text-[11px] text-[#6B655E] mb-1">中心主字</label>
+                <label id="edit-main-char-label" class="block text-[11px] text-[#6B655E] mb-1">中心主字</label>
                 <input id="edit-main-char" type="text" maxlength="2" oninput="updateCardMeta('mainChar', this.value)" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[#FAF8F5] border border-[#E5DEC9] outline-none focus:border-amber-500 font-kaiti font-bold" />
               </div>
               <div class="col-span-2">
-                <label class="block text-[11px] text-[#6B655E] mb-1">主字拼音</label>
+                <label id="edit-main-pinyin-label" class="block text-[11px] text-[#6B655E] mb-1">主字拼音</label>
                 <input id="edit-main-pinyin" type="text" oninput="updateCardMeta('mainPinyin', this.value)" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[#FAF8F5] border border-[#E5DEC9] outline-none focus:border-amber-500" />
+              </div>
+              <div id="edit-radical-meaning-wrap" class="col-span-3 hidden space-y-1.5">
+                <div>
+                  <label class="block text-[11px] text-[#6B655E] mb-1">偏旁部首含义（中文）</label>
+                  <input id="edit-radical-meaning" type="text" oninput="updateCardMeta('radicalMeaning', this.value)" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[#FAF8F5] border border-[#E5DEC9] outline-none focus:border-amber-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-[#6B655E] mb-1">偏旁部首含义（英文）</label>
+                  <input id="edit-radical-meaning-en" type="text" oninput="updateCardMeta('radicalMeaningEn', this.value)" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[#FAF8F5] border border-[#E5DEC9] outline-none focus:border-amber-500" />
+                </div>
               </div>
             </div>
 
@@ -758,7 +845,7 @@
           </div>
         </section>
 
-        <p class="text-[11px] text-[#7A7267] leading-relaxed px-1">
+        <p id="sidebar-tip-text" class="text-[11px] text-[#7A7267] leading-relaxed px-1">
           💡 <strong>教学提示：</strong>点击左侧田字格可朗读并重播笔顺，点击<strong>「🦴 象形演变」</strong>可播放甲骨文象形演变动画；点击右侧词卡可弹出<strong>例句与场景配图</strong>。
         </p>
       </div>
@@ -782,7 +869,7 @@
             🔊
           </button>
 
-          <div id="card-title-display" class="font-kaiti text-[36px] text-[#5C554B] tracking-[0.28em] pl-[0.28em] mb-6">
+          <div id="card-title-display" class="font-kaiti text-[32px] text-[#5C554B] tracking-[0.28em] pl-[0.28em] mb-4">
             每日一字
           </div>
 
@@ -790,22 +877,28 @@
           <div
             id="tianzige-container"
             onclick="handleTianzigeClick()"
-            class="tianzige-box mb-5"
+            class="tianzige-box mb-4"
             title="点击朗读主字并播放笔顺动画"
           >
             <div id="hanzi-writer-target" class="relative z-10 flex items-center justify-center"></div>
-            <span id="card-main-char-display" class="main-char-fallback hidden font-kaiti text-[146px] text-[#2C2C2C] leading-none relative z-10 items-center justify-center">
+            <span id="card-main-char-display" class="main-char-fallback hidden font-kaiti text-[166px] text-[#2C2C2C] leading-none relative z-10 items-center justify-center">
               日
             </span>
           </div>
 
-          <!-- 主字拼音 (34px) -->
-          <div id="card-main-pinyin-display" class="main-pinyin text-[34px] font-semibold text-[#D97706] tracking-wider leading-tight mb-5">
+          <!-- 主字拼音 (42px) -->
+          <div id="card-main-pinyin-display" class="main-pinyin text-[42px] font-semibold text-[#D97706] tracking-wider leading-tight mb-4">
             rì
           </div>
 
-          <!-- 笔顺控制按钮栏（导出 PNG 时自动隐藏） -->
-          <div class="hide-on-export flex items-center justify-center gap-1.5 flex-wrap">
+          <!-- 偏旁部首含义卡片（仅在「部首模式」显示） -->
+          <div id="card-radical-meaning-box" class="radical-meaning-box hidden">
+            <div id="card-radical-meaning-cn" class="radical-meaning-cn">与水、河流、液体有关</div>
+            <div id="card-radical-meaning-en" class="radical-meaning-en">related to water &amp; liquids</div>
+          </div>
+
+          <!-- 笔顺控制按钮栏（导出 PNG 时自动隐藏，部首模式下隐藏） -->
+          <div id="stroke-ctrl-bar" class="hide-on-export flex items-center justify-center gap-1.5 flex-wrap">
             <button
               type="button"
               id="btn-stroke-play"
@@ -849,6 +942,147 @@
         <div id="words-grid" class="words-grid-6"></div>
       </div>
     </main>
+  </div>
+
+  <!-- ==================== 单字模式：例句教学与 16:9 场景配图弹窗 ==================== -->
+  <div
+    id="sentence-modal"
+    onclick="if(event.target === this) closeSentenceModal()"
+    class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+  >
+    <div class="modal-animate bg-[#FAF8F5] border border-[#E5DEC9] rounded-3xl shadow-2xl w-full max-w-2xl max-h-[94vh] flex flex-col overflow-hidden">
+      <!-- 顶部栏 -->
+      <div class="bg-white px-5 py-4 border-b border-[#F0EBE1] flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div id="modal-word-media" class="w-16 h-16 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] flex items-center justify-center text-4xl shrink-0 overflow-hidden">
+            🌅
+          </div>
+          <div class="min-w-0">
+            <div id="modal-word-pinyin" class="text-[25px] text-[#524B44] font-medium leading-tight">rì chū</div>
+            <div class="flex items-baseline gap-2.5 flex-wrap">
+              <h2 id="modal-word-hanzi" class="font-kaiti text-[42px] font-bold text-[#1F1F1F] leading-tight">日出</h2>
+              <span id="modal-word-en" class="text-[21px] text-[#635D56] font-medium">(sunrise)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="toggleHideSentence()"
+            class="px-3 py-2 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+            title="看图说句子：隐藏或显示例句文字"
+          >
+            <span id="hide-sentence-icon">🙈</span>
+            <span id="hide-sentence-label" class="hidden sm:inline">遮挡句子</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="speakModalWord()"
+            class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+          >
+            <span>🔊</span> <span class="hidden sm:inline">读词</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="closeSentenceModal()"
+            class="w-9 h-9 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] text-[#6B655E] font-bold flex items-center justify-center transition cursor-pointer"
+            title="关闭 (Esc)"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- 中部内容：16:9 场景配图 + 例句卡片 -->
+      <div class="p-5 sm:p-6 overflow-y-auto custom-scroll space-y-4">
+        <!-- 16:9 场景配图区 -->
+        <div class="relative w-full aspect-video rounded-2xl bg-[#F3EDE2] border border-[#E5DEC9] overflow-hidden flex items-center justify-center">
+          <img id="modal-sentence-img" src="" alt="例句场景图" class="hidden w-full h-full object-cover" />
+
+          <div id="modal-sentence-img-loading" class="hidden flex flex-col items-center justify-center gap-2 text-center p-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl scene-loading-pulse">🎨</div>
+            <div class="text-xs font-bold text-[#5C554B]">正在根据例句绘制 16:9 场景插画…</div>
+          </div>
+
+          <div id="modal-sentence-img-empty" class="hidden flex flex-col items-center justify-center gap-2.5 text-center p-5">
+            <div class="text-3xl">🖼️</div>
+            <div class="text-xs font-bold text-[#5C554B]">配置免费 AI 后，可根据当前例句自动生成 16:9 场景配图</div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="goToConfigureAi()"
+                class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition cursor-pointer"
+              >
+                ⚙️ 去配置免费 AI
+              </button>
+              <label class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] text-xs font-semibold transition cursor-pointer">
+                📁 上传本地场景图
+                <input type="file" accept="image/*" class="hidden" onchange="handleUploadSentenceImage(this)" />
+              </label>
+            </div>
+          </div>
+
+          <div id="modal-sentence-img-actions" class="hidden absolute top-3 right-3 flex items-center gap-1.5">
+            <button
+              type="button"
+              onclick="redrawCurrentSentenceImage()"
+              class="px-2.5 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-[#E5DEC9] text-[11px] font-semibold text-[#5C554B] shadow-sm transition cursor-pointer"
+            >
+              🎨 重绘句图
+            </button>
+          <div id="modal-sentence-text-wrapper" class="sentence-text-clear space-y-2">
+            <div id="modal-sentence-pinyin" class="text-[23px] text-[#524B44] leading-snug font-medium"></div>
+            <div id="modal-sentence-hanzi" class="font-kaiti text-[36px] text-[#1F1F1F] leading-[1.45]"></div>
+            <div id="modal-sentence-en" class="text-[21px] text-[#635D56] leading-relaxed pt-1"></div>
+          </div>
+        </div>
+
+        <!-- 例句卡片 -->
+        <div
+          id="modal-sentence-box"
+          onclick="speakModalSentence()"
+          class="bg-white rounded-2xl border-2 border-[#F0EBE1] hover:border-amber-300 p-5 cursor-pointer transition space-y-2 relative"
+          title="点击朗读整句例句"
+        >
+          <div id="modal-sentence-hidden-hint" class="hidden text-center text-xs font-bold text-amber-700 bg-amber-50 py-1.5 rounded-lg border border-amber-200 mb-2">
+            🙈 句子已遮挡，试试看上面的场景图自己说句子吧！
+          </div>
+          <div id="modal-sentence-text-wrapper" class="sentence-text-clear space-y-1.5">
+            <div id="modal-sentence-pinyin" class="text-sm text-[#7A7267] leading-relaxed"></div>
+            <div id="modal-sentence-hanzi" class="font-kaiti text-2xl sm:text-3xl text-[#2C2C2C] leading-relaxed"></div>
+            <div id="modal-sentence-en" class="text-xs sm:text-sm text-[#888888] leading-relaxed pt-1"></div>
+          </div>
+        </div>
+
+        <!-- 操作按钮栏 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="speakModalSentence()"
+              class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <span>🔊</span> 朗读例句
+            </button>
+            <button
+              type="button"
+              id="btn-modal-ai-sentence"
+              onclick="regenerateModalSentence()"
+              class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] hover:text-amber-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <span>✨</span> <span id="btn-ai-sentence-text">AI 换一句</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="switchModalWord(-1)" class="px-3 py-2 rounded-xl bg-white hover:bg-[#EFECE6] border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] transition cursor-pointer">← 上一个词</button>
+            <button type="button" onclick="switchModalWord(1)" class="px-3 py-2 rounded-xl bg-white hover:bg-[#EFECE6] border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] transition cursor-pointer">下一个词 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== 甲骨文象形演变剧场弹窗 (Oracle Bone Evolution Modal) ==================== -->
@@ -935,7 +1169,7 @@
               <div id="evo-layer-1" class="evo-layer" style="opacity: 0;"></div>
               <div id="evo-layer-2" class="evo-layer" style="opacity: 0;"></div>
               <div id="evo-layer-3" class="evo-layer evo-modern-grid" style="opacity: 0;">
-                <span id="evo-modern-char" class="font-kaiti text-[158px] text-[#2C2C2C] leading-none relative z-10">日</span>
+                <span id="evo-modern-char" class="font-kaiti text-[168px] text-[#1F1F1F] leading-none relative z-10">日</span>
               </div>
             </div>
 
@@ -983,12 +1217,15 @@
           </div>
 
           <!-- 字源解说卡片 -->
-          <div class="bg-white rounded-2xl border border-[#EBE5DA] p-4 shadow-sm space-y-2">
+          <div class="bg-white rounded-2xl border border-[#EBE5DA] p-4 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span id="evo-stage-caption" class="text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+              <span id="evo-stage-caption" class="text-[16px] font-bold text-amber-900 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
                 圆圆的太阳挂在天空，光芒四射。
               </span>
             </div>
+            <p id="evo-story-cn" class="text-[19px] text-[#1F1F1F] leading-relaxed font-medium"></p>
+            <p id="evo-story-en" class="text-[15px] text-[#635D56] leading-relaxed"></p>
+          </div>
             <p id="evo-story-cn" class="text-sm text-[#2C2C2C] leading-relaxed font-medium"></p>
             <p id="evo-story-en" class="text-xs text-[#7A7267] leading-relaxed"></p>
           </div>
@@ -1030,24 +1267,29 @@
     </div>
   </div>
 
-  <!-- ==================== 例句教学弹窗 (Sentence Teaching Modal) ==================== -->
+  <!-- ==================== 偏旁部首：汉字 → 词组 → 对话 分层教学弹窗 ==================== -->
   <div
-    id="sentence-modal"
-    onclick="if(event.target === this) closeSentenceModal()"
+    id="radical-detail-modal"
+    onclick="if(event.target === this) closeRadicalDetailModal()"
     class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
   >
     <div class="modal-animate bg-[#FAF8F5] border border-[#E5DEC9] rounded-3xl shadow-2xl w-full max-w-3xl max-h-[94vh] flex flex-col overflow-hidden">
-      <!-- 弹窗顶部：词语信息 + 遮挡句子开关 + 关闭 -->
+      <!-- 顶部栏：当前汉字信息 + 朗读 + 关闭 -->
       <div class="bg-white px-5 py-4 border-b border-[#F0EBE1] flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-3.5 min-w-0">
-          <div id="modal-word-media" class="w-14 h-14 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] flex items-center justify-center text-3xl shrink-0 overflow-hidden">
-            🌅
+          <div id="rm-hanzi-media" class="w-16 h-16 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] flex items-center justify-center text-4xl shrink-0 overflow-hidden">
+            🏞️
           </div>
           <div class="min-w-0">
-            <div id="modal-word-pinyin" class="text-xs sm:text-sm text-[#7A7267] font-medium">rì chū</div>
-            <div class="flex items-baseline gap-2 flex-wrap">
-              <h2 id="modal-word-hanzi" class="font-kaiti text-2xl sm:text-3xl font-bold text-[#2C2C2C]">日出</h2>
-              <span id="modal-word-en" class="text-xs sm:text-sm text-[#888888]">(sunrise)</span>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span id="rm-hanzi-pinyin" class="text-[28px] text-[#524B44] font-semibold leading-tight">hé</span>
+              <span id="rm-radical-tag" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+                偏旁「氵」· 与水有关
+              </span>
+            </div>
+            <div class="flex items-baseline gap-2.5 flex-wrap">
+              <h2 id="rm-hanzi-char" class="font-kaiti text-[56px] font-bold text-[#1F1F1F] leading-tight">河</h2>
+              <span id="rm-hanzi-en" class="text-[23px] text-[#635D56] font-medium">(river)</span>
             </div>
           </div>
         </div>
@@ -1055,26 +1297,15 @@
         <div class="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            id="btn-toggle-hide-sentence"
-            onclick="toggleHideSentence()"
-            class="px-3 py-2 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
-            title="开启看图说句子模式，遮挡下方例句文字"
-          >
-            <span id="hide-sentence-icon">🙈</span>
-            <span id="hide-sentence-label" class="hidden sm:inline">遮挡句子</span>
-          </button>
-
-          <button
-            type="button"
-            onclick="speakModalWord()"
+            onclick="speakRadicalModalHanzi()"
             class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
           >
-            <span>🔊</span> <span class="hidden sm:inline">读词语</span>
+            <span>🔊</span> <span class="hidden sm:inline">读汉字</span>
           </button>
 
           <button
             type="button"
-            onclick="closeSentenceModal()"
+            onclick="closeRadicalDetailModal()"
             class="w-9 h-9 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] text-[#6B655E] font-bold flex items-center justify-center transition cursor-pointer"
             title="关闭 (Esc)"
           >
@@ -1083,147 +1314,75 @@
         </div>
       </div>
 
-      <!-- 弹窗中部（可滚动）：16:9 场景配图 + 例句展示卡 -->
-      <div class="p-5 sm:p-6 overflow-y-auto custom-scroll space-y-4">
-        <!-- 16:9 横版例句场景配图展示区 -->
-        <div
-          id="modal-sentence-img-container"
-          class="relative w-full aspect-video rounded-2xl border-2 border-[#EBE5DA] bg-[#FFFDF9] overflow-hidden shadow-sm flex items-center justify-center"
-        >
-          <!-- 已生成的场景配图 -->
-          <img
-            id="modal-sentence-img"
-            src=""
-            alt="例句场景配图"
-            class="hidden w-full h-full object-contain bg-[#FFFDF9]"
-          />
-
-          <!-- 加载中状态 -->
-          <div
-            id="modal-sentence-img-loading"
-            class="hidden absolute inset-0 bg-[#FAF8F5]/95 flex flex-col items-center justify-center gap-3 p-4 text-center"
-          >
-            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl scene-loading-pulse shadow-sm">
-              🎨
+      <!-- 中部可滚动内容：步骤1 选词组 → 步骤2 情景对话 -->
+      <div class="p-5 sm:p-6 overflow-y-auto custom-scroll space-y-5">
+        <!-- 第一层：该汉字对应的词组（点击任意词组展开下方对话） -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold text-[#5C554B] flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-amber-500 text-white inline-flex items-center justify-center text-[11px]">1</span>
+              <span>点击下方词组，展开对应情景对话</span>
             </div>
-            <div class="text-sm font-semibold text-[#5C554B]">🎨 正在根据例句绘制场景配图…</div>
-            <div class="text-xs text-[#888888]">正在将当前例句转化为 16:9 儿童绘本风场景</div>
+            <span class="text-[11px] text-[#888888]">点击词组自动朗读</span>
+          </div>
+          <div id="rm-words-list" class="flex flex-wrap gap-2.5"></div>
+        </div>
+
+        <!-- 第二层：点击词组后展示的情景对话 -->
+        <div id="rm-dialogue-section" class="bg-[#F6F1E7] rounded-2xl border border-[#E8DFCE] p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-amber-600 text-white inline-flex items-center justify-center text-[11px] font-bold">2</span>
+              <span class="text-xs sm:text-sm font-bold text-[#2C2C2C]">情景对话示范</span>
+              <span id="rm-dialogue-word-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                河水
+              </span>
+            </div>
+            <span class="text-[11px] text-[#7A7267]">点击任意一句可单独慢速朗读</span>
           </div>
 
-          <!-- 未配置 AI 引导状态 -->
-          <div
-            id="modal-sentence-img-empty"
-            class="hidden absolute inset-0 bg-[#FAF8F5] flex flex-col items-center justify-center gap-3 p-6 text-center"
-          >
-            <div class="text-3xl">🖼️</div>
-            <div class="text-sm font-bold text-[#5C554B]">配置免费 AI 后，打开词卡即可自动为句子配图</div>
-            <p class="text-xs text-[#888888] max-w-md leading-relaxed">
-              支持免费 Google Gemini API Key 或 Cloudflare Workers AI，方便网课投屏做「看图说句子」练习。
-            </p>
-            <div class="flex flex-wrap items-center justify-center gap-2.5 mt-1">
+          <!-- 对话气泡列表 -->
+          <div id="rm-dialogue-lines" class="space-y-2.5"></div>
+
+          <!-- 对话操作栏 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
-                onclick="goToConfigureAi()"
-                class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+                onclick="speakRadicalDialogueAll()"
+                class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5 transition cursor-pointer"
               >
-                ⚙️ 去配置免费 AI
+                <span>🔊</span> 朗读整段对话
               </button>
-              <label class="px-4 py-2 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] text-xs font-semibold transition cursor-pointer">
-                📁 上传本地场景图
-                <input type="file" accept="image/*" class="hidden" onchange="handleUploadSentenceImage(this)" />
-              </label>
-            </div>
-          </div>
 
-          <!-- 配图区右上角半透明悬浮操作按钮 -->
-          <div id="modal-sentence-img-actions" class="absolute top-3 right-3 flex items-center gap-1.5 z-10">
-            <button
-              type="button"
-              id="btn-redraw-sentence-img"
-              onclick="redrawCurrentSentenceImage()"
-              class="px-2.5 py-1.5 rounded-xl bg-white/85 hover:bg-white backdrop-blur border border-[#E5DEC9]/80 text-[#5C554B] hover:text-amber-700 text-[11px] font-semibold shadow-sm flex items-center gap-1 transition cursor-pointer"
-              title="根据当前例句重新绘制场景图"
-            >
-              <span>🎨</span> 重绘句图
-            </button>
-            <label
-              class="px-2.5 py-1.5 rounded-xl bg-white/85 hover:bg-white backdrop-blur border border-[#E5DEC9]/80 text-[#5C554B] hover:text-amber-700 text-[11px] font-semibold shadow-sm flex items-center gap-1 transition cursor-pointer"
-              title="从本地上传一张场景图片"
-            >
-              <span>📁</span> 换本地图
-              <input type="file" accept="image/*" class="hidden" onchange="handleUploadSentenceImage(this)" />
-            </label>
+              <button
+                type="button"
+                id="btn-rm-ai-dialogue"
+                onclick="regenerateRadicalDialogue()"
+                class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] hover:text-amber-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <span>✨</span> <span id="btn-rm-ai-dialogue-text">AI 换一段对话</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- 例句展示卡（点击整块可读例句） -->
-        <div
-          id="modal-sentence-box"
-          onclick="speakModalSentence()"
-          class="bg-white rounded-2xl border-2 border-[#F0EBE1] hover:border-amber-300 p-5 sm:p-6 text-center cursor-pointer transition shadow-sm relative"
-          title="点击朗读例句"
-        >
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold mb-3">
-            <span>📖</span> 例句示范 · 造句教学
-          </div>
-
-          <div id="modal-sentence-text-wrapper" class="sentence-text-clear">
-            <div id="modal-sentence-pinyin" class="text-sm sm:text-base text-[#7A7267] mb-1.5 leading-relaxed tracking-wide">
-              Zǎo shàng de rì chū fēi cháng měi lì.
-            </div>
-
-            <div id="modal-sentence-hanzi" class="font-kaiti text-2xl sm:text-3xl text-[#2C2C2C] leading-relaxed mb-2">
-              早上的<span class="sentence-highlight">日出</span>非常美丽。
-            </div>
-
-            <div id="modal-sentence-en" class="text-xs sm:text-sm text-[#888888] leading-relaxed">
-              The sunrise in the morning is very beautiful.
-            </div>
-          </div>
-
-          <div id="modal-sentence-hidden-hint" class="hidden mt-2 text-xs font-medium text-amber-700">
-            🙈 已开启「看图说句子」模式，请看上方场景图造句（点击右上角按钮恢复显示）
-          </div>
-        </div>
-
-        <!-- 弹窗底部操作栏 -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              id="btn-modal-speak-sentence"
-              onclick="speakModalSentence()"
-              class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-sm font-bold shadow-sm flex items-center gap-2 transition cursor-pointer"
-            >
-              <span>🔊</span> 朗读例句
-            </button>
-
-            <button
-              type="button"
-              id="btn-modal-ai-sentence"
-              onclick="regenerateModalSentence()"
-              class="px-4 py-2.5 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] hover:text-amber-800 text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer"
-            >
-              <span>✨</span> <span id="btn-ai-sentence-text">AI 换一句</span>
-            </button>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              onclick="switchModalWord(-1)"
-              class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#EFECE6] border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] transition cursor-pointer"
-            >
-              ← 上一个词
-            </button>
-            <button
-              type="button"
-              onclick="switchModalWord(1)"
-              class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#EFECE6] border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] transition cursor-pointer"
-            >
-              下一个词 →
-            </button>
-          </div>
+        <!-- 底部切换上下汉字 -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button
+            type="button"
+            onclick="switchRadicalModalHanzi(-1)"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#EFECE6] border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] transition cursor-pointer"
+          >
+            ← 上一个汉字
+          </button>
+          <button
+            type="button"
+            onclick="switchRadicalModalHanzi(1)"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#EFECE6] border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] transition cursor-pointer"
+          >
+            下一个汉字 →
+          </button>
         </div>
       </div>
     </div>
@@ -1327,6 +1486,850 @@
       }
     };
 
+    // 6 套内置离线「偏旁部首识字卡」（偏旁 + 含义 + 5个汉字 + 每字3个词组 + 每词完整对话）
+    const PRESET_RADICALS = {
+      "氵": {
+        title: "每日一部",
+        radical: "氵",
+        radicalName: "三点水",
+        radicalPinyin: "sān diǎn shuǐ",
+        radicalMeaning: "与水、河流、液体有关",
+        radicalMeaningEn: "related to water, rivers & liquids",
+        chars: [
+          {
+            hanzi: "河", pinyin: "hé", en: "river", emoji: "🏞️", imageUrl: "",
+            words: [
+              {
+                word: "河水", pinyin: "hé shuǐ", en: "river water",
+                dialogue: [
+                  { speaker: "小明", text: "你看，这里的河水多清澈呀！", pinyin: "Nǐ kàn, zhè lǐ de hé shuǐ duō qīng chè ya!", en: "Look, how clear the river water is here!" },
+                  { speaker: "小红", text: "是啊，河水里还有小鱼在游呢。", pinyin: "Shì a, hé shuǐ lǐ hái yǒu xiǎo yú zài yóu ne.", en: "Yes, there are little fish swimming in the river water too." }
+                ]
+              },
+              {
+                word: "小河", pinyin: "xiǎo hé", en: "small river",
+                dialogue: [
+                  { speaker: "老师", text: "你家门前有一条小河吗？", pinyin: "Nǐ jiā mén qián yǒu yī tiáo xiǎo hé ma?", en: "Is there a small river in front of your house?" },
+                  { speaker: "小华", text: "有的，周末我常去小河边散步。", pinyin: "Yǒu de, zhōu mò wǒ cháng qù xiǎo hé biān sàn bù.", en: "Yes, I often take a walk by the small river on weekends." }
+                ]
+              },
+              {
+                word: "河边", pinyin: "hé biān", en: "riverside",
+                dialogue: [
+                  { speaker: "妈妈", text: "在河边玩耍一定要注意安全。", pinyin: "Zài hé biān wán shuǎ yī dìng yào zhù yì ān quán.", en: "Be sure to stay safe when playing by the riverside." },
+                  { speaker: "弟弟", text: "好的，我只在河边草地上放风筝。", pinyin: "Hǎo de, wǒ zhǐ zài hé biān cǎo dì shàng fàng fēng zheng.", en: "Okay, I will only fly my kite on the riverside grass." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "海", pinyin: "hǎi", en: "sea / ocean", emoji: "🌊", imageUrl: "",
+            words: [
+              {
+                word: "大海", pinyin: "dà hǎi", en: "the sea",
+                dialogue: [
+                  { speaker: "小明", text: "你见过蓝色的大海吗？", pinyin: "Nǐ jiàn guò lán sè de dà hǎi ma?", en: "Have you ever seen the blue sea?" },
+                  { speaker: "小红", text: "见过，大海一眼望不到边，真壮观！", pinyin: "Jiàn guò, dà hǎi yī yǎn wàng bù dào biān, zhēn zhuàng guān!", en: "Yes, the sea stretches endlessly, it's so magnificent!" }
+                ]
+              },
+              {
+                word: "海边", pinyin: "hǎi biān", en: "seaside / beach",
+                dialogue: [
+                  { speaker: "爸爸", text: "今年暑假我们去海边度假吧。", pinyin: "Jīn nián shǔ jià wǒ men qù hǎi biān dù jià ba.", en: "Let's go on vacation to the seaside this summer." },
+                  { speaker: "小华", text: "太好了！我想在海边捡贝壳。", pinyin: "Tài hǎo le! Wǒ xiǎng zài hǎi biān jiǎn bèi ké.", en: "Awesome! I want to collect seashells at the seaside." }
+                ]
+              },
+              {
+                word: "海浪", pinyin: "hǎi làng", en: "ocean waves",
+                dialogue: [
+                  { speaker: "小红", text: "听，海浪拍打沙滩的声音真好听。", pinyin: "Tīng, hǎi làng pāi dǎ shā tān de shēng yīn zhēn hǎo tīng.", en: "Listen, the sound of ocean waves hitting the beach is lovely." },
+                  { speaker: "小明", text: "白色的海浪一朵一朵涌过来了！", pinyin: "Bái sè de hǎi làng yī duǒ yī duǒ yǒng guò lái le!", en: "White ocean waves are rolling in one after another!" }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "洗", pinyin: "xǐ", en: "wash", emoji: "🧼", imageUrl: "",
+            words: [
+              {
+                word: "洗手", pinyin: "xǐ shǒu", en: "wash hands",
+                dialogue: [
+                  { speaker: "妈妈", text: "马上开饭了，快去洗手吧。", pinyin: "Mǎ shàng kāi fàn le, kuài qù xǐ shǒu ba.", en: "Dinner is ready, go wash your hands quickly." },
+                  { speaker: "小明", text: "我这就用香皂认真洗手！", pinyin: "Wǒ zhè jiù yòng xiāng zào rèn zhēn xǐ shǒu!", en: "I'll wash my hands carefully with soap right now!" }
+                ]
+              },
+              {
+                word: "洗脸", pinyin: "xǐ liǎn", en: "wash face",
+                dialogue: [
+                  { speaker: "爸爸", text: "起床后先刷牙还是先洗脸？", pinyin: "Qǐ chuáng hòu xiān shuā yá hái shì xiān xǐ liǎn?", en: "Do you brush your teeth or wash your face first after getting up?" },
+                  { speaker: "小红", text: "我先刷牙，再用温水洗脸。", pinyin: "Wǒ xiān shuā yá, zài yòng wēn shuǐ xǐ liǎn.", en: "I brush my teeth first, then wash my face with warm water." }
+                ]
+              },
+              {
+                word: "洗衣服", pinyin: "xǐ yī fu", en: "do laundry",
+                dialogue: [
+                  { speaker: "小华", text: "妈妈，周末我来帮您洗衣服吧。", pinyin: "Mā ma, zhōu mò wǒ lái bāng nín xǐ yī fu ba.", en: "Mom, let me help you do laundry this weekend." },
+                  { speaker: "妈妈", text: "真懂事，你把自己的袜子洗干净就行。", pinyin: "Zhēn dǒng shì, nǐ bǎ zì jǐ de wà zi xǐ gān jìng jiù xíng.", en: "So thoughtful, just washing your own socks clean is great." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "游", pinyin: "yóu", en: "swim / travel", emoji: "🏊", imageUrl: "",
+            words: [
+              {
+                word: "游泳", pinyin: "yóu yǒng", en: "swim",
+                dialogue: [
+                  { speaker: "小明", text: "夏天这么热，你喜欢去游泳吗？", pinyin: "Xià tiān zhè me rè, nǐ xǐ huan qù yóu yǒng ma?", en: "It's so hot in summer, do you like going swimming?" },
+                  { speaker: "小红", text: "喜欢呀，游泳既凉快又能锻炼身体。", pinyin: "Xǐ huan ya, yóu yǒng jì liáng kuai yòu néng duàn liàn shēn tǐ.", en: "Yes, swimming is both refreshing and good exercise." }
+                ]
+              },
+              {
+                word: "旅游", pinyin: "lǚ yóu", en: "travel / trip",
+                dialogue: [
+                  { speaker: "老师", text: "假期里你最想去哪里旅游？", pinyin: "Jià qī lǐ nǐ zuì xiǎng qù nǎ lǐ lǚ yóu?", en: "Where do you want to travel most during the holiday?" },
+                  { speaker: "小华", text: "我想和家人一起去北京旅游。", pinyin: "Wǒ xiǎng hé jiā rén yī qǐ qù Běi jīng lǚ yóu.", en: "I want to travel to Beijing with my family." }
+                ]
+              },
+              {
+                word: "游戏", pinyin: "yóu xì", en: "game",
+                dialogue: [
+                  { speaker: "弟弟", text: "写完作业我们一起做游戏吧！", pinyin: "Xiě wán zuò yè wǒ men yī qǐ zuò yóu xì ba!", en: "Let's play a game together after finishing homework!" },
+                  { speaker: "姐姐", text: "好呀，我们来玩猜字谜游戏。", pinyin: "Hǎo ya, wǒ men lái wán cāi zì mí yóu xì.", en: "Sure, let's play a Chinese character riddle game." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "泪", pinyin: "lèi", en: "tears", emoji: "💧", imageUrl: "",
+            words: [
+              {
+                word: "眼泪", pinyin: "yǎn lèi", en: "tears",
+                dialogue: [
+                  { speaker: "小红", text: "这部电影太感人了，我都流眼泪了。", pinyin: "Zhè bù diàn yǐng tài gǎn rén le, wǒ dōu liú yǎn lèi le.", en: "This movie is so touching, I even shed tears." },
+                  { speaker: "小明", text: "给，快用纸巾擦擦眼泪吧。", pinyin: "Gěi, kuài yòng zhǐ jīn cā ca yǎn lèi ba.", en: "Here, wipe your tears with a tissue." }
+                ]
+              },
+              {
+                word: "泪水", pinyin: "lèi shuǐ", en: "teardrops",
+                dialogue: [
+                  { speaker: "妈妈", text: "怎么啦，为什么眼眶里有泪水？", pinyin: "Zěn me la, wèi shén me yǎn kuàng lǐ yǒu lèi shuǐ?", en: "What's wrong, why are there teardrops in your eyes?" },
+                  { speaker: "弟弟", text: "刚才切洋葱，呛出泪水来了。", pinyin: "Gāng cái qiē yáng cōng, qiàng chū lèi shuǐ lái le.", en: "I was cutting onions just now and they brought out tears." }
+                ]
+              },
+              {
+                word: "热泪", pinyin: "rè lèi", en: "warm tears",
+                dialogue: [
+                  { speaker: "老师", text: "看到冠军领奖时，大家激动得热泪盈眶。", pinyin: "Kàn dào guàn jūn lǐng jiǎng shí, dà jiā jī dòng de rè lèi yíng kuàng.", en: "Everyone's eyes filled with warm tears seeing the champion win." },
+                  { speaker: "小华", text: "那是努力拼搏后的喜悦泪水！", pinyin: "Nà shì nǔ lì pīn bó hòu de xǐ yuè lèi shuǐ!", en: "Those are tears of joy after hard work!" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "木": {
+        title: "每日一部",
+        radical: "木",
+        radicalName: "木字旁",
+        radicalPinyin: "mù zì páng",
+        radicalMeaning: "与树木、植物、木制品有关",
+        radicalMeaningEn: "related to trees, plants & wooden items",
+        chars: [
+          {
+            hanzi: "林", pinyin: "lín", en: "woods / forest", emoji: "🌲", imageUrl: "",
+            words: [
+              {
+                word: "树林", pinyin: "shù lín", en: "woods",
+                dialogue: [
+                  { speaker: "小明", text: "清晨的树林里空气真新鲜！", pinyin: "Qīng chén de shù lín lǐ kōng qì zhēn xīn xiān!", en: "The air in the woods is so fresh in the morning!" },
+                  { speaker: "小红", text: "听，树林里还有小鸟在唱歌呢。", pinyin: "Tīng, shù lín lǐ hái yǒu xiǎo niǎo zài chàng gē ne.", en: "Listen, little birds are singing in the woods too." }
+                ]
+              },
+              {
+                word: "森林", pinyin: "sēn lín", en: "forest",
+                dialogue: [
+                  { speaker: "老师", text: "为什么说森林是大自然的肺？", pinyin: "Wèi shén me shuō sēn lín shì dà zì rán de fèi?", en: "Why is the forest called the lungs of nature?" },
+                  { speaker: "小华", text: "因为森林能净化空气，保护动物家园。", pinyin: "Yīn wèi sēn lín néng jìng huà kōng qì, bǎo hù dòng wù jiā yuán.", en: "Because forests purify the air and protect animal homes." }
+                ]
+              },
+              {
+                word: "竹林", pinyin: "zhú lín", en: "bamboo forest",
+                dialogue: [
+                  { speaker: "小红", text: "大熊猫最喜欢住在哪里呀？", pinyin: "Dà xióng māo zuì xǐ huan zhù zài nǎ lǐ ya?", en: "Where do giant pandas like to live most?" },
+                  { speaker: "小明", text: "它们最喜欢住在翠绿的竹林里。", pinyin: "Tā men zuì xǐ huan zhù zài cuì lǜ de zhú lín lǐ.", en: "They love living in green bamboo forests." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "树", pinyin: "shù", en: "tree", emoji: "🌳", imageUrl: "",
+            words: [
+              {
+                word: "大树", pinyin: "dà shù", en: "big tree",
+                dialogue: [
+                  { speaker: "弟弟", text: "太阳好晒，我们去大树下乘凉吧。", pinyin: "Tài yáng hǎo shài, wǒ men qù dà shù xià chéng liáng ba.", en: "The sun is hot, let's cool off under the big tree." },
+                  { speaker: "姐姐", text: "好呀，大树的影子像一把大绿伞。", pinyin: "Hǎo ya, dà shù de yǐng zi xiàng yī bǎ dà lǜ sǎn.", en: "Sure, the big tree's shade is like a giant green umbrella." }
+                ]
+              },
+              {
+                word: "树叶", pinyin: "shù yè", en: "leaves",
+                dialogue: [
+                  { speaker: "小明", text: "秋天到了，树叶都变成金黄色了。", pinyin: "Qiū tiān dào le, shù yè dōu biàn chéng jīn huáng sè le.", en: "Autumn is here, and the leaves have turned golden yellow." },
+                  { speaker: "小红", text: "我们捡几片漂亮的树叶做书签吧！", pinyin: "Wǒ men jiǎn jǐ piàn piào liang de shù yè zuò shū qiān ba!", en: "Let's pick some pretty leaves to make bookmarks!" }
+                ]
+              },
+              {
+                word: "植树", pinyin: "zhí shù", en: "plant trees",
+                dialogue: [
+                  { speaker: "老师", text: "明天是植树节，我们去山坡植树。", pinyin: "Míng tiān shì zhí shù jié, wǒ men qù shān pō zhí shù.", en: "Tomorrow is Arbor Day, let's plant trees on the hillside." },
+                  { speaker: "小华", text: "我要种一棵小松树并给它浇水。", pinyin: "Wǒ yào zhòng yī kē xiǎo sōng shù bìng gěi tā jiāo shuǐ.", en: "I will plant a little pine tree and water it." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "桥", pinyin: "qiáo", en: "bridge", emoji: "🌉", imageUrl: "",
+            words: [
+              {
+                word: "木桥", pinyin: "mù qiáo", en: "wooden bridge",
+                dialogue: [
+                  { speaker: "小红", text: "怎么才能走到小溪的对面呢？", pinyin: "Zěn me cái néng zǒu dào xiǎo xī de duì miàn ne?", en: "How can we get to the other side of the stream?" },
+                  { speaker: "小明", text: "前面有一座结实的小木桥。", pinyin: "Qián miàn yǒu yī zuò jiē shi de xiǎo mù qiáo.", en: "There is a sturdy little wooden bridge ahead." }
+                ]
+              },
+              {
+                word: "大桥", pinyin: "dà qiáo", en: "grand bridge",
+                dialogue: [
+                  { speaker: "爸爸", text: "晚上大桥上的灯光亮起来真美。", pinyin: "Wǎn shàng dà qiáo shàng de dēng guāng liàng qǐ lái zhēn měi.", en: "The lights on the grand bridge look so beautiful at night." },
+                  { speaker: "小华", text: "就像一条闪闪发光的彩虹！", pinyin: "Jiù xiàng yī tiáo shǎn shǎn fā guāng de cǎi hóng!", en: "Just like a sparkling rainbow!" }
+                ]
+              },
+              {
+                word: "石桥", pinyin: "shí qiáo", en: "stone bridge",
+                dialogue: [
+                  { speaker: "老师", text: "这座古老的石桥已经有一百多年历史了。", pinyin: "Zhè zuò gǔ lǎo de shí qiáo yǐ jīng yǒu yī bǎi duō nián lì shǐ le.", en: "This ancient stone bridge has over a hundred years of history." },
+                  { speaker: "小明", text: "古人造石桥的智慧真令人佩服。", pinyin: "Gǔ rén zào shí qiáo de zhì huì zhēn lìng rén pèi fú.", en: "The wisdom of ancient bridge builders is truly admirable." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "桌", pinyin: "zhuō", en: "table / desk", emoji: "🪑", imageUrl: "",
+            words: [
+              {
+                word: "书桌", pinyin: "shū zhuō", en: "study desk",
+                dialogue: [
+                  { speaker: "妈妈", text: "你的书桌收拾得真整齐！", pinyin: "Nǐ de shū zhuō shōu shi de zhēn zhěng qí!", en: "Your study desk is tidied up so neatly!" },
+                  { speaker: "小红", text: "在干净的书桌前写作业效率更高。", pinyin: "Zài gān jìng de shū zhuō qián xiě zuò yè xiào lǜ gèng gāo.", en: "Doing homework at a clean desk is much more efficient." }
+                ]
+              },
+              {
+                word: "餐桌", pinyin: "cān zhuō", en: "dining table",
+                dialogue: [
+                  { speaker: "爸爸", text: "快把碗筷摆到餐桌上吧。", pinyin: "Kuài bǎ wǎn kuài bǎi dào cān zhuō shàng ba.", en: "Quickly set the bowls and chopsticks on the dining table." },
+                  { speaker: "弟弟", text: "好嘞，餐桌上的糖醋排骨真香！", pinyin: "Hǎo lei, cān zhuō shàng de táng cù pái gǔ zhēn xiāng!", en: "Okay, the sweet and sour ribs on the table smell great!" }
+                ]
+              },
+              {
+                word: "同桌", pinyin: "tóng zhuō", en: "deskmate",
+                dialogue: [
+                  { speaker: "小明", text: "我的同桌总是很乐意帮助我。", pinyin: "Wǒ de tóng zhuō zǒng shì hěn lè yì bāng zhù wǒ.", en: "My deskmate is always happy to help me." },
+                  { speaker: "老师", text: "好同桌互相学习，一起进步！", pinyin: "Hǎo tóng zhuō hù xiāng xué xí, yī qǐ jìn bù!", en: "Good deskmates learn from each other and improve together!" }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "桃", pinyin: "táo", en: "peach", emoji: "🍑", imageUrl: "",
+            words: [
+              {
+                word: "桃子", pinyin: "táo zi", en: "peach",
+                dialogue: [
+                  { speaker: "奶奶", text: "这些粉红的大桃子真甜，快来尝一个。", pinyin: "Zhè xiē fěn hóng de dà táo zi zhēn tián, kuài lái cháng yī gè.", en: "These big pink peaches are so sweet, come try one." },
+                  { speaker: "小红", text: "谢谢奶奶，桃子又脆又多汁！", pinyin: "Xiè xie nǎi nai, táo zi yòu cuì yòu duō zhī!", en: "Thanks Grandma, the peach is crisp and juicy!" }
+                ]
+              },
+              {
+                word: "桃花", pinyin: "táo huā", en: "peach blossom",
+                dialogue: [
+                  { speaker: "小明", text: "春天公园里的桃花全都开了。", pinyin: "Chūn tiān gōng yuán lǐ de táo huā quán dōu kāi le.", en: "All the peach blossoms in the park have bloomed in spring." },
+                  { speaker: "小华", text: "粉红一片，像天边的彩霞一样。", pinyin: "Fěn hóng yī piàn, xiàng tiān biān de cǎi xiá yī yàng.", en: "A sea of pink, just like rosy clouds in the sky." }
+                ]
+              },
+              {
+                word: "桃树", pinyin: "táo shù", en: "peach tree",
+                dialogue: [
+                  { speaker: "爷爷", text: "院子里的桃树今年结了好多果子。", pinyin: "Yuàn zi lǐ de táo shù jīn nián jiē le hǎo duō guǒ zi.", en: "The peach tree in the yard bore lots of fruit this year." },
+                  { speaker: "弟弟", text: "我要和邻居小朋友一起分享！", pinyin: "Wǒ yào hé lín jū xiǎo péng you yī qǐ fēn xiǎng!", en: "I want to share them with the neighborhood kids!" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "口": {
+        title: "每日一部",
+        radical: "口",
+        radicalName: "口字旁",
+        radicalPinyin: "kǒu zì páng",
+        radicalMeaning: "与嘴巴、吃喝、说话声音有关",
+        radicalMeaningEn: "related to mouth, eating & sounds",
+        chars: [
+          {
+            hanzi: "吃", pinyin: "chī", en: "eat", emoji: "🍚", imageUrl: "",
+            words: [
+              {
+                word: "吃饭", pinyin: "chī fàn", en: "have a meal",
+                dialogue: [
+                  { speaker: "妈妈", text: "晚饭做好了，大家快来吃饭！", pinyin: "Wǎn fàn zuò hǎo le, dà jiā kuài lái chī fàn!", en: "Dinner is ready, everyone come eat!" },
+                  { speaker: "小明", text: "来了来了，今天吃饭有我爱吃的番茄炒蛋。", pinyin: "Lái le lái le, jīn tiān chī fàn yǒu wǒ ài chī de fān qié chǎo dàn.", en: "Coming! Today we have my favorite tomato and eggs." }
+                ]
+              },
+              {
+                word: "好吃", pinyin: "hǎo chī", en: "delicious",
+                dialogue: [
+                  { speaker: "小红", text: "你尝尝这个桂花糕，好吃吗？", pinyin: "Nǐ cháng chang zhè gè guì huā gāo, hǎo chī ma?", en: "Try this osmanthus cake, is it delicious?" },
+                  { speaker: "小华", text: "香香甜甜的，真是太好吃了！", pinyin: "Xiāng xiāng tián tián de, zhēn shì tài hǎo chī le!", en: "Fragrant and sweet, it's really delicious!" }
+                ]
+              },
+              {
+                word: "小吃", pinyin: "xiǎo chī", en: "local snacks",
+                dialogue: [
+                  { speaker: "爸爸", text: "这条老街上有许多特色小吃。", pinyin: "Zhè tiáo lǎo jiē shàng yǒu xǔ duō tè sè xiǎo chī.", en: "There are many local snacks on this old street." },
+                  { speaker: "小明", text: "我想尝尝糖葫芦和春卷！", pinyin: "Wǒ xiǎng cháng chang táng hú lu hé chūn juǎn!", en: "I want to try candied hawthorns and spring rolls!" }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "喝", pinyin: "hē", en: "drink", emoji: "🥤", imageUrl: "",
+            words: [
+              {
+                word: "喝水", pinyin: "hē shuǐ", en: "drink water",
+                dialogue: [
+                  { speaker: "老师", text: "跑完步出汗了，记得多喝水。", pinyin: "Pǎo wán bù chū hàn le, jì de duō hē shuǐ.", en: "You sweated after running, remember to drink more water." },
+                  { speaker: "小明", text: "好的老师，我马上喝水补充水分。", pinyin: "Hǎo de lǎo shī, wǒ mǎ shàng hē shuǐ bǔ chōng shuǐ fèn.", en: "Okay teacher, I'll drink water right away." }
+                ]
+              },
+              {
+                word: "喝茶", pinyin: "hē chá", en: "drink tea",
+                dialogue: [
+                  { speaker: "爷爷", text: "客人来了，请坐下来喝茶吧。", pinyin: "Kè rén lái le, qǐng zuò xià lái hē chá ba.", en: "Welcome guests, please sit down and drink some tea." },
+                  { speaker: "客人", text: "谢谢，这杯绿茶清香回甘。", pinyin: "Xiè xie, zhè bēi lǜ chá qīng xiāng huí gān.", en: "Thank you, this green tea is fragrant and refreshing." }
+                ]
+              },
+              {
+                word: "喝奶", pinyin: "hē nǎi", en: "drink milk",
+                dialogue: [
+                  { speaker: "妈妈", text: "每天早上喝奶有助于长高哦。", pinyin: "Měi tiān zǎo shàng hē nǎi yǒu zhù yú zhǎng gāo o.", en: "Drinking milk every morning helps you grow tall." },
+                  { speaker: "弟弟", text: "我已经把这杯热牛奶喝光啦！", pinyin: "Wǒ yǐ jīng bǎ zhè bēi rè niú nǎi hē guāng la!", en: "I've already finished this glass of warm milk!" }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "唱", pinyin: "chàng", en: "sing", emoji: "🎤", imageUrl: "",
+            words: [
+              {
+                word: "唱歌", pinyin: "chàng gē", en: "sing a song",
+                dialogue: [
+                  { speaker: "小红", text: "音乐课上我们学唱了一首新歌。", pinyin: "Yīn yuè kè shàng wǒ men xué chàng le yī shǒu xīn gē.", en: "We learned a new song in music class." },
+                  { speaker: "小明", text: "真棒，放学后我们一起唱歌吧！", pinyin: "Zhēn bàng, fàng xué hòu wǒ men yī qǐ chàng gē ba!", en: "Awesome, let's sing together after school!" }
+                ]
+              },
+              {
+                word: "合唱", pinyin: "hé chàng", en: "chorus / sing together",
+                dialogue: [
+                  { speaker: "老师", text: "下周校庆，我们班要表演大合唱。", pinyin: "Xià zhōu xiào qìng, wǒ men bān yào biǎo yǎn dà hé chàng.", en: "Next week for the school anniversary, our class will perform a chorus." },
+                  { speaker: "小华", text: "大家齐心协力，一定能唱得非常整齐。", pinyin: "Dà jiā qí xīn xié lì, yī dìng néng chàng de fēi cháng zhěng qí.", en: "Working together, we will definitely sing in harmony." }
+                ]
+              },
+              {
+                word: "欢唱", pinyin: "huān chàng", en: "sing joyfully",
+                dialogue: [
+                  { speaker: "小红", text: "听，枝头的小黄鹂正在欢唱。", pinyin: "Tīng, zhī tóu de xiǎo huáng lí zhèng zài huān chàng.", en: "Listen, the little oriole on the branch is singing joyfully." },
+                  { speaker: "小明", text: "歌声清脆极了，好像在迎接春天。", pinyin: "Gē shēng qīng cuì jí le, hǎo xiàng zài yíng jiē chūn tiān.", en: "Its song is so crisp, as if welcoming spring." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "叫", pinyin: "jiào", en: "call / shout", emoji: "📢", imageUrl: "",
+            words: [
+              {
+                word: "叫声", pinyin: "jiào shēng", en: "cry / call sound",
+                dialogue: [
+                  { speaker: "弟弟", text: "你听，这是什么小动物的叫声？", pinyin: "Nǐ tīng, zhè shì shén me xiǎo dòng wù de jiào shēng?", en: "Listen, which little animal's call is this?" },
+                  { speaker: "姐姐", text: "喵喵喵，那是小猫咪的叫声！", pinyin: "Miāo miāo miāo, nà shì xiǎo māo mī de jiào shēng!", en: "Meow meow, that's the little kitten's call!" }
+                ]
+              },
+              {
+                word: "叫醒", pinyin: "jiào xǐng", en: "wake up",
+                dialogue: [
+                  { speaker: "小明", text: "每天早上都是小闹钟把我叫醒的。", pinyin: "Měi tiān zǎo shàng dōu shì xiǎo nào zhōng bǎ wǒ jiào xǐng de.", en: "My little alarm clock wakes me up every morning." },
+                  { speaker: "小红", text: "真自律，从来不用妈妈叫醒。", pinyin: "Zhēn zì lǜ, cóng lái bù yòng mā ma jiào xǐng.", en: "So self-disciplined, never needing Mom to wake you up." }
+                ]
+              },
+              {
+                word: "名叫", pinyin: "míng jiào", en: "be named",
+                dialogue: [
+                  { speaker: "老师", text: "请用一句话介绍一下自己吧。", pinyin: "Qǐng yòng yī jù huà jiè shào yī xià zì jǐ ba.", en: "Please introduce yourself in one sentence." },
+                  { speaker: "小华", text: "大家好，我名叫小华，喜欢画画。", pinyin: "Dà jiā hǎo, wǒ míng jiào Xiǎo huá, xǐ huan huà huà.", en: "Hello everyone, my name is Xiaohua and I love drawing." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "吹", pinyin: "chuī", en: "blow", emoji: "🌬️", imageUrl: "",
+            words: [
+              {
+                word: "吹风", pinyin: "chuī fēng", en: "enjoy the breeze",
+                dialogue: [
+                  { speaker: "爸爸", text: "傍晚去湖边吹风真舒服。", pinyin: "Bàng wǎn qù hú biān chuī fēng zhēn shū fu.", en: "Enjoying the breeze by the lake in the evening is so comfortable." },
+                  { speaker: "小明", text: "微风轻轻吹过，一点也不热了。", pinyin: "Wēi fēng qīng qīng chuī guò, yī diǎn yě bù rè le.", en: "With the gentle breeze blowing, it's not hot at all." }
+                ]
+              },
+              {
+                word: "吹泡泡", pinyin: "chuī pào pao", en: "blow bubbles",
+                dialogue: [
+                  { speaker: "弟弟", text: "快看，我吹泡泡吹出了一个彩虹球！", pinyin: "Kuài kàn, wǒ chuī pào pao chuī chū le yī gè cǎi hóng qiú!", en: "Look, I blew a rainbow ball while blowing bubbles!" },
+                  { speaker: "小红", text: "阳光一照，泡泡亮晶晶的真好看。", pinyin: "Yáng guāng yī zhào, pào pao liàng jīng jīng de zhēn hǎo kàn.", en: "In the sunlight, the bubbles sparkle so prettily." }
+                ]
+              },
+              {
+                word: "吹笛子", pinyin: "chuī dí zi", en: "play the flute",
+                dialogue: [
+                  { speaker: "小华", text: "姐姐吹笛子的声音真悠扬。", pinyin: "Jiě jie chuī dí zi de shēng yīn zhēn yōu yáng.", en: "The sound of my sister playing the flute is so melodious." },
+                  { speaker: "姐姐", text: "如果你想学，我可以教你吹笛子哦。", pinyin: "Rú guǒ nǐ xiǎng xué, wǒ kě yǐ jiāo nǐ chuī dí zi o.", en: "If you want to learn, I can teach you to play the flute." }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "讠": {
+        title: "每日一部",
+        radical: "讠",
+        radicalName: "言字旁",
+        radicalPinyin: "yán zì páng",
+        radicalMeaning: "与说话、语言、交流有关",
+        radicalMeaningEn: "related to speech, language & words",
+        chars: [
+          {
+            hanzi: "说", pinyin: "shuō", en: "speak / say", emoji: "💬", imageUrl: "",
+            words: [
+              {
+                word: "说话", pinyin: "shuō huà", en: "speak / talk",
+                dialogue: [
+                  { speaker: "老师", text: "在图书馆里说话要轻声细语。", pinyin: "Zài tú shū guǎn lǐ shuō huà yào qīng shēng xì yǔ.", en: "Speak softly when you are in the library." },
+                  { speaker: "小明", text: "明白了，这样才不会打扰别人看书。", pinyin: "Míng bai le, zhè yàng cái bù huì dǎ rǎo bié rén kàn shū.", en: "Got it, so we won't disturb others reading." }
+                ]
+              },
+              {
+                word: "说明", pinyin: "shuō míng", en: "explain",
+                dialogue: [
+                  { speaker: "小红", text: "这道题我没看懂，你能说明一下吗？", pinyin: "Zhè dào tí wǒ méi kàn dǒng, nǐ néng shuō míng yī xià ma?", en: "I didn't understand this question, can you explain it?" },
+                  { speaker: "小华", text: "没问题，我一步一步为你说明。", pinyin: "Méi wèn tí, wǒ yī bù yī bù wèi nǐ shuō míng.", en: "No problem, I'll explain it to you step by step." }
+                ]
+              },
+              {
+                word: "小说", pinyin: "xiǎo shuō", en: "novel / story",
+                dialogue: [
+                  { speaker: "小明", text: "你最近在读什么有趣的儿童小说？", pinyin: "Nǐ zuì jìn zài dú shén me yǒu qù de ér tóng xiǎo shuō?", en: "What interesting children's novel have you been reading lately?" },
+                  { speaker: "小红", text: "我在读一本关于森林探险的小说。", pinyin: "Wǒ zài dú yī běn guān yú sēn lín tàn xiǎn de xiǎo shuō.", en: "I'm reading a novel about a forest adventure." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "话", pinyin: "huà", en: "words / speech", emoji: "📞", imageUrl: "",
+            words: [
+              {
+                word: "电话", pinyin: "diàn huà", en: "telephone",
+                dialogue: [
+                  { speaker: "妈妈", text: "爷爷打来电话问候你啦！", pinyin: "Yé ye dǎ lái diàn huà wèn hòu nǐ la!", en: "Grandpa called on the telephone to say hello to you!" },
+                  { speaker: "弟弟", text: "快把电话给我，我想和爷爷聊天。", pinyin: "Kuài bǎ diàn huà gěi wǒ, wǒ xiǎng hé yé ye liáo tiān.", en: "Give me the phone quickly, I want to chat with Grandpa." }
+                ]
+              },
+              {
+                word: "对话", pinyin: "duì huà", en: "dialogue",
+                dialogue: [
+                  { speaker: "老师", text: "请两位同学分角色朗读这段对话。", pinyin: "Qǐng liǎng wèi tóng xué fēn jué sè lǎng dú zhè duàn duì huà.", en: "Please read this dialogue in roles, two students." },
+                  { speaker: "小明", text: "好呀，我读第一句，小红读第二句。", pinyin: "Hǎo ya, wǒ dú dì yī jù, Xiǎo hóng dú dì èr jù.", en: "Sure, I'll read the first line and Xiaohong the second." }
+                ]
+              },
+              {
+                word: "童话", pinyin: "tóng huà", en: "fairy tale",
+                dialogue: [
+                  { speaker: "小红", text: "睡前我最喜欢听安徒生童话。", pinyin: "Shuì qián wǒ zuì xǐ huan tīng Ān tú shēng tóng huà.", en: "Before bed I love listening to Andersen's fairy tales." },
+                  { speaker: "妈妈", text: "今晚给你讲《丑小鸭》的童话故事吧。", pinyin: "Jīn wǎn gěi nǐ jiǎng Chǒu xiǎo yā de tóng huà gù shi ba.", en: "Tonight I'll tell you the fairy tale of The Ugly Duckling." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "读", pinyin: "dú", en: "read", emoji: "📖", imageUrl: "",
+            words: [
+              {
+                word: "读书", pinyin: "dú shū", en: "read books",
+                dialogue: [
+                  { speaker: "爸爸", text: "每天坚持读书半小时，收获会很大。", pinyin: "Měi tiān jiān chí dú shū bàn xiǎo shí, shōu huò huì hěn dà.", en: "Reading for half an hour every day brings great rewards." },
+                  { speaker: "小华", text: "嗯，读书让我认识了许多新汉字。", pinyin: "Ng, dú shū ràng wǒ rèn shi le xǔ duō xīn hàn zì.", en: "Yes, reading helped me learn many new Chinese characters." }
+                ]
+              },
+              {
+                word: "朗读", pinyin: "lǎng dú", en: "read aloud",
+                dialogue: [
+                  { speaker: "老师", text: "清晨大声朗读课文能增强语感。", pinyin: "Qīng chén dà shēng lǎng dú kè wén néng zēng qiáng yǔ gǎn.", en: "Reading texts aloud in the morning improves language sense." },
+                  { speaker: "小明", text: "我朗读的声音洪亮又有感情！", pinyin: "Wǒ lǎng dú de shēng yīn hóng liàng yòu yǒu gǎn qíng!", en: "My voice when reading aloud is clear and expressive!" }
+                ]
+              },
+              {
+                word: "阅读", pinyin: "yuè dú", en: "reading",
+                dialogue: [
+                  { speaker: "小红", text: "你最喜欢阅读哪一类书籍？", pinyin: "Nǐ zuì xǐ huan yuè dú nǎ yī lèi shū jí?", en: "What kind of books do you enjoy reading most?" },
+                  { speaker: "小明", text: "我特别喜欢阅读科普百科绘本。", pinyin: "Wǒ tè bié xǐ huan yuè dú kē pǔ bǎi kē huì běn.", en: "I especially love reading science picture encyclopedias." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "语", pinyin: "yǔ", en: "language", emoji: "🗣️", imageUrl: "",
+            words: [
+              {
+                word: "汉语", pinyin: "hàn yǔ", en: "Chinese language",
+                dialogue: [
+                  { speaker: "小红", text: "你学习汉语多长时间了？", pinyin: "Nǐ xué xí hàn yǔ duō cháng shí jiān le?", en: "How long have you been learning Chinese?" },
+                  { speaker: "Tom", text: "我学汉语一年了，觉得汉字很有趣！", pinyin: "Wǒ xué hàn yǔ yī nián le, jué de hàn zì hěn yǒu qù!", en: "I've studied Chinese for a year and find characters fascinating!" }
+                ]
+              },
+              {
+                word: "词语", pinyin: "cí yǔ", en: "words / vocabulary",
+                dialogue: [
+                  { speaker: "老师", text: "今天我们学会了五个新词语。", pinyin: "Jīn tiān wǒ men xué huì le wǔ gè xīn cí yǔ.", en: "Today we learned five new vocabulary words." },
+                  { speaker: "小华", text: "我会用这些词语来造句和对话！", pinyin: "Wǒ huì yòng zhè xiē cí yǔ lái zào jù hé duì huà!", en: "I can use these words to make sentences and dialogues!" }
+                ]
+              },
+              {
+                word: "语文", pinyin: "yǔ wén", en: "Chinese class",
+                dialogue: [
+                  { speaker: "小明", text: "下节课是语文课，快把课本拿出来。", pinyin: "Xià jié kè shì yǔ wén kè, kuài bǎ kè běn ná chū lái.", en: "Next class is Chinese, take out your textbook quickly." },
+                  { speaker: "小红", text: "我最喜欢上语文课了！", pinyin: "Wǒ zuì xǐ huan shàng yǔ wén kè le!", en: "Chinese class is my favorite!" }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "谢", pinyin: "xiè", en: "thank", emoji: "🙏", imageUrl: "",
+            words: [
+              {
+                word: "谢谢", pinyin: "xiè xie", en: "thank you",
+                dialogue: [
+                  { speaker: "小明", text: "小红，谢谢你借给我彩色铅笔！", pinyin: "Xiǎo hóng, xiè xie nǐ jiè gěi wǒ cǎi sè qiān bǐ!", en: "Xiaohong, thank you for lending me your colored pencils!" },
+                  { speaker: "小红", text: "不客气，好朋友之间应该互相帮助。", pinyin: "Bù kè qi, hǎo péng you zhī jiān yīng gāi hù xiāng bāng zhù.", en: "You're welcome, good friends should help each other." }
+                ]
+              },
+              {
+                word: "感谢", pinyin: "gǎn xiè", en: "be grateful / thank",
+                dialogue: [
+                  { speaker: "小华", text: "非常感谢老师的耐心教导！", pinyin: "Fēi cháng gǎn xiè lǎo shī de nài xīn jiào dǎo!", en: "Thank you very much for your patient teaching, teacher!" },
+                  { speaker: "老师", text: "看到你们进步，老师比什么都开心。", pinyin: "Kàn dào nǐ men jìn bù, lǎo shī bǐ shén me dōu kāi xīn.", en: "Seeing your progress makes me happier than anything." }
+                ]
+              },
+              {
+                word: "道谢", pinyin: "dào xiè", en: "express thanks",
+                dialogue: [
+                  { speaker: "妈妈", text: "收到礼物后要记得礼貌地道谢哦。", pinyin: "Shōu dào lǐ wù hòu yào jì de lǐ mào de dào xiè o.", en: "Remember to express thanks politely after receiving a gift." },
+                  { speaker: "弟弟", text: "我已经向阿姨鞠躬道谢啦！", pinyin: "Wǒ yǐ jīng xiàng ā yí jū gōng dào xiè la!", en: "I already bowed and thanked Auntie!" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "亻": {
+        title: "每日一部",
+        radical: "亻",
+        radicalName: "单人旁",
+        radicalPinyin: "dān rén páng",
+        radicalMeaning: "与人、人的动作或身份有关",
+        radicalMeaningEn: "related to people, roles & human actions",
+        chars: [
+          {
+            hanzi: "你", pinyin: "nǐ", en: "you", emoji: "👋", imageUrl: "",
+            words: [
+              {
+                word: "你好", pinyin: "nǐ hǎo", en: "hello",
+                dialogue: [
+                  { speaker: "小明", text: "你好！很高兴认识你。", pinyin: "Nǐ hǎo! Hěn gāo xìng rèn shi nǐ.", en: "Hello! Nice to meet you." },
+                  { speaker: "小红", text: "你好呀！我们以后就是好同学了。", pinyin: "Nǐ hǎo ya! Wǒ men yǐ hòu jiù shì hǎo tóng xué le.", en: "Hello! We are classmates from now on." }
+                ]
+              },
+              {
+                word: "你们", pinyin: "nǐ men", en: "you (plural)",
+                dialogue: [
+                  { speaker: "老师", text: "同学们，你们准备好上课了吗？", pinyin: "Tóng xué men, nǐ men zhǔn bèi hǎo shàng kè le ma?", en: "Class, are you all ready for the lesson?" },
+                  { speaker: "大家", text: "准备好了，老师请讲！", pinyin: "Zhǔn bèi hǎo le, lǎo shī qǐng jiǎng!", en: "We are ready, please begin!" }
+                ]
+              },
+              {
+                word: "你的", pinyin: "nǐ de", en: "your",
+                dialogue: [
+                  { speaker: "小华", text: "请问，这个蓝色水杯是你的吗？", pinyin: "Qǐng wèn, zhè gè lán sè shuǐ bēi shì nǐ de ma?", en: "Excuse me, is this blue water bottle yours?" },
+                  { speaker: "小明", text: "对，是我的，谢谢你帮我找到它！", pinyin: "Duì, shì wǒ de, xiè xie nǐ bāng wǒ zhǎo dào tā!", en: "Yes, it's mine, thank you for finding it for me!" }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "他", pinyin: "tā", en: "he / him", emoji: "👦", imageUrl: "",
+            words: [
+              {
+                word: "他们", pinyin: "tā men", en: "they",
+                dialogue: [
+                  { speaker: "小红", text: "操场上那些同学在做什么呀？", pinyin: "Cāo chǎng shàng nà xiē tóng xué zài zuò shén me ya?", en: "What are those classmates doing on the playground?" },
+                  { speaker: "小明", text: "他们在开心地踢足球呢！", pinyin: "Tā men zài kāi xīn de tī zú qiú ne!", en: "They are happily playing soccer!" }
+                ]
+              },
+              {
+                word: "他人", pinyin: "tā rén", en: "others",
+                dialogue: [
+                  { speaker: "老师", text: "乐于帮助他人是一种美德。", pinyin: "Lè yú bāng zhù tā rén shì yī zhǒng měi dé.", en: "Being happy to help others is a virtue." },
+                  { speaker: "小华", text: "帮助他人时，我自己也很快乐。", pinyin: "Bāng zhù tā rén shí, wǒ zì jǐ yě hěn kuài lè.", en: "When I help others, I feel happy too." }
+                ]
+              },
+              {
+                word: "其他", pinyin: "qí tā", en: "other",
+                dialogue: [
+                  { speaker: "妈妈", text: "除了苹果，你还想吃其他水果吗？", pinyin: "Chú le píng guǒ, nǐ hái xiǎng chī qí tā shuǐ guǒ ma?", en: "Besides apples, do you want any other fruit?" },
+                  { speaker: "弟弟", text: "我还想吃一点草莓和香蕉。", pinyin: "Wǒ hái xiǎng chī yī diǎn cǎo méi hé xiāng jiāo.", en: "I'd also like some strawberries and bananas." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "休", pinyin: "xiū", en: "rest", emoji: "🛋️", imageUrl: "",
+            words: [
+              {
+                word: "休息", pinyin: "xiū xi", en: "take a rest",
+                dialogue: [
+                  { speaker: "妈妈", text: "看书很久了，快休息一下眼睛吧。", pinyin: "Kàn shū hěn jiǔ le, kuài xiū xi yī xià yǎn jing ba.", en: "You've been reading long, rest your eyes for a bit." },
+                  { speaker: "小红", text: "好的，我去窗边看看绿树休息十分钟。", pinyin: "Hǎo de, wǒ qù chuāng biān kàn kan lǜ shù xiū xi shí fēn zhōng.", en: "Okay, I'll look at the green trees by the window for ten minutes." }
+                ]
+              },
+              {
+                word: "午休", pinyin: "wǔ xiū", en: "noon break",
+                dialogue: [
+                  { speaker: "小明", text: "吃完午饭后我们要午休半小时。", pinyin: "Chī wán wǔ fàn hòu wǒ men yào wǔ xiū bàn xiǎo shí.", en: "After lunch we take a half-hour noon break." },
+                  { speaker: "小华", text: "午休之后下午上课更有精神！", pinyin: "Wǔ xiū zhī hòu xià wǔ shàng kè gèng yǒu jīng shén!", en: "After a noon break we have more energy for afternoon class!" }
+                ]
+              },
+              {
+                word: "休假", pinyin: "xiū jià", en: "be on vacation",
+                dialogue: [
+                  { speaker: "爸爸", text: "下周爸爸休假，带全家去爬山。", pinyin: "Xià zhōu bà ba xiū jià, dài quán jiā qù pá shān.", en: "Next week Dad is on vacation and will take the family hiking." },
+                  { speaker: "小明", text: "太棒了，我最期待全家出游！", pinyin: "Tài bàng le, wǒ zuì qī dài quán jiā chū yóu!", en: "Awesome, I look forward to family trips the most!" }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "住", pinyin: "zhù", en: "live / stay", emoji: "🏠", imageUrl: "",
+            words: [
+              {
+                word: "居住", pinyin: "jū zhù", en: "reside / live",
+                dialogue: [
+                  { speaker: "老师", text: "你最喜欢居住在怎样的城市？", pinyin: "Nǐ zuì xǐ huan jū zhù zài zěn yàng de chéng shì?", en: "What kind of city do you like to live in most?" },
+                  { speaker: "小红", text: "我喜欢居住在公园多、空气好的地方。", pinyin: "Wǒ xǐ huan jū zhù zài gōng yuán duō, kōng qì hǎo de dì fang.", en: "I like living in a place with many parks and clean air." }
+                ]
+              },
+              {
+                word: "记住", pinyin: "jì zhù", en: "remember",
+                dialogue: [
+                  { speaker: "小明", text: "加上偏旁的意思，汉字一下子就记住了！", pinyin: "Jiā shàng piān páng de yì si, hàn zì yī xià zi jiù jì zhù le!", en: "With the radical's meaning, I remembered the character right away!" },
+                  { speaker: "老师", text: "真聪明，用偏旁记字又快又牢。", pinyin: "Zhēn cōng ming, yòng piān páng jì zì yòu kuài yòu láo.", en: "So smart, learning by radicals is fast and lasting." }
+                ]
+              },
+              {
+                word: "住处", pinyin: "zhù chù", en: "residence",
+                dialogue: [
+                  { speaker: "小华", text: "燕子在屋檐下搭了温暖的新住处。", pinyin: "Yàn zi zài wū yán xià dā le wēn nuǎn de xīn zhù chù.", en: "The swallows built a warm new home under the eaves." },
+                  { speaker: "小明", text: "我们不要打扰它们一家生活哦。", pinyin: "Wǒ men bù yào dǎ rǎo tā men yī jiā shēng huó o.", en: "Let's not disturb their family." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "做", pinyin: "zuò", en: "do / make", emoji: "🛠️", imageUrl: "",
+            words: [
+              {
+                word: "做饭", pinyin: "zuò fàn", en: "cook a meal",
+                dialogue: [
+                  { speaker: "小红", text: "爸爸做饭的手艺越来越棒了！", pinyin: "Bà ba zuò fàn de shǒu yì yuè lái yuè bàng le!", en: "Dad's cooking skills are getting better and better!" },
+                  { speaker: "爸爸", text: "谢谢夸奖，周末我教你怎么做好吃的蛋炒饭。", pinyin: "Xiè xie kuā jiǎng, zhōu mò wǒ jiāo nǐ zěn me zuò hǎo chī de dàn chǎo fàn.", en: "Thanks! This weekend I'll teach you to make egg fried rice." }
+                ]
+              },
+              {
+                word: "做事", pinyin: "zuò shì", en: "handle tasks",
+                dialogue: [
+                  { speaker: "老师", text: "做事认真细心，就很少会出错。", pinyin: "Zuò shì rèn zhēn xì xīn, jiù hěn shǎo huì chū cuò.", en: "Do things carefully and attentively, and you'll rarely make mistakes." },
+                  { speaker: "小明", text: "我一定养成做事仔细检查的好习惯。", pinyin: "Wǒ yī dìng yǎng chéng zuò shì zǐ xì jiǎn chá de hǎo xí guàn.", en: "I'll definitely build the habit of checking my work carefully." }
+                ]
+              },
+              {
+                word: "做客", pinyin: "zuò kè", en: "be a guest",
+                dialogue: [
+                  { speaker: "小华", text: "欢迎你星期天来我家做客！", pinyin: "Huān yíng nǐ xīng qī tiān lái wǒ jiā zuò kè!", en: "Welcome to visit my home as a guest on Sunday!" },
+                  { speaker: "小明", text: "太开心了，我一定准时来做客。", pinyin: "Tài kāi xīn le, wǒ yī dìng zhǔn shí lái zuò kè.", en: "So happy, I'll definitely come on time." }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "艹": {
+        title: "每日一部",
+        radical: "艹",
+        radicalName: "草字头",
+        radicalPinyin: "cǎo zì tóu",
+        radicalMeaning: "与花草、植物、蔬菜有关",
+        radicalMeaningEn: "related to grass, flowers & plants",
+        chars: [
+          {
+            hanzi: "花", pinyin: "huā", en: "flower", emoji: "🌸", imageUrl: "",
+            words: [
+              {
+                word: "花朵", pinyin: "huā duǒ", en: "flower blossom",
+                dialogue: [
+                  { speaker: "小红", text: "阳台上的花朵早晨沾满了露珠。", pinyin: "Yáng tái shàng de huā duǒ zǎo chén zhān mǎn le lù zhū.", en: "The flowers on the balcony are covered in morning dew." },
+                  { speaker: "妈妈", text: "记得每隔两天给花朵浇一次水哦。", pinyin: "Jì de měi gé liǎng tiān gěi huā duǒ jiāo yī cì shuǐ o.", en: "Remember to water the flowers every two days." }
+                ]
+              },
+              {
+                word: "花园", pinyin: "huā yuán", en: "garden",
+                dialogue: [
+                  { speaker: "小明", text: "蝴蝶在五颜六色的花园里飞来飞去。", pinyin: "Hú dié zài wǔ yán liù sè de huā yuán lǐ fēi lái fēi qù.", en: "Butterflies are flying around the colorful garden." },
+                  { speaker: "弟弟", text: "春天的小花园真是太漂亮了！", pinyin: "Chūn tiān de xiǎo huā yuán zhēn shì tài piào liang le!", en: "The little garden in spring is so pretty!" }
+                ]
+              },
+              {
+                word: "鲜花", pinyin: "xiān huā", en: "fresh flowers",
+                dialogue: [
+                  { speaker: "小华", text: "母亲节那天，我送给妈妈一束鲜花。", pinyin: "Mǔ qīn jié nà tiān, wǒ sòng gěi mā ma yī shù xiān huā.", en: "On Mother's Day, I gave Mom a bouquet of fresh flowers." },
+                  { speaker: "妈妈", text: "这束鲜花让家里充满了温暖的香气。", pinyin: "Zhè shù xiān huā ràng jiā lǐ chōng mǎn le wēn nuǎn de xiāng qì.", en: "These fresh flowers fill our home with warm fragrance." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "草", pinyin: "cǎo", en: "grass", emoji: "🌿", imageUrl: "",
+            words: [
+              {
+                word: "草地", pinyin: "cǎo dì", en: "lawn / grassland",
+                dialogue: [
+                  { speaker: "小明", text: "周末我们在公园草地上铺上野餐垫吧。", pinyin: "Zhōu mò wǒ men zài gōng yuán cǎo dì shàng pū shàng yě cān diàn ba.", en: "Let's spread a picnic mat on the park lawn this weekend." },
+                  { speaker: "小红", text: "好呀，还要记得把垃圾带走，保护草地。", pinyin: "Hǎo ya, hái yào jì de bǎ lā jī dài zǒu, bǎo hù cǎo dì.", en: "Sure, and remember to take our trash to protect the lawn." }
+                ]
+              },
+              {
+                word: "小草", pinyin: "xiǎo cǎo", en: "little grass",
+                dialogue: [
+                  { speaker: "弟弟", text: "看！泥土里钻出了嫩绿的小草。", pinyin: "Kàn! Ní tǔ lǐ zuān chū le nèn lǜ de xiǎo cǎo.", en: "Look! Tender green grass is sprouting from the soil." },
+                  { speaker: "姐姐", text: "小草发芽了，说明春姑娘来了。", pinyin: "Xiǎo cǎo fā yá le, shuō míng chūn gū niang lái le.", en: "The grass is sprouting, which means spring has arrived." }
+                ]
+              },
+              {
+                word: "草莓", pinyin: "cǎo méi", en: "strawberry",
+                dialogue: [
+                  { speaker: "小红", text: "这篮红彤彤的草莓好诱人呀！", pinyin: "Zhè lán hóng tōng tōng de cǎo méi hǎo yòu rén ya!", en: "This basket of bright red strawberries looks so tempting!" },
+                  { speaker: "小明", text: "用清水洗干净就可以吃草莓啦。", pinyin: "Yòng qīng shuǐ xǐ gān jìng jiù kě yǐ chī cǎo méi la.", en: "Rinse them with clean water and we can eat the strawberries." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "茶", pinyin: "chá", en: "tea", emoji: "🍵", imageUrl: "",
+            words: [
+              {
+                word: "茶叶", pinyin: "chá yè", en: "tea leaves",
+                dialogue: [
+                  { speaker: "爷爷", text: "这是今年春天刚采摘的新茶叶。", pinyin: "Zhè shì jīn nián chūn tiān gāng cǎi zhāi de xīn chá yè.", en: "These are fresh tea leaves newly picked this spring." },
+                  { speaker: "小华", text: "闻一闻，茶叶有一股淡淡的清香。", pinyin: "Wén yī wén, chá yè yǒu yī gǔ dàn dàn de qīng xiāng.", en: "Take a sniff, the tea leaves have a light, fresh aroma." }
+                ]
+              },
+              {
+                word: "茶杯", pinyin: "chá bēi", en: "teacup",
+                dialogue: [
+                  { speaker: "妈妈", text: "小心拿稳茶杯，里面的茶还烫呢。", pinyin: "Xiǎo xīn ná wěn chá bēi, lǐ miàn de chá hái tàng ne.", en: "Hold the teacup steadily, the tea inside is still hot." },
+                  { speaker: "小明", text: "好的，我双手捧着茶杯端给爷爷。", pinyin: "Hǎo de, wǒ shuāng shǒu pěng zhe chá bēi duān gěi yé ye.", en: "Okay, I'll hold the teacup with both hands for Grandpa." }
+                ]
+              },
+              {
+                word: "绿茶", pinyin: "lǜ chá", en: "green tea",
+                dialogue: [
+                  { speaker: "客人", text: "请问您平时喜欢喝绿茶还是红茶？", pinyin: "Qǐng wèn nín píng shí xǐ huan hē lǜ chá hái shì hóng chá?", en: "Do you usually prefer green tea or black tea?" },
+                  { speaker: "爸爸", text: "夏天喝绿茶特别清爽解渴。", pinyin: "Xià tiān hē lǜ chá tè bié qīng shuǎng jiě kě.", en: "Drinking green tea in summer is especially refreshing." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "菜", pinyin: "cài", en: "vegetables / dish", emoji: "🥬", imageUrl: "",
+            words: [
+              {
+                word: "蔬菜", pinyin: "shū cài", en: "vegetables",
+                dialogue: [
+                  { speaker: "妈妈", text: "多吃新鲜蔬菜，身体才会更健康。", pinyin: "Duō chī xīn xiān shū cài, shēn tǐ cái huì gèng jiàn kāng.", en: "Eat more fresh vegetables to stay healthier." },
+                  { speaker: "弟弟", text: "我不挑食，青菜和胡萝卜我都吃！", pinyin: "Wǒ bù tiāo shí, qīng cài hé hú luó bo wǒ dōu chī!", en: "I'm not picky, I eat both greens and carrots!" }
+                ]
+              },
+              {
+                word: "青菜", pinyin: "qīng cài", en: "green vegetables",
+                dialogue: [
+                  { speaker: "奶奶", text: "菜园里种的青菜长得绿油油的。", pinyin: "Cài yuán lǐ zhòng de qīng cài zhǎng de lǜ yóu yóu de.", en: "The green vegetables in the garden are growing lush and green." },
+                  { speaker: "小红", text: "中午我们吃清炒青菜吧！", pinyin: "Zhōng wǔ wǒ men chī qīng chǎo qīng cài ba!", en: "Let's have stir-fried greens for lunch!" }
+                ]
+              },
+              {
+                word: "菜单", pinyin: "cài dān", en: "menu",
+                dialogue: [
+                  { speaker: "服务员", text: "您好，这是菜单，请问想点什么菜？", pinyin: "Nín hǎo, zhè shì cài dān, qǐng wèn xiǎng diǎn shén me cài?", en: "Hello, here is the menu, what would you like to order?" },
+                  { speaker: "爸爸", text: "谢谢，请给我们来一份鱼香肉丝和青菜。", pinyin: "Xiè xie, qǐng gěi wǒ men lái yī fèn yú xiāng ròu sī hé qīng cài.", en: "Thanks, please bring us shredded pork and green vegetables." }
+                ]
+              }
+            ]
+          },
+          {
+            hanzi: "苗", pinyin: "miáo", en: "seedling / sprout", emoji: "🌱", imageUrl: "",
+            words: [
+              {
+                word: "树苗", pinyin: "shù miáo", en: "sapling",
+                dialogue: [
+                  { speaker: "小明", text: "我们一起把这棵小树苗扶正吧。", pinyin: "Wǒ men yī qǐ bǎ zhè kē xiǎo shù miáo fú zhèng ba.", en: "Let's hold this little sapling straight together." },
+                  { speaker: "小华", text: "等它长大了，就能为大家遮风挡雨。", pinyin: "Děng tā zhǎng dà le, jiù néng wèi dà jiā zhē fēng dǎng yǔ.", en: "When it grows up, it will shelter everyone from wind and rain." }
+                ]
+              },
+              {
+                word: "禾苗", pinyin: "hé miáo", en: "rice seedlings",
+                dialogue: [
+                  { speaker: "老师", text: "春雨绵绵，田里的禾苗喝饱了水。", pinyin: "Chūn yǔ mián mián, tián lǐ de hé miáo hē bǎo le shuǐ.", en: "In the gentle spring rain, the seedlings in the field drank their fill." },
+                  { speaker: "小红", text: "它们一定会茁壮成长，迎来丰收！", pinyin: "Tā men yī dìng huì zhuó zhuàng chéng zhǎng, yíng lái fēng shōu!", en: "They will surely grow strong and bring a good harvest!" }
+                ]
+              },
+              {
+                word: "火苗", pinyin: "huǒ miáo", en: "flame",
+                dialogue: [
+                  { speaker: "妈妈", text: "生日蛋糕上的小火苗正在轻轻跳动。", pinyin: "Shēng rì dàn gāo shàng de xiǎo huǒ miáo zhèng zài qīng qīng tiào dòng.", en: "The little flames on the birthday cake are dancing gently." },
+                  { speaker: "弟弟", text: "许完愿望我就一口气吹灭火苗！", pinyin: "Xǔ wán yuàn wàng wǒ jiù yī kǒu qì chuī miè huǒ miáo!", en: "After making my wish I'll blow out the flames in one breath!" }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    };
+
     // Cloudflare Worker 一键部署参考代码（支持 words / image / sentence）
     const CF_WORKER_TEMPLATE = `export default {
   async fetch(request, env) {
@@ -1378,8 +2381,13 @@
     // =========================================================================
     // 2. 应用状态初始化
     // =========================================================================
+    let cardMode = "char"; // "char" (单字模式) | "radical" (偏旁部首模式)
     let currentCard = JSON.parse(JSON.stringify(PRESET_CARDS["日"]));
+    let currentRadicalCard = JSON.parse(JSON.stringify(PRESET_RADICALS["氵"]));
     let activeModalWordIndex = null;
+    let activeRadicalHanziIndex = null;
+    let activeRadicalWordIndex = 0;
+    let isReadingDialogue = false;
     let isSentenceHidden = false;
     let isReadingAll = false;
     let sidebarCollapsed = false;
@@ -1693,6 +2701,7 @@
       window.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           if (isEtymologyModalOpen) closeEtymologyModal();
+          else if (activeRadicalHanziIndex !== null) closeRadicalDetailModal();
           else if (activeModalWordIndex !== null) closeSentenceModal();
         }
       });
@@ -1735,10 +2744,52 @@
       if (activeModalWordIndex !== null) {
         renderSentenceModalContent(activeModalWordIndex);
       }
+      if (activeRadicalHanziIndex !== null) {
+        renderRadicalDetailModal();
+      }
       if (isEtymologyModalOpen && activeEtymologyData) {
         renderEtymologyTextFields();
       }
       showToast(isTraditional ? "已切换为「繁體中文」显示（朗读仍保持标准普通话）" : "已切换为「简体中文」显示", "info");
+    }
+
+    function setCardMode(mode) {
+      const nextMode = mode === "radical" ? "radical" : "char";
+      if (cardMode === nextMode) return;
+      cardMode = nextMode;
+
+      // 关闭可能打开的弹窗与朗读
+      if (activeModalWordIndex !== null) closeSentenceModal();
+      if (activeRadicalHanziIndex !== null) closeRadicalDetailModal();
+      if (isEtymologyModalOpen) closeEtymologyModal();
+      isReadingAll = false;
+      isReadingDialogue = false;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+      document.getElementById("btn-mode-char").classList.toggle("active", cardMode === "char");
+      document.getElementById("btn-mode-radical").classList.toggle("active", cardMode === "radical");
+
+      // 更新左侧输入区与提示文案
+      const isRad = cardMode === "radical";
+      const inputEl = document.getElementById("input-hanzi");
+      document.getElementById("input-label-text").textContent = isRad ? "输入偏旁部首或名称（如 扌、火、女字旁）" : "输入任意单个汉字";
+      document.getElementById("btn-generate-text").textContent = isRad ? "一键生成部首卡" : "一键生成字卡";
+      document.getElementById("preset-label-text").textContent = isRad
+        ? "内置离线偏旁部首（含 5 字 + 词组 + 对话，点击即用）："
+        : "内置离线示例字卡（含笔顺与例句，点击即用）：";
+      document.getElementById("sidebar-tip-text").innerHTML = isRad
+        ? '💡 <strong>部首教学提示：</strong>左侧显示偏旁部首及含义；点击右侧任意<strong>汉字卡片</strong>可弹出对应<strong>词组</strong>，再点击词组即可查看并朗读<strong>情景对话</strong>！'
+        : '💡 <strong>教学提示：</strong>点击左侧田字格可朗读并重播笔顺，点击<strong>「🦴 象形演变」</strong>可播放甲骨文象形演变动画；点击右侧词卡可弹出<strong>例句与场景配图</strong>。';
+
+      if (inputEl) {
+        inputEl.value = isRad ? currentRadicalCard.radical : currentCard.mainChar;
+        inputEl.placeholder = isRad ? "氵" : "日";
+      }
+
+      renderPresetButtons();
+      renderFlashcard(true);
+      renderEditorInputs();
+      showToast(isRad ? "已切换至「偏旁部首识字模式」：点击汉字学词组与对话" : "已切换至「每日一字单字模式」", "info");
     }
 
     function setHidePinyinMode(hide) {
@@ -1841,8 +2892,8 @@
       target.innerHTML = "";
       try {
         hanziWriterInstance = HanziWriter.create("hanzi-writer-target", singleChar, {
-          width: 210,
-          height: 210,
+          width: 226,
+          height: 226,
           padding: 8,
           strokeColor: "#2C2C2C",
           outlineColor: "#E5DDD0",
@@ -2344,6 +3395,22 @@
       if (!container) return;
       container.innerHTML = "";
 
+      if (cardMode === "radical") {
+        Object.keys(PRESET_RADICALS).forEach((rad) => {
+          const item = PRESET_RADICALS[rad];
+          const isActive = currentRadicalCard.radical === rad;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.onclick = () => selectRadicalPreset(rad);
+          btn.className = isActive
+            ? "px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-400 text-amber-800 text-xs font-bold shadow-xs transition cursor-pointer"
+            : "px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-amber-50/70 border border-[#E5DEC9] text-[#5C554B] text-xs font-medium transition cursor-pointer";
+          btn.textContent = `${rad} ${toDisplayText(item.radicalName)}`;
+          container.appendChild(btn);
+        });
+        return;
+      }
+
       Object.keys(PRESET_CARDS).forEach((char) => {
         const isActive = currentCard.mainChar === char;
         const btn = document.createElement("button");
@@ -2368,29 +3435,113 @@
       showToast(`已切换为内置示例字卡「${toDisplayText(char)}」`, "info");
     }
 
-    function renderFlashcard(reinitWriter = false) {
-      const dispTitle = toDisplayText(currentCard.title || "每日一字");
-      const dispMainChar = toDisplayText(currentCard.mainChar || "日");
+    function selectRadicalPreset(rad) {
+      if (!PRESET_RADICALS[rad]) return;
+      currentRadicalCard = JSON.parse(JSON.stringify(PRESET_RADICALS[rad]));
+      const inputEl = document.getElementById("input-hanzi");
+      if (inputEl) inputEl.value = rad;
+      renderPresetButtons();
+      renderFlashcard(true);
+      renderEditorInputs();
+      showToast(`已切换偏旁部首「${rad} · ${toDisplayText(currentRadicalCard.radicalName)}」`, "info");
+    }
 
+    function renderFlashcard(reinitWriter = false) {
       const titleEl = document.getElementById("card-title-display");
       const fallbackCharEl = document.getElementById("card-main-char-display");
       const pinyinEl = document.getElementById("card-main-pinyin-display");
+      const radicalBox = document.getElementById("card-radical-meaning-box");
+      const radicalCn = document.getElementById("card-radical-meaning-cn");
+      const radicalEn = document.getElementById("card-radical-meaning-en");
+      const strokeBar = document.getElementById("stroke-ctrl-bar");
+      const grid = document.getElementById("words-grid");
+
+      if (cardMode === "radical") {
+        const dispTitle = toDisplayText(currentRadicalCard.title || "每日一部");
+        const dispRadical = currentRadicalCard.radical || "氵";
+        const dispRadName = toDisplayText(currentRadicalCard.radicalName || "");
+
+        if (titleEl) titleEl.textContent = dispTitle;
+        if (fallbackCharEl) fallbackCharEl.textContent = dispRadical;
+        if (pinyinEl) {
+          pinyinEl.textContent = dispRadName
+            ? `${dispRadName}${currentRadicalCard.radicalPinyin ? " · " + currentRadicalCard.radicalPinyin : ""}`
+            : (currentRadicalCard.radicalPinyin || "");
+          pinyinEl.classList.remove("text-[42px]", "font-semibold");
+          pinyinEl.classList.add("text-[32px]", "font-bold");
+        }
+
+        // 偏旁部首直接展示清晰楷体大字，下方显示部首含义卡片
+        hanziWriterInstance = null;
+        currentWriterChar = dispRadical;
+        showFallbackChar();
+
+        if (radicalBox) radicalBox.classList.remove("hidden");
+        if (radicalCn) radicalCn.textContent = toDisplayText(currentRadicalCard.radicalMeaning || "");
+        if (radicalEn) radicalEn.textContent = currentRadicalCard.radicalMeaningEn || "";
+        if (strokeBar) strokeBar.classList.add("hidden");
+
+        if (!grid) return;
+        grid.innerHTML = "";
+
+        (currentRadicalCard.chars || []).slice(0, 5).forEach((item, idx) => {
+          const dispChar = toDisplayText(item.hanzi || "");
+          const isLongPinyin = (item.pinyin || "").length > 11;
+          const isLongEn = (item.en || "").length > 16;
+          const card = document.createElement("div");
+          card.id = `word-card-${idx}`;
+          card.className = "word-card";
+          card.onclick = () => openRadicalDetailModal(idx);
+          card.title = "点击查看该汉字的词组与情景对话";
+
+          const mediaHtml = item.imageUrl
+            ? `<img src="${escapeAttr(item.imageUrl)}" alt="${escapeAttr(dispChar)}" class="w-full h-full object-contain rounded-xl" />`
+            : `<span class="text-[64px] leading-none">${escapeHtml(item.emoji || "✨")}</span>`;
+
+          card.innerHTML = `
+            <button
+              type="button"
+              onclick="event.stopPropagation(); speakSingleWord(${idx})"
+              class="speaker-btn absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#FAF8F5] hover:bg-amber-100 text-amber-700 flex items-center justify-center text-sm transition cursor-pointer"
+              title="仅朗读该汉字"
+            >🔊</button>
+            <div class="word-img-box">${mediaHtml}</div>
+            <div class="word-pinyin ${isLongPinyin ? "long-pinyin" : ""}">${escapeHtml(item.pinyin || "")}</div>
+            <div class="word-hanzi radical-char">${escapeHtml(dispChar)}</div>
+            <div class="word-en ${isLongEn ? "long-en" : ""}">${item.en ? `(${escapeHtml(item.en)})` : ""}</div>
+            <div class="card-sentence-hint">💬 点击学词组与对话</div>
+          `;
+          grid.appendChild(card);
+        });
+        return;
+      }
+
+      // ===== 单字模式渲染 =====
+      const dispTitle = toDisplayText(currentCard.title || "每日一字");
+      const dispMainChar = toDisplayText(currentCard.mainChar || "日");
 
       if (titleEl) titleEl.textContent = dispTitle;
       if (fallbackCharEl) fallbackCharEl.textContent = dispMainChar;
-      if (pinyinEl) pinyinEl.textContent = currentCard.mainPinyin || "";
+      if (pinyinEl) {
+        pinyinEl.textContent = currentCard.mainPinyin || "";
+        pinyinEl.classList.remove("text-[32px]", "font-bold");
+        pinyinEl.classList.add("text-[42px]", "font-semibold");
+      }
+      if (radicalBox) radicalBox.classList.add("hidden");
+      if (strokeBar) strokeBar.classList.remove("hidden");
 
       if (reinitWriter || currentWriterChar !== dispMainChar) {
         initHanziWriter(dispMainChar, true);
       }
 
-      const grid = document.getElementById("words-grid");
       if (!grid) return;
       grid.innerHTML = "";
 
       (currentCard.words || []).slice(0, 5).forEach((w, idx) => {
         const dispWord = toDisplayText(w.hanzi || "");
-        const isLong = dispWord.length >= 3;
+        const lenClass = dispWord.length >= 4 ? "len-4" : (dispWord.length === 3 ? "len-3" : "");
+        const isLongPinyin = (w.pinyin || "").length > 11;
+        const isLongEn = (w.en || "").length > 16;
         const card = document.createElement("div");
         card.id = `word-card-${idx}`;
         card.className = "word-card";
@@ -2409,9 +3560,9 @@
             title="仅朗读该词组"
           >🔊</button>
           <div class="word-img-box">${mediaHtml}</div>
-          <div class="word-pinyin">${escapeHtml(w.pinyin || "")}</div>
-          <div class="word-hanzi ${isLong ? "long-word" : ""}">${escapeHtml(dispWord)}</div>
-          <div class="word-en">${w.en ? `(${escapeHtml(w.en)})` : ""}</div>
+          <div class="word-pinyin ${isLongPinyin ? "long-pinyin" : ""}">${escapeHtml(w.pinyin || "")}</div>
+          <div class="word-hanzi ${lenClass}">${escapeHtml(dispWord)}</div>
+          <div class="word-en ${isLongEn ? "long-en" : ""}">${w.en ? `(${escapeHtml(w.en)})` : ""}</div>
           <div class="card-sentence-hint">📖 点击学例句与看图</div>
         `;
         grid.appendChild(card);
@@ -2430,11 +3581,62 @@
       const titleInput = document.getElementById("edit-title");
       const charInput = document.getElementById("edit-main-char");
       const pinyinInput = document.getElementById("edit-main-pinyin");
+      const charLabel = document.getElementById("edit-main-char-label");
+      const pinyinLabel = document.getElementById("edit-main-pinyin-label");
+      const radWrap = document.getElementById("edit-radical-meaning-wrap");
+      const radMeaningInput = document.getElementById("edit-radical-meaning");
+      const radMeaningEnInput = document.getElementById("edit-radical-meaning-en");
+      const list = document.getElementById("editor-words-list");
+
+      if (cardMode === "radical") {
+        if (charLabel) charLabel.textContent = "偏旁部首";
+        if (pinyinLabel) pinyinLabel.textContent = "部首名称";
+        if (titleInput) titleInput.value = currentRadicalCard.title || "";
+        if (charInput) charInput.value = currentRadicalCard.radical || "";
+        if (pinyinInput) pinyinInput.value = currentRadicalCard.radicalName || "";
+        if (radWrap) radWrap.classList.remove("hidden");
+        if (radMeaningInput) radMeaningInput.value = currentRadicalCard.radicalMeaning || "";
+        if (radMeaningEnInput) radMeaningEnInput.value = currentRadicalCard.radicalMeaningEn || "";
+
+        if (!list) return;
+        list.innerHTML = "";
+        (currentRadicalCard.chars || []).slice(0, 5).forEach((item, idx) => {
+          const block = document.createElement("div");
+          block.className = "p-2.5 rounded-xl bg-[#FAF8F5] border border-[#EFECE6] space-y-2";
+          block.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-amber-800">汉字 ${idx + 1}</span>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="redrawSingleImage(${idx})"
+                  class="px-2 py-0.5 rounded-md bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[10px] font-semibold text-[#5C554B] hover:text-amber-700 transition cursor-pointer"
+                >🎨 重绘</button>
+                <label class="px-2 py-0.5 rounded-md bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[10px] font-semibold text-[#5C554B] hover:text-amber-700 transition cursor-pointer">
+                  📁 上传图
+                  <input type="file" accept="image/*" class="hidden" onchange="handleUploadImage(${idx}, this)" />
+                </label>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input type="text" value="${escapeAttr(item.hanzi || "")}" placeholder="汉字" oninput="updateWordField(${idx}, 'hanzi', this.value)" class="px-2 py-1 text-xs rounded-lg bg-white border border-[#E5DEC9] outline-none focus:border-amber-500 font-kaiti font-bold" />
+              <input type="text" value="${escapeAttr(item.pinyin || "")}" placeholder="拼音" oninput="updateWordField(${idx}, 'pinyin', this.value)" class="px-2 py-1 text-xs rounded-lg bg-white border border-[#E5DEC9] outline-none focus:border-amber-500" />
+              <input type="text" value="${escapeAttr(item.en || "")}" placeholder="英文注释" oninput="updateWordField(${idx}, 'en', this.value)" class="px-2 py-1 text-xs rounded-lg bg-white border border-[#E5DEC9] outline-none focus:border-amber-500" />
+              <input type="text" value="${escapeAttr(item.emoji || "")}" placeholder="Emoji" oninput="updateWordField(${idx}, 'emoji', this.value)" class="px-2 py-1 text-xs rounded-lg bg-white border border-[#E5DEC9] outline-none focus:border-amber-500" />
+            </div>
+          `;
+          list.appendChild(block);
+        });
+        return;
+      }
+
+      if (charLabel) charLabel.textContent = "中心主字";
+      if (pinyinLabel) pinyinLabel.textContent = "主字拼音";
+      if (radWrap) radWrap.classList.add("hidden");
       if (titleInput) titleInput.value = currentCard.title || "";
       if (charInput) charInput.value = currentCard.mainChar || "";
       if (pinyinInput) pinyinInput.value = currentCard.mainPinyin || "";
 
-      const list = document.getElementById("editor-words-list");
       if (!list) return;
       list.innerHTML = "";
 
@@ -2469,12 +3671,27 @@
     }
 
     function updateCardMeta(field, val) {
+      if (cardMode === "radical") {
+        if (field === "mainChar") currentRadicalCard.radical = val;
+        else if (field === "mainPinyin") currentRadicalCard.radicalName = val;
+        else currentRadicalCard[field] = val;
+        renderFlashcard(false);
+        if (field === "mainChar") renderPresetButtons();
+        return;
+      }
       currentCard[field] = val;
       renderFlashcard(field === "mainChar");
       if (field === "mainChar") renderPresetButtons();
     }
 
     function updateWordField(index, field, val) {
+      if (cardMode === "radical") {
+        if (!currentRadicalCard.chars[index]) return;
+        currentRadicalCard.chars[index][field] = val;
+        renderFlashcard(false);
+        if (activeRadicalHanziIndex === index) renderRadicalDetailModal();
+        return;
+      }
       if (!currentCard.words[index]) return;
       currentCard.words[index][field] = val;
       if (field === "sentence") {
@@ -2489,16 +3706,238 @@
 
     function handleUploadImage(index, input) {
       const file = input.files && input.files[0];
-      if (!file || !currentCard.words[index]) return;
+      const targetItem = cardMode === "radical" ? currentRadicalCard.chars[index] : currentCard.words[index];
+      if (!file || !targetItem) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        currentCard.words[index].imageUrl = e.target.result;
+        targetItem.imageUrl = e.target.result;
         renderFlashcard(false);
-        if (activeModalWordIndex === index) renderSentenceModalContent(index);
+        if (cardMode === "char" && activeModalWordIndex === index) renderSentenceModalContent(index);
+        if (cardMode === "radical" && activeRadicalHanziIndex === index) renderRadicalDetailModal();
         showToast("已替换本地配图！", "success");
       };
       reader.readAsDataURL(file);
       input.value = "";
+    }
+
+    // =========================================================================
+    // 7.5 偏旁部首：汉字 → 词组 → 情景对话 分层教学弹窗
+    // =========================================================================
+    function openRadicalDetailModal(hanziIdx) {
+      const item = currentRadicalCard.chars[hanziIdx];
+      if (!item) return;
+      activeRadicalHanziIndex = hanziIdx;
+      activeRadicalWordIndex = 0;
+      isReadingDialogue = false;
+
+      document.getElementById("radical-detail-modal").classList.remove("hidden");
+      renderRadicalDetailModal();
+      speakText(item.hanzi);
+    }
+
+    function closeRadicalDetailModal() {
+      activeRadicalHanziIndex = null;
+      isReadingDialogue = false;
+      document.getElementById("radical-detail-modal").classList.add("hidden");
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function switchRadicalModalHanzi(delta) {
+      if (activeRadicalHanziIndex === null) return;
+      const total = currentRadicalCard.chars.length;
+      if (!total) return;
+      const nextIdx = (activeRadicalHanziIndex + delta + total) % total;
+      openRadicalDetailModal(nextIdx);
+    }
+
+    function selectRadicalModalWord(wordIdx) {
+      if (activeRadicalHanziIndex === null) return;
+      const item = currentRadicalCard.chars[activeRadicalHanziIndex];
+      if (!item || !item.words || !item.words[wordIdx]) return;
+      activeRadicalWordIndex = wordIdx;
+      isReadingDialogue = false;
+      renderRadicalDetailModal();
+      speakText(item.words[wordIdx].word);
+    }
+
+    function renderRadicalDetailModal() {
+      if (activeRadicalHanziIndex === null) return;
+      const item = currentRadicalCard.chars[activeRadicalHanziIndex];
+      if (!item) return;
+
+      const dispChar = toDisplayText(item.hanzi || "");
+      const mediaEl = document.getElementById("rm-hanzi-media");
+      mediaEl.innerHTML = item.imageUrl
+        ? `<img src="${escapeAttr(item.imageUrl)}" alt="${escapeAttr(dispChar)}" class="w-full h-full object-contain p-1" />`
+        : `<span>${escapeHtml(item.emoji || "✨")}</span>`;
+
+      document.getElementById("rm-hanzi-pinyin").textContent = item.pinyin || "";
+      document.getElementById("rm-hanzi-char").textContent = dispChar;
+      document.getElementById("rm-hanzi-en").textContent = item.en ? `(${item.en})` : "";
+      document.getElementById("rm-radical-tag").textContent =
+        `偏旁「${currentRadicalCard.radical}」· ${toDisplayText(currentRadicalCard.radicalMeaning || "")}`;
+
+      // 渲染该汉字的词组按钮
+      const wordsContainer = document.getElementById("rm-words-list");
+      wordsContainer.innerHTML = "";
+      const words = item.words || [];
+      if (activeRadicalWordIndex >= words.length) activeRadicalWordIndex = 0;
+
+      words.forEach((w, idx) => {
+        const dispW = toDisplayText(w.word || "");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => selectRadicalModalWord(idx);
+        btn.className = `rm-word-chip ${idx === activeRadicalWordIndex ? "active" : ""}`;
+        btn.innerHTML = `
+          <div class="rm-word-pinyin text-[21px] text-[#524B44] font-medium leading-tight mb-0.5">${escapeHtml(w.pinyin || "")}</div>
+          <div class="font-kaiti text-[32px] font-bold text-[#1F1F1F] leading-tight">${escapeHtml(dispW)}</div>
+          <div class="text-[18px] text-[#635D56] mt-0.5">${escapeHtml(w.en || "")}</div>
+        `;
+        wordsContainer.appendChild(btn);
+      });
+
+      // 渲染选中词组对应的情景对话
+      renderRadicalDialogue(words[activeRadicalWordIndex]);
+    }
+
+    function renderRadicalDialogue(wordObj) {
+      const badge = document.getElementById("rm-dialogue-word-badge");
+      const linesEl = document.getElementById("rm-dialogue-lines");
+      if (!wordObj || !linesEl) return;
+
+      const dispWord = toDisplayText(wordObj.word || "");
+      if (badge) badge.textContent = dispWord;
+
+      linesEl.innerHTML = "";
+      const lines = wordObj.dialogue || [];
+      const avatars = ["🧒", "👧", "🧑", "👩‍🏫"];
+
+      lines.forEach((line, idx) => {
+        const dispText = toDisplayText(line.text || "");
+        const dispSpeaker = toDisplayText(line.speaker || (idx % 2 === 0 ? "A" : "B"));
+        const card = document.createElement("div");
+        card.id = `rm-dialogue-line-${idx}`;
+        card.className = "rm-dialogue-line flex items-start gap-3";
+        card.onclick = () => speakRadicalDialogueLine(idx);
+        card.title = "点击朗读这一句";
+
+        card.innerHTML = `
+          <div class="w-11 h-11 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl shrink-0 mt-0.5">
+            ${avatars[idx % avatars.length]}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-sm font-bold text-amber-800">${escapeHtml(dispSpeaker)}</span>
+              <span class="text-sm text-amber-600">🔊</span>
+            </div>
+            <div class="rm-dialogue-pinyin text-[21px] text-[#524B44] font-medium leading-snug mb-1">${escapeHtml(line.pinyin || "")}</div>
+            <div class="font-kaiti text-[32px] text-[#1F1F1F] leading-snug mb-1.5">${highlightTargetWord(dispText, dispWord)}</div>
+            <div class="text-[20px] text-[#635D56] leading-relaxed">${escapeHtml(line.en || "")}</div>
+          </div>
+        `;
+        linesEl.appendChild(card);
+      });
+    }
+
+    function speakRadicalModalHanzi() {
+      if (activeRadicalHanziIndex === null) return;
+      const item = currentRadicalCard.chars[activeRadicalHanziIndex];
+      if (item) speakText(item.hanzi);
+    }
+
+    function speakRadicalDialogueLine(lineIdx) {
+      if (activeRadicalHanziIndex === null) return;
+      const item = currentRadicalCard.chars[activeRadicalHanziIndex];
+      const w = item && item.words && item.words[activeRadicalWordIndex];
+      const line = w && w.dialogue && w.dialogue[lineIdx];
+      if (!line) return;
+
+      isReadingDialogue = false;
+      clearAllSpeakingHighlights();
+      const el = document.getElementById(`rm-dialogue-line-${lineIdx}`);
+      if (el) el.classList.add("speaking-active");
+      speakText(line.text, () => {
+        if (el) el.classList.remove("speaking-active");
+      });
+    }
+
+    async function speakRadicalDialogueAll() {
+      if (activeRadicalHanziIndex === null) return;
+      const item = currentRadicalCard.chars[activeRadicalHanziIndex];
+      const w = item && item.words && item.words[activeRadicalWordIndex];
+      const lines = (w && w.dialogue) || [];
+      if (!lines.length) return;
+
+      if (isReadingDialogue) {
+        isReadingDialogue = false;
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        clearAllSpeakingHighlights();
+        return;
+      }
+
+      isReadingDialogue = true;
+      for (let i = 0; i < lines.length; i++) {
+        if (!isReadingDialogue) break;
+        clearAllSpeakingHighlights();
+        const el = document.getElementById(`rm-dialogue-line-${i}`);
+        if (el) el.classList.add("speaking-active");
+        await new Promise((resolve) => speakText(lines[i].text, resolve));
+        await new Promise((r) => setTimeout(r, 320));
+      }
+      clearAllSpeakingHighlights();
+      isReadingDialogue = false;
+    }
+
+    async function regenerateRadicalDialogue() {
+      if (activeRadicalHanziIndex === null) return;
+      const item = currentRadicalCard.chars[activeRadicalHanziIndex];
+      const w = item && item.words && item.words[activeRadicalWordIndex];
+      if (!w) return;
+      if (!validateAiConfig()) return;
+
+      const btn = document.getElementById("btn-rm-ai-dialogue");
+      const label = document.getElementById("btn-rm-ai-dialogue-text");
+      btn.disabled = true;
+      label.textContent = "生成中...";
+
+      const prompt = `请为汉语词语「${w.word}」（英文：${w.en || ""}）创作一段自然、生动、适合课堂角色扮演的 2 句日常情景对话（两位说话人，如小明和小红，每句 10~18 字，至少有一句包含「${w.word}」）。
+严格只返回以下 JSON 格式：
+{
+  "dialogue": [
+    {"speaker":"小明","text":"中文句子1","pinyin":"带声调拼音","en":"English translation"},
+    {"speaker":"小红","text":"中文句子2","pinyin":"带声调拼音","en":"English translation"}
+  ]
+}`;
+
+      try {
+        let data;
+        if (aiEngine === "google") {
+          const raw = await callGoogleTextApi(prompt, true);
+          data = parseJsonSafely(raw);
+        } else {
+          const resp = await fetch(cfWorkerUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "sentence", word: w.word, oldSentence: prompt })
+          });
+          if (!resp.ok) throw new Error(`Worker 请求失败 (${resp.status})`);
+          data = await resp.json();
+        }
+
+        if (!data || !Array.isArray(data.dialogue) || data.dialogue.length === 0) {
+          throw new Error("AI 未返回有效对话");
+        }
+        w.dialogue = data.dialogue;
+        renderRadicalDialogue(w);
+        showToast(`已为「${toDisplayText(w.word)}」生成全新情景对话！`, "success");
+        speakRadicalDialogueAll();
+      } catch (err) {
+        showToast(`换对话失败：${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+        label.textContent = "AI 换一段对话";
+      }
     }
 
     // =========================================================================
@@ -2799,6 +4238,10 @@ Rules:
     }
 
     async function handleGenerateCard() {
+      if (cardMode === "radical") {
+        await handleGenerateRadicalCard();
+        return;
+      }
       const charInput = document.getElementById("input-hanzi").value.trim();
       const targetChar = charInput.charAt(0);
       if (!targetChar) {
@@ -2880,16 +4323,129 @@ Rules:
       }
     }
 
+    async function handleGenerateRadicalCard() {
+      const radInput = document.getElementById("input-hanzi").value.trim();
+      if (!radInput) {
+        showToast("请输入一个偏旁部首或名称（如 氵、扌、火、女字旁）", "warn");
+        return;
+      }
+
+      // 若未配置 AI 且输入的是内置偏旁，直接切换对应离线部首卡
+      if (!isAiConfigured() && PRESET_RADICALS[radInput.charAt(0)]) {
+        selectRadicalPreset(radInput.charAt(0));
+        return;
+      }
+      if (!validateAiConfig()) return;
+
+      setGenerateBtnLoading(true);
+      showToast(`正在使用 ${aiEngine === "google" ? "Google Gemini" : "Cloudflare"} 生成偏旁「${radInput}」字卡、词组与对话...`, "info");
+
+      const prompt = `你是一位专业的对外汉语与小学语文老师。用户输入了偏旁部首或部首名称：「${radInput}」。请为其生成 1 份完整的偏旁识字卡数据：
+1. 准确识别对应的标准偏旁部首符号（如输入“提手旁”则 radical 为“扌”，输入“火”则 radical 为“火”），并给出部首名称、拼音、中文核心含义与英文含义。
+2. 给出 5 个包含该偏旁的最常用、适合教学的汉字。
+3. 为每个汉字提供 3 个常用词组，且每个词组配一段自然生动、适合教学的 2 句日常情景对话（含拼音与英文）。
+严格只返回以下 JSON 格式（不要输出 Markdown 标记以外的多余文本）：
+{
+  "radical": "标准偏旁部首符号（1个字符，如 扌、氵、火、女）",
+  "radicalName": "偏旁名称（如提手旁、三点水）",
+  "radicalPinyin": "带声调拼音",
+  "radicalMeaning": "简洁中文含义（8~14字，如与手的动作有关）",
+  "radicalMeaningEn": "concise English meaning",
+  "chars": [
+    {
+      "hanzi": "单个汉字",
+      "pinyin": "带声调拼音",
+      "en": "concise English meaning",
+      "emoji": "1个贴切Emoji",
+      "imagePrompt": "simple English prompt for a cute watercolor children's book icon",
+      "words": [
+        {
+          "word": "词组",
+          "pinyin": "带声调拼音",
+          "en": "English meaning",
+          "dialogue": [
+            {"speaker":"小明","text":"中文句子1","pinyin":"带声调拼音","en":"English 1"},
+            {"speaker":"小红","text":"中文句子2","pinyin":"带声调拼音","en":"English 2"}
+          ]
+        }
+      ]
+    }
+  ]
+}`;
+
+      try {
+        let data;
+        if (aiEngine === "google") {
+          const raw = await callGoogleTextApi(prompt, true);
+          data = parseJsonSafely(raw);
+        } else {
+          const resp = await fetch(cfWorkerUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "words", char: radInput + "（请按以下JSON返回：" + prompt + "）" })
+          });
+          if (!resp.ok) throw new Error(`Worker 请求失败 (${resp.status})`);
+          data = await resp.json();
+        }
+
+        if (!data || !Array.isArray(data.chars) || data.chars.length === 0) {
+          throw new Error("AI 返回的部首字卡数据不完整");
+        }
+
+        const resolvedRadical = (data.radical || radInput).trim().charAt(0);
+        currentRadicalCard = {
+          title: currentRadicalCard.title || "每日一部",
+          radical: resolvedRadical,
+          radicalName: data.radicalName || radInput,
+          radicalPinyin: data.radicalPinyin || "",
+          radicalMeaning: data.radicalMeaning || `与「${resolvedRadical}」相关的汉字`,
+          radicalMeaningEn: data.radicalMeaningEn || "",
+          chars: data.chars.slice(0, 5).map((c) => ({
+            hanzi: (c.hanzi || resolvedRadical).charAt(0),
+            pinyin: c.pinyin || "",
+            en: c.en || "",
+            emoji: c.emoji || "✨",
+            imagePrompt: c.imagePrompt || c.en || c.hanzi,
+            imageUrl: "",
+            words: (Array.isArray(c.words) && c.words.length ? c.words : [{ word: c.hanzi, pinyin: c.pinyin, en: c.en, dialogue: [] }]).map((w) => ({
+              word: w.word || c.hanzi,
+              pinyin: w.pinyin || "",
+              en: w.en || "",
+              dialogue: Array.isArray(w.dialogue) && w.dialogue.length ? w.dialogue : [
+                { speaker: "老师", text: `今天我们来学习「${w.word || c.hanzi}」这个词。`, pinyin: "", en: `Today we learn the word "${w.word || c.hanzi}".` },
+                { speaker: "学生", text: `好的，我记住「${w.word || c.hanzi}」怎么用啦！`, pinyin: "", en: `Okay, I remember how to use "${w.word || c.hanzi}"!` }
+              ]
+            }))
+          }))
+        };
+
+        const inputEl = document.getElementById("input-hanzi");
+        if (inputEl) inputEl.value = resolvedRadical;
+        renderPresetButtons();
+        renderFlashcard(true);
+        renderEditorInputs();
+        showToast(`偏旁「${resolvedRadical} · ${toDisplayText(currentRadicalCard.radicalName)}」5 个汉字、词组与对话已生成，正在绘制配图...`, "success");
+
+        await Promise.allSettled(currentRadicalCard.chars.map((_, idx) => redrawSingleImage(idx, true)));
+        showToast(`偏旁「${resolvedRadical}」全部配图绘制完成！`, "success");
+      } catch (err) {
+        showToast(`部首字卡生成失败：${err.message}`, "error");
+      } finally {
+        setGenerateBtnLoading(false);
+      }
+    }
+
     async function redrawAllImages() {
       if (!validateAiConfig()) return;
       showToast("正在 AI 重绘全部 5 张配图...", "info");
-      await Promise.allSettled(currentCard.words.map((_, idx) => redrawSingleImage(idx, true)));
+      const list = cardMode === "radical" ? currentRadicalCard.chars : currentCard.words;
+      await Promise.allSettled(list.map((_, idx) => redrawSingleImage(idx, true)));
       showToast("全部配图重绘完成！", "success");
     }
 
     async function redrawSingleImage(index, silent = false) {
       if (!validateAiConfig()) return;
-      const w = currentCard.words[index];
+      const w = cardMode === "radical" ? currentRadicalCard.chars[index] : currentCard.words[index];
       if (!w) return;
       if (!silent) showToast(`正在重绘「${w.hanzi}」配图...`, "info");
 
@@ -2925,7 +4481,8 @@ Rules:
         }
 
         renderFlashcard(false);
-        if (activeModalWordIndex === index) renderSentenceModalContent(index);
+        if (cardMode === "char" && activeModalWordIndex === index) renderSentenceModalContent(index);
+        if (cardMode === "radical" && activeRadicalHanziIndex === index) renderRadicalDetailModal();
         if (!silent) showToast(`「${toDisplayText(w.hanzi)}」配图已更新！`, "success");
       } catch (err) {
         if (!silent) showToast(`「${toDisplayText(w.hanzi)}」配图失败：${err.message}`, "error");
@@ -3015,7 +4572,10 @@ Rules:
         });
 
         const link = document.createElement("a");
-        link.download = `每日一字_${toDisplayText(currentCard.mainChar || "字卡")}${hidePinyin ? "_无拼音" : ""}.png`;
+        const exportSubject = cardMode === "radical"
+          ? `每日一部_${currentRadicalCard.radical || "部首"}`
+          : `每日一字_${toDisplayText(currentCard.mainChar || "字卡")}`;
+        link.download = `${exportSubject}${hidePinyin ? "_无拼音" : ""}.png`;
         link.href = rendered.toDataURL("image/png");
         link.click();
         showToast("高清 PNG 已开始下载！", "success");
@@ -3059,7 +4619,10 @@ Rules:
       clearAllSpeakingHighlights();
       const el = document.getElementById("main-char-card");
       el.classList.add("speaking-active");
-      speakText(currentCard.mainChar, () => el.classList.remove("speaking-active"));
+      const textToRead = cardMode === "radical"
+        ? `${currentRadicalCard.radicalName || currentRadicalCard.radical}，${currentRadicalCard.radicalMeaning || ""}`
+        : currentCard.mainChar;
+      speakText(textToRead, () => el.classList.remove("speaking-active"));
     }
 
     function speakSingleWord(index) {
@@ -3067,7 +4630,9 @@ Rules:
       clearAllSpeakingHighlights();
       const el = document.getElementById(`word-card-${index}`);
       if (el) el.classList.add("speaking-active");
-      speakText(currentCard.words[index].hanzi, () => {
+      const target = cardMode === "radical" ? currentRadicalCard.chars[index] : currentCard.words[index];
+      if (!target) return;
+      speakText(target.hanzi, () => {
         if (el) el.classList.remove("speaking-active");
       });
     }
@@ -3080,10 +4645,15 @@ Rules:
         return;
       }
       isReadingAll = true;
-      const items = [
-        { text: currentCard.mainChar, elId: "main-char-card" },
-        ...currentCard.words.map((w, idx) => ({ text: w.hanzi, elId: `word-card-${idx}` }))
-      ];
+      const items = cardMode === "radical"
+        ? [
+            { text: `${currentRadicalCard.radicalName || currentRadicalCard.radical}，${currentRadicalCard.radicalMeaning || ""}`, elId: "main-char-card" },
+            ...currentRadicalCard.chars.map((c, idx) => ({ text: c.hanzi, elId: `word-card-${idx}` }))
+          ]
+        : [
+            { text: currentCard.mainChar, elId: "main-char-card" },
+            ...currentCard.words.map((w, idx) => ({ text: w.hanzi, elId: `word-card-${idx}` }))
+          ];
 
       for (const item of items) {
         if (!isReadingAll) break;
@@ -3104,7 +4674,7 @@ Rules:
       const btn = document.getElementById("btn-generate");
       const text = document.getElementById("btn-generate-text");
       btn.disabled = loading;
-      text.textContent = loading ? "正在生成..." : "一键生成字卡";
+      text.textContent = loading ? "正在生成..." : (cardMode === "radical" ? "一键生成部首卡" : "一键生成字卡");
     }
 
     function parseJsonSafely(text) {
