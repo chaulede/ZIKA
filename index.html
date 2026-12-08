@@ -3205,7 +3205,7 @@
         if (panels[k]) panels[k].classList.toggle("hidden", !isAct);
       });
 
-      if (badge) badge.textContent = shared ? "白板 Gemini" : aiEngineNames[aiEngine];
+      if (badge) badge.textContent = shared ? "白板配置" : aiEngineNames[aiEngine];
       const sharedTab = document.getElementById("tab-engine-board");
       sharedTab.hidden = !boardAi;
       sharedTab.classList.toggle("bg-emerald-100", shared);
@@ -4696,10 +4696,11 @@
     ]);
     const boardAiMessages = {
       disconnected: "请返回白板，重新打开字卡。",
-      "select-google": "请在白板选择 Gemini 3.5 Flash-Lite 或 Gemini 3.8 Flash。",
-      "missing-key": "请在白板的 AI 设置里填写 Google AI Studio 免费层项目的 Key。",
+      "select-model": "请在白板的 AI 设置里选择一个模型。",
+      "select-google": "当前白板版本仅支持 Gemini 联动，请刷新白板以使用全部模型。",
+      "missing-key": "请在白板的 AI 设置里填写所选模型的 API Key。",
       "confirm-free": "仅使用免费层项目。请在 Google AI Studio 核对该 Key 所属项目显示 Free Tier。",
-      ready: "直接使用白板配置。字卡和绘本风 SVG 配图使用同一个模型。"
+      ready: "字卡和 SVG 配图使用白板当前的模型。额度和费用由服务商和 Key 决定。"
     };
     let boardAi = window.parent !== window && new URLSearchParams(location.search).has("jwb-ai")
       ? { state: "disconnected", port: null }
@@ -4763,7 +4764,7 @@
         const id = ++boardAiRequestId;
         const timer = setTimeout(() => {
           boardAiPending.delete(id);
-          reject(new Error("白板 Gemini 响应超时，请稍后重试。"));
+          reject(new Error("白板 AI 响应超时，请稍后重试。"));
         }, 120000);
         boardAiPending.set(id, { resolve, reject, timer });
         boardAi.port.postMessage({ type: "generate", id, prompt });
