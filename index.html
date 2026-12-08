@@ -660,6 +660,12 @@
               </div>
             </div>
 
+            <div id="board-ai-status" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900" tabindex="-1" hidden>
+              <p id="board-ai-description" role="status"></p>
+              <button type="button" id="btn-confirm-board-free-ai" onclick="confirmBoardFreeAi()"
+                class="mt-2 px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-semibold cursor-pointer" hidden>确认使用免费层 Key</button>
+            </div>
+            <div id="standalone-ai-settings" class="space-y-3">
             <!-- 三引擎切换 -->
             <div class="grid grid-cols-3 gap-1 bg-[#F5F1E8] p-1 rounded-xl border border-[#E5DEC9]">
               <button
@@ -838,6 +844,7 @@
                   </button>
                 </div>
               </details>
+            </div>
             </div>
           </div>
 
@@ -2946,6 +2953,7 @@
       if (dsPresetSel) dsPresetSel.value = dsPreset;
       checkGoogleKeyWarning(googleApiKey);
       setAiEngine(aiEngine, true);
+      if (boardAi) updateBoardAiUi();
 
       // 渲染初始预设与画布
       renderPresetButtons();
@@ -3199,6 +3207,7 @@
     }
 
     function isAiConfigured() {
+      if (boardAi) return boardAi.state === "ready";
       if (aiEngine === "google") return googleApiKey.trim().length > 10;
       if (aiEngine === "deepseek") return dsApiKey.trim().length > 6 && dsApiUrl.trim().startsWith("http");
       return cfWorkerUrl.trim().startsWith("http");
@@ -3234,7 +3243,7 @@
 
     async function testAiConnection() {
       if (!isAiConfigured()) {
-        showToast("请先填写当前引擎的 API Key 或接口地址", "warn");
+        showToast(boardAi ? boardAiMessages[boardAi.state] : "请先填写当前引擎的 API Key 或接口地址", "warn");
         return;
       }
       const btn = document.getElementById("btn-test-ai");
@@ -4659,6 +4668,90 @@
     // =========================================================================
     // 9. AI 接口封装（DeepSeek 通用 + Google Gemini + Cloudflare）
     // =========================================================================
+    // 仅接受白板在字卡窗口打开时建立的连接，Key 由白板持有。
+    const jwbParentOrigins = new Set([
+      "https://chaulede.github.io",
+      "https://jwb.zhoulidi4089.workers.dev",
+      "https://jwb-classroom.zhoulidi4089.workers.dev",
+      "https://jwb-wiv4j1th.edgeone.cool"
+    ]);
+    const boardAiMessages = {
+      disconnected: "请返回白板，重新打开字卡。",
+      "select-google": "请在白板选择 Gemini 3.5 Flash-Lite 或 Gemini 3.8 Flash。",
+      "missing-key": "请在白板的 AI 设置里填写 Google AI Studio 免费层项目的 Key。",
+      "confirm-free": "仅使用免费层项目。请在 Google AI Studio 核对该 Key 所属项目显示 Free Tier。",
+      ready: "直接使用白板配置。字卡和绘本风 SVG 配图使用同一个模型。"
+    };
+    let boardAi = window.parent !== window && new URLSearchParams(location.search).has("jwb-ai")
+      ? { state: "disconnected", port: null }
+      : null;
+    let boardAiRequestId = 0;
+    const boardAiPending = new Map();
+
+    function updateBoardAiUi() {
+      const status = document.getElementById("board-ai-status");
+      const confirmButton = document.getElementById("btn-confirm-board-free-ai");
+      status.hidden = false;
+      document.getElementById("standalone-ai-settings").hidden = true;
+      document.getElementById("ai-engine-badge").textContent = "白板 Gemini";
+      const model = boardAi.model ? boardAi.model + "。 " : "";
+      document.getElementById("board-ai-description").textContent = model + boardAiMessages[boardAi.state];
+      confirmButton.hidden = boardAi.state !== "confirm-free";
+      document.getElementById("btn-test-ai").disabled = boardAi.state !== "ready";
+    }
+
+    function disconnectBoardAi() {
+      for (const request of boardAiPending.values()) {
+        clearTimeout(request.timer);
+        request.reject(new Error("白板字卡窗口已关闭或重新连接，请重试。"));
+      }
+      boardAiPending.clear();
+      boardAi?.port?.close();
+    }
+
+    window.addEventListener("message", event => {
+      const data = event.data;
+      if (window.parent === window || event.source !== window.parent || !jwbParentOrigins.has(event.origin)) return;
+      if (data?.type !== "jwb-zika-ai-v1" || !event.ports[0] || !Object.hasOwn(boardAiMessages, data.state)) return;
+      disconnectBoardAi();
+      const port = event.ports[0];
+      boardAi = { port, state: data.state, model: data.model };
+      port.onmessage = ({ data: message }) => {
+        if (boardAi.port !== port || !message) return;
+        if (message.type === "status" && Object.hasOwn(boardAiMessages, message.state)) {
+          boardAi.state = message.state;
+          boardAi.model = message.model;
+          if (message.state === "disconnected") disconnectBoardAi();
+          updateBoardAiUi();
+        } else if (message.type === "result") {
+          const request = boardAiPending.get(message.id);
+          if (!request) return;
+          boardAiPending.delete(message.id);
+          clearTimeout(request.timer);
+          if (typeof message.text === "string") request.resolve(message.text);
+          else request.reject(new Error(message.error || "白板未返回 AI 内容。"));
+        }
+      };
+      updateBoardAiUi();
+    });
+
+    function confirmBoardFreeAi() {
+      if (boardAi?.state === "confirm-free") boardAi.port.postMessage({ type: "confirm-free" });
+    }
+
+    function requestBoardAiText(prompt) {
+      if (boardAi.state !== "ready") return Promise.reject(new Error(boardAiMessages[boardAi.state]));
+      return new Promise((resolve, reject) => {
+        const id = ++boardAiRequestId;
+        const timer = setTimeout(() => {
+          boardAiPending.delete(id);
+          reject(new Error("白板 Gemini 响应超时，请稍后重试。"));
+        }, 120000);
+        boardAiPending.set(id, { resolve, reject, timer });
+        boardAi.port.postMessage({ type: "generate", id, prompt });
+      });
+    }
+
     function formatFetchError(err, engineName) {
       const msg = (err && err.message) ? err.message : String(err || "网络请求失败");
       if (/failed to fetch|networkerror|load failed/i.test(msg)) {
@@ -4671,6 +4764,7 @@
     }
 
     async function callAiText(prompt) {
+      if (boardAi) return requestBoardAiText(prompt);
       if (aiEngine === "deepseek") {
         if (!dsApiKey) throw new Error("请先在左侧输入 DeepSeek / 通用 API Key");
         if (!dsApiUrl || !dsApiUrl.startsWith("http")) throw new Error("请填写有效的接口地址 (Endpoint URL)");
@@ -4913,7 +5007,7 @@
 
       try {
         let resultUrl = "";
-        if (aiEngine === "deepseek") {
+        if (boardAi || aiEngine === "deepseek") {
           resultUrl = await generateCuteSvgIllustration(concept, aspect);
         } else if (aiEngine === "google") {
           if (googleImgMode === "native") {
@@ -4991,7 +5085,7 @@
       }
 
       if (!isAiConfigured()) {
-        showToast("请先在左上角配置免费的 Google Key 或 Cloudflare 接口", "warn");
+        showToast(boardAi ? boardAiMessages[boardAi.state] : "请先在左上角配置免费的 Google Key 或 Cloudflare 接口", "warn");
         if (isSidebarCollapsed) toggleSidebar();
         return;
       }
@@ -5369,7 +5463,7 @@ ${scriptConstraint}
       closeSentenceModal();
       if (isSidebarCollapsed) toggleSidebar();
       setTimeout(() => {
-        const inp = aiEngine === "google"
+        const inp = boardAi ? document.getElementById("board-ai-status") : aiEngine === "google"
           ? document.getElementById("input-google-key")
           : aiEngine === "deepseek"
             ? document.getElementById("input-ds-key")
@@ -5391,7 +5485,7 @@ ${scriptConstraint}
     async function regenerateModalSentence() {
       if (activeModalWordIndex === null) return;
       if (!isAiConfigured()) {
-        showToast("请先配置免费的 Google Key 或 Cloudflare 接口", "warn");
+        showToast(boardAi ? boardAiMessages[boardAi.state] : "请先配置免费的 Google Key 或 Cloudflare 接口", "warn");
         return;
       }
       const idx = activeModalWordIndex;
@@ -5471,7 +5565,7 @@ ${scriptConstraint}
       closeEtymologyModal();
       if (isSidebarCollapsed) toggleSidebar();
       setTimeout(() => {
-        const inp = aiEngine === "google"
+        const inp = boardAi ? document.getElementById("board-ai-status") : aiEngine === "google"
           ? document.getElementById("input-google-key")
           : aiEngine === "deepseek"
             ? document.getElementById("input-ds-key")
@@ -5863,7 +5957,7 @@ ${scriptConstraint}
     async function regenerateRadicalDialogue() {
       if (activeRadicalHanziIndex === null) return;
       if (!isAiConfigured()) {
-        showToast("请先配置免费的 Google Key 或 Cloudflare 接口", "warn");
+        showToast(boardAi ? boardAiMessages[boardAi.state] : "请先配置免费的 Google Key 或 Cloudflare 接口", "warn");
         return;
       }
       const item = currentRadicalCard.chars[activeRadicalHanziIndex];
@@ -8059,7 +8153,7 @@ ${scriptConstraint}
         return;
       }
       if (!isAiConfigured()) {
-        showToast("请先在左上角配置免费的 Google Key 或 Cloudflare 接口", "warn");
+        showToast(boardAi ? boardAiMessages[boardAi.state] : "请先在左上角配置免费的 Google Key 或 Cloudflare 接口", "warn");
         if (isSidebarCollapsed) toggleSidebar();
         return;
       }
