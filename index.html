@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     * {
@@ -110,7 +111,19 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      touch-action: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .tian-zi-ge.quizzing-active {
+      cursor: crosshair;
+      border-color: #059669;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22), 0 10px 24px rgba(5, 150, 105, 0.14);
+    }
+    .tian-zi-ge.quizzing-active:hover {
+      transform: none;
+    }
+    #hanzi-writer-target, #hanzi-writer-target svg {
+      touch-action: none;
     }
     .tian-zi-ge:hover {
       transform: translateY(-2px);
@@ -969,6 +982,7 @@
                 </button>
                 <button
                   type="button"
+                  id="btn-quiz-stroke"
                   onclick="startHanziQuiz()"
                   class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-xs font-bold text-[#5C554B] hover:text-amber-800 transition cursor-pointer"
                 >
@@ -1028,6 +1042,7 @@
                 </button>
                 <button
                   type="button"
+                  id="btn-quiz-stroke-radical"
                   onclick="startHanziQuiz()"
                   class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-xs font-bold text-[#5C554B] hover:text-amber-800 transition cursor-pointer"
                 >
@@ -2085,11 +2100,11 @@
         noteCn: "日字旁：多与太阳、时间、光亮有关",
         noteEn: "sun radical: related to sun, time & light",
         words: [
-          { hanzi: "日出", pinyin: "rì chū", en: "sunrise", img: "🌅", sentence: "我们早起去海边看美丽的日出。", sentencePinyin: "Wǒ men zǎo qǐ qù hǎi biān kàn měi lì de rì chū.", sentenceEn: "We got up early to watch the beautiful sunrise by the sea.", sentenceImg: "" },
-          { hanzi: "日历", pinyin: "rì lì", en: "calendar", img: "📅", sentence: "我在桌上的日历里圈出了生日。", sentencePinyin: "Wǒ zài zhuō shàng de rì lì lǐ quān chū le shēng rì.", sentenceEn: "I circled my birthday on the desk calendar.", sentenceImg: "" },
-          { hanzi: "日用品", pinyin: "rì yòng pǐn", en: "daily necessities", img: "🧴", sentence: "妈妈去超市买了很多牙刷和毛巾等日用品。", sentencePinyin: "Mā ma qù chāo shì mǎi le hěn duō yá shuā hé máo jīn děng rì yòng pǐn.", sentenceEn: "Mom went to the supermarket to buy daily necessities like toothbrushes and towels.", sentenceImg: "" },
-          { hanzi: "日记", pinyin: "rì jì", en: "diary", img: "📓", sentence: "每天睡觉前，我都会写一篇简短的日记。", sentencePinyin: "Měi tiān shuì jiào qián, wǒ dōu huì xiě yì piān jiǎn duǎn de rì jì.", sentenceEn: "Every night before going to bed, I write a short diary entry.", sentenceImg: "" },
-          { hanzi: "日常", pinyin: "rì cháng", en: "daily life", img: "☕", sentence: "运动和阅读已经成为他日常生活的一部分。", sentencePinyin: "Yùn dòng hé yuè dú yǐ jīng chéng wéi tā rì cháng shēng huó de yí bù fen.", sentenceEn: "Exercise and reading have become part of his daily life.", sentenceImg: "" }
+          { hanzi: "日出", pinyin: "rì chū", en: "sunrise", img: "🌅", sentence: "我们在海边看日出。", sentencePinyin: "Wǒ men zài hǎi biān kàn rì chū.", sentenceEn: "We watch the sunrise by the sea.", sentenceImg: "" },
+          { hanzi: "日历", pinyin: "rì lì", en: "calendar", img: "📅", sentence: "桌子上有一本新日历。", sentencePinyin: "Zhuō zi shàng yǒu yì běn xīn rì lì.", sentenceEn: "There is a new calendar on the desk.", sentenceImg: "" },
+          { hanzi: "日用品", pinyin: "rì yòng pǐn", en: "daily necessities", img: "🧴", sentence: "妈妈去超市买日用品。", sentencePinyin: "Mā ma qù chāo shì mǎi rì yòng pǐn.", sentenceEn: "Mom goes to the supermarket to buy daily necessities.", sentenceImg: "" },
+          { hanzi: "日记", pinyin: "rì jì", en: "diary", img: "📓", sentence: "我每天晚上写日记。", sentencePinyin: "Wǒ měi tiān wǎn shang xiě rì jì.", sentenceEn: "I write a diary every evening.", sentenceImg: "" },
+          { hanzi: "日常", pinyin: "rì cháng", en: "daily life", img: "☕", sentence: "跑步是我的日常运动。", sentencePinyin: "Pǎo bù shì wǒ de rì cháng yùn dòng.", sentenceEn: "Running is my daily exercise.", sentenceImg: "" }
         ]
       },
       "水": {
@@ -2099,11 +2114,11 @@
         noteCn: "水字部：多与河流、液体、水利有关",
         noteEn: "water radical: related to rivers & liquids",
         words: [
-          { hanzi: "喝水", pinyin: "hē shuǐ", en: "drink water", img: "🥤", sentence: "天气很热，下课后记得多喝水。", sentencePinyin: "Tiān qì hěn rè, xià kè hòu jì de duō hē shuǐ.", sentenceEn: "It is very hot; remember to drink plenty of water after class.", sentenceImg: "" },
-          { hanzi: "水果", pinyin: "shuǐ guǒ", en: "fruit", img: "🍎", sentence: "盘子里有苹果、香蕉和西瓜等新鲜水果。", sentencePinyin: "Pán zi lǐ yǒu píng guǒ, xiāng jiāo hé xī guā děng xīn xiān shuǐ guǒ.", sentenceEn: "There are fresh fruits like apples, bananas, and watermelon on the plate.", sentenceImg: "" },
-          { hanzi: "水杯", pinyin: "shuǐ bēi", en: "water cup", img: "🥛", sentence: "这个蓝色的水杯是我新买的。", sentencePinyin: "Zhè ge lán sè de shuǐ bēi shì wǒ xīn mǎi de.", sentenceEn: "This blue water cup is newly bought by me.", sentenceImg: "" },
-          { hanzi: "山水", pinyin: "shān shuǐ", en: "landscape", img: "🏞️", sentence: "桂林的山水风景像画一样美丽。", sentencePinyin: "Guì lín de shān shuǐ fēng jǐng xiàng huà yí yàng měi lì.", sentenceEn: "The landscape of Guilin is as beautiful as a painting.", sentenceImg: "" },
-          { hanzi: "雨水", pinyin: "yǔ shuǐ", en: "rainwater", img: "🌧️", sentence: "春天的雨水让小草变得绿油油的。", sentencePinyin: "Chūn tiān de yǔ shuǐ ràng xiǎo cǎo biàn de lǜ yóu yóu de.", sentenceEn: "Spring rainwater turns the little grass lush and green.", sentenceImg: "" }
+          { hanzi: "喝水", pinyin: "hē shuǐ", en: "drink water", img: "🥤", sentence: "小朋友每天都要多喝水。", sentencePinyin: "Xiǎo péng you měi tiān dōu yào duō hē shuǐ.", sentenceEn: "Children should drink plenty of water every day.", sentenceImg: "" },
+          { hanzi: "水果", pinyin: "shuǐ guǒ", en: "fruit", img: "🍎", sentence: "我爱吃新鲜的水果。", sentencePinyin: "Wǒ ài chī xīn xiān de shuǐ guǒ.", sentenceEn: "I love eating fresh fruit.", sentenceImg: "" },
+          { hanzi: "水杯", pinyin: "shuǐ bēi", en: "water cup", img: "🥛", sentence: "桌子上有一个蓝水杯。", sentencePinyin: "Zhuō zi shàng yǒu yí ge lán shuǐ bēi.", sentenceEn: "There is a blue water cup on the desk.", sentenceImg: "" },
+          { hanzi: "山水", pinyin: "shān shuǐ", en: "landscape", img: "🏞️", sentence: "桂林的山水非常美丽。", sentencePinyin: "Guì lín de shān shuǐ fēi cháng měi lì.", sentenceEn: "The landscape of Guilin is very beautiful.", sentenceImg: "" },
+          { hanzi: "雨水", pinyin: "yǔ shuǐ", en: "rainwater", img: "🌧️", sentence: "春天的雨水落下来了。", sentencePinyin: "Chūn tiān de yǔ shuǐ luò xià lái le.", sentenceEn: "Spring rainwater is falling down.", sentenceImg: "" }
         ]
       },
       "木": {
@@ -2113,11 +2128,11 @@
         noteCn: "木字旁：多与树木、植物、木制品有关",
         noteEn: "wood radical: related to trees & wooden items",
         words: [
-          { hanzi: "树木", pinyin: "shù mù", en: "trees", img: "🌳", sentence: "公园里种着许多高大的树木。", sentencePinyin: "Gōng yuán lǐ zhòng zhe xǔ duō gāo dà de shù mù.", sentenceEn: "Many tall trees are planted in the park.", sentenceImg: "" },
-          { hanzi: "木头", pinyin: "mù tou", en: "wood", img: "🪵", sentence: "爷爷用木头做了一张结实的小椅子。", sentencePinyin: "Yé ye yòng mù tou zuò le yì zhāng jiē shi de xiǎo yǐ zi.", sentenceEn: "Grandpa made a sturdy little chair out of wood.", sentenceImg: "" },
-          { hanzi: "积木", pinyin: "jī mù", en: "building blocks", img: "🧱", sentence: "弟弟喜欢在地板上搭彩色积木。", sentencePinyin: "Dì di xǐ huan zài dì bǎn shàng dā cǎi sè jī mù.", sentenceEn: "My younger brother likes building colorful blocks on the floor.", sentenceImg: "" },
-          { hanzi: "木马", pinyin: "mù mǎ", en: "rocking horse", img: "🎠", sentence: "游乐园里的旋转木马真好玩。", sentencePinyin: "Yóu lè yuán lǐ de xuán zhuǎn mù mǎ zhēn hǎo wán.", sentenceEn: "The merry-go-round in the amusement park is so much fun.", sentenceImg: "" },
-          { hanzi: "木桥", pinyin: "mù qiáo", en: "wooden bridge", img: "🌉", sentence: "小河上面有一座弯弯的木桥。", sentencePinyin: "Xiǎo hé shàng miàn yǒu yí zuò wān wān de mù qiáo.", sentenceEn: "There is a curved wooden bridge over the small river.", sentenceImg: "" }
+          { hanzi: "树木", pinyin: "shù mù", en: "trees", img: "🌳", sentence: "公园里有很多树木。", sentencePinyin: "Gōng yuán lǐ yǒu hěn duō shù mù.", sentenceEn: "There are many trees in the park.", sentenceImg: "" },
+          { hanzi: "木头", pinyin: "mù tou", en: "wood", img: "🪵", sentence: "爷爷用木头做小椅子。", sentencePinyin: "Yé ye yòng mù tou zuò xiǎo yǐ zi.", sentenceEn: "Grandpa makes a small chair out of wood.", sentenceImg: "" },
+          { hanzi: "积木", pinyin: "jī mù", en: "building blocks", img: "🧱", sentence: "弟弟喜欢玩彩色积木。", sentencePinyin: "Dì di xǐ huan wán cǎi sè jī mù.", sentenceEn: "My little brother likes playing with colorful blocks.", sentenceImg: "" },
+          { hanzi: "木马", pinyin: "mù mǎ", en: "rocking horse", img: "🎠", sentence: "这个小木马真好玩。", sentencePinyin: "Zhè ge xiǎo mù mǎ zhēn hǎo wán.", sentenceEn: "This little rocking horse is really fun.", sentenceImg: "" },
+          { hanzi: "木桥", pinyin: "mù qiáo", en: "wooden bridge", img: "🌉", sentence: "小河上有一座木桥。", sentencePinyin: "Xiǎo hé shàng yǒu yí zuò mù qiáo.", sentenceEn: "There is a wooden bridge over the small river.", sentenceImg: "" }
         ]
       },
       "心": {
@@ -2127,11 +2142,11 @@
         noteCn: "心字底：多与心理活动、情感、思考有关",
         noteEn: "heart radical: related to feelings & thoughts",
         words: [
-          { hanzi: "开心", pinyin: "kāi xīn", en: "happy", img: "😄", sentence: "收到好朋友的礼物，我心里非常开心。", sentencePinyin: "Shōu dào hǎo péng you de lǐ wù, wǒ xīn lǐ fēi cháng kāi xīn.", sentenceEn: "Receiving a gift from my good friend made me very happy.", sentenceImg: "" },
-          { hanzi: "关心", pinyin: "guān xīn", en: "care for", img: "🤗", sentence: "老师和同学都很关心生病的小明。", sentencePinyin: "Lǎo shī hé tóng xué dōu hěn guān xīn shēng bìng de Xiǎo Míng.", sentenceEn: "Both the teacher and classmates care a lot about sick Xiao Ming.", sentenceImg: "" },
-          { hanzi: "小心", pinyin: "xiǎo xīn", en: "be careful", img: "⚠️", sentence: "下雨天路很滑，走路一定要小心。", sentencePinyin: "Xià yǔ tiān lù hěn huá, zǒu lù yí dìng yào xiǎo xīn.", sentenceEn: "The road is slippery on rainy days; be sure to walk carefully.", sentenceImg: "" },
-          { hanzi: "爱心", pinyin: "ài xīn", en: "loving heart", img: "❤️", sentence: "她是一个很有爱心、喜欢帮助别人的女孩。", sentencePinyin: "Tā shì yí ge hěn yǒu ài xīn, xǐ huan bāng zhù bié rén de nǚ hái.", sentenceEn: "She is a loving girl who likes to help others.", sentenceImg: "" },
-          { hanzi: "点心", pinyin: "diǎn xin", en: "pastry / snack", img: "🧁", sentence: "下午茶时间，我们一起吃美味的点心。", sentencePinyin: "Xià wǔ chá shí jiān, wǒ men yì qǐ chī měi wèi de diǎn xin.", sentenceEn: "At afternoon tea time, we eat delicious pastries together.", sentenceImg: "" }
+          { hanzi: "开心", pinyin: "kāi xīn", en: "happy", img: "😄", sentence: "今天我非常开心。", sentencePinyin: "Jīn tiān wǒ fēi cháng kāi xīn.", sentenceEn: "I am very happy today.", sentenceImg: "" },
+          { hanzi: "关心", pinyin: "guān xīn", en: "care for", img: "🤗", sentence: "老师很关心同学们。", sentencePinyin: "Lǎo shī hěn guān xīn tóng xué men.", sentenceEn: "The teacher cares very much about the students.", sentenceImg: "" },
+          { hanzi: "小心", pinyin: "xiǎo xīn", en: "be careful", img: "⚠️", sentence: "过马路要非常小心。", sentencePinyin: "Guò mǎ lù yào fēi cháng xiǎo xīn.", sentenceEn: "Be very careful when crossing the street.", sentenceImg: "" },
+          { hanzi: "爱心", pinyin: "ài xīn", en: "loving heart", img: "❤️", sentence: "她是一个有爱心的女孩。", sentencePinyin: "Tā shì yí ge yǒu ài xīn de nǚ hái.", sentenceEn: "She is a loving girl.", sentenceImg: "" },
+          { hanzi: "点心", pinyin: "diǎn xin", en: "pastry / snack", img: "🧁", sentence: "我们一起吃美味的点心。", sentencePinyin: "Wǒ men yì qǐ chī měi wèi de diǎn xin.", sentenceEn: "We eat delicious pastries together.", sentenceImg: "" }
         ]
       },
       "人": {
@@ -2141,11 +2156,11 @@
         noteCn: "人字头/部：多与人类、身份、动作有关",
         noteEn: "person radical: related to people & human actions",
         words: [
-          { hanzi: "家人", pinyin: "jiā rén", en: "family", img: "👨‍👩‍👧‍👦", sentence: "周末我喜欢和家人一起去公园野餐。", sentencePinyin: "Zhōu mò wǒ xǐ huan hé jiā rén yì qǐ qù gōng yuán yě cān.", sentenceEn: "On weekends I like going to the park for a picnic with my family.", sentenceImg: "" },
-          { hanzi: "大人", pinyin: "dà ren", en: "adult", img: "🧑", sentence: "小朋友过马路时要牵着大人的手。", sentencePinyin: "Xiǎo péng you guò mǎ lù shí yào qiān zhe dà ren de shǒu.", sentenceEn: "Children should hold an adult's hand when crossing the street.", sentenceImg: "" },
-          { hanzi: "好人", pinyin: "hǎo rén", en: "kind person", img: "👍", sentence: "谢谢你把伞借给我，你真是个好人！", sentencePinyin: "Xiè xie nǐ bǎ sǎn jiè gěi wǒ, nǐ zhēn shì ge hǎo rén!", sentenceEn: "Thank you for lending me your umbrella; you are really a kind person!", sentenceImg: "" },
-          { hanzi: "人口", pinyin: "rén kǒu", en: "population", img: "🏙️", sentence: "北京是一座人口超过两千万的大城市。", sentencePinyin: "Běi jīng shì yí zuò rén kǒu chāo guò liǎng qiān wàn de dà chéng shì.", sentenceEn: "Beijing is a big city with a population of over twenty million.", sentenceImg: "" },
-          { hanzi: "人们", pinyin: "rén men", en: "people", img: "👥", sentence: "春节到了，人们高高兴兴地贴春联。", sentencePinyin: "Chūn jié dào le, rén men gāo gāo xìng xìng de tiē chūn lián.", sentenceEn: "Spring Festival has arrived, and people happily put up couplets.", sentenceImg: "" }
+          { hanzi: "家人", pinyin: "jiā rén", en: "family", img: "👨‍👩‍👧‍👦", sentence: "我爱我的家人。", sentencePinyin: "Wǒ ài wǒ de jiā rén.", sentenceEn: "I love my family.", sentenceImg: "" },
+          { hanzi: "大人", pinyin: "dà ren", en: "adult", img: "🧑", sentence: "他已经是一个大人了。", sentencePinyin: "Tā yǐ jīng shì yí ge dà ren le.", sentenceEn: "He is already an adult.", sentenceImg: "" },
+          { hanzi: "好人", pinyin: "hǎo rén", en: "kind person", img: "👍", sentence: "你真是一个好人！", sentencePinyin: "Nǐ zhēn shì yí ge hǎo rén!", sentenceEn: "You are really a kind person!", sentenceImg: "" },
+          { hanzi: "人口", pinyin: "rén kǒu", en: "population", img: "🏙️", sentence: "中国的人口非常多。", sentencePinyin: "Zhōng guó de rén kǒu fēi cháng duō.", sentenceEn: "China has a very large population.", sentenceImg: "" },
+          { hanzi: "人们", pinyin: "rén men", en: "people", img: "👥", sentence: "公园里的人们很开心。", sentencePinyin: "Gōng yuán lǐ de rén men hěn kāi xīn.", sentenceEn: "The people in the park are very happy.", sentenceImg: "" }
         ]
       },
       "山": {
@@ -2155,11 +2170,11 @@
         noteCn: "山字旁：多与山峰、地形、岩石有关",
         noteEn: "mountain radical: related to peaks & landforms",
         words: [
-          { hanzi: "爬山", pinyin: "pá shān", en: "climb a mountain", img: "🥾", sentence: "星期天早晨，爸爸带我去郊外爬山。", sentencePinyin: "Xīng qī tiān zǎo chén, bà ba dài wǒ qù jiāo wài pá shān.", sentenceEn: "On Sunday morning, Dad took me to the suburbs to climb a mountain.", sentenceImg: "" },
-          { hanzi: "山顶", pinyin: "shān dǐng", en: "mountaintop", img: "⛰️", sentence: "站在山顶上，我们可以看到远处的城市。", sentencePinyin: "Zhàn zài shān dǐng shàng, wǒ men kě yǐ kàn dào yuǎn chù de chéng shì.", sentenceEn: "Standing on the mountaintop, we can see the city in the distance.", sentenceImg: "" },
-          { hanzi: "火山", pinyin: "huǒ shān", en: "volcano", img: "🌋", sentence: "我们在科学课上学习了火山的知识。", sentencePinyin: "Wǒ men zài kē xué kè shàng xué xí le huǒ shān de zhī shi.", sentenceEn: "We learned about volcanoes in science class.", sentenceImg: "" },
-          { hanzi: "山羊", pinyin: "shān yáng", en: "goat", img: "🐐", sentence: "一只白色的山羊正在山坡上吃草。", sentencePinyin: "Yì zhī bái sè de shān yáng zhèng zài shān pō shàng chī cǎo.", sentenceEn: "A white goat is eating grass on the hillside.", sentenceImg: "" },
-          { hanzi: "高山", pinyin: "gāo shān", en: "high mountain", img: "🏔️", sentence: "远处的高山山顶上覆盖着白雪。", sentencePinyin: "Yuǎn chù de gāo shān shān dǐng shàng fù gài zhe bái xuě.", sentenceEn: "The top of the high mountain in the distance is covered with white snow.", sentenceImg: "" }
+          { hanzi: "爬山", pinyin: "pá shān", en: "climb a mountain", img: "🥾", sentence: "周末我和爸爸去爬山。", sentencePinyin: "Zhōu mò wǒ hé bà ba qù pá shān.", sentenceEn: "Dad and I go mountain climbing on weekends.", sentenceImg: "" },
+          { hanzi: "山顶", pinyin: "shān dǐng", en: "mountaintop", img: "⛰️", sentence: "我们终于爬到了山顶。", sentencePinyin: "Wǒ men zhōng yú pá dào le shān dǐng.", sentenceEn: "We finally climbed to the mountaintop.", sentenceImg: "" },
+          { hanzi: "火山", pinyin: "huǒ shān", en: "volcano", img: "🌋", sentence: "远处有一座大火山。", sentencePinyin: "Yuǎn chù yǒu yí zuò dà huǒ shān.", sentenceEn: "There is a big volcano in the distance.", sentenceImg: "" },
+          { hanzi: "山羊", pinyin: "shān yáng", en: "goat", img: "🐐", sentence: "山坡上有一只小白山羊。", sentencePinyin: "Shān pō shàng yǒu yì zhī xiǎo bái shān yáng.", sentenceEn: "There is a little white goat on the hillside.", sentenceImg: "" },
+          { hanzi: "高山", pinyin: "gāo shān", en: "high mountain", img: "🏔️", sentence: "远处有一座漂亮的高山。", sentencePinyin: "Yuǎn chù yǒu yí zuò piào liang de gāo shān.", sentenceEn: "There is a pretty high mountain in the distance.", sentenceImg: "" }
         ]
       }
     };
@@ -2177,16 +2192,16 @@
             hanzi: "河", pinyin: "hé", en: "river", img: "🏞️",
             words: [
               { word: "河水", pinyin: "hé shuǐ", en: "river water", dialogue: [
-                { speaker: "A", text: "你看，这条小河里的河水真清澈！", pinyin: "Nǐ kàn, zhè tiáo xiǎo hé lǐ de hé shuǐ zhēn qīng chè!", en: "Look, the river water in this stream is so clear!" },
-                { speaker: "B", text: "是啊，水里还有小鱼在游呢。", pinyin: "Shì a, shuǐ lǐ hái yǒu xiǎo yú zài yóu ne.", en: "Yes, there are little fish swimming in the water too." }
+                { speaker: "A", text: "这条小河的河水真清澈！", pinyin: "Zhè tiáo xiǎo hé de hé shuǐ zhēn qīng chè!", en: "The water in this little river is so clear!" },
+                { speaker: "B", text: "水里还有小鱼在游泳。", pinyin: "Shuǐ lǐ hái yǒu xiǎo yú zài yóu yǒng.", en: "There are little fish swimming in the water too." }
               ]},
               { word: "黄河", pinyin: "Huáng Hé", en: "Yellow River", dialogue: [
-                { speaker: "A", text: "老师，黄河是中国第几长河？", pinyin: "Lǎo shī, Huáng Hé shì Zhōng guó dì jǐ cháng hé?", en: "Teacher, which longest river in China is the Yellow River?" },
-                { speaker: "B", text: "黄河是中国的第二长河，也是母亲河。", pinyin: "Huáng Hé shì Zhōng guó de dì èr cháng hé, yě shì mǔ qīn hé.", en: "The Yellow River is China's second-longest river and its Mother River." }
+                { speaker: "A", text: "黄河是中国的母亲河吗？", pinyin: "Huáng Hé shì Zhōng guó de mǔ qīn hé ma?", en: "Is the Yellow River China's Mother River?" },
+                { speaker: "B", text: "是的，黄河非常有名。", pinyin: "Shì de, Huáng Hé fēi cháng yǒu míng.", en: "Yes, the Yellow River is very famous." }
               ]},
               { word: "河边", pinyin: "hé biān", en: "riverside", dialogue: [
-                { speaker: "A", text: "傍晚我们去河边散步吧。", pinyin: "Bàng wǎn wǒ men qù hé biān sàn bù ba.", en: "Let's go for a walk by the riverside in the evening." },
-                { speaker: "B", text: "好呀，河边微风吹来很凉快。", pinyin: "Hǎo ya, hé biān wēi fēng chuī lái hěn liáng kuai.", en: "Sounds great, the gentle breeze by the river is very cool." }
+                { speaker: "A", text: "我们去河边散步吧。", pinyin: "Wǒ men qù hé biān sàn bù ba.", en: "Let's go for a walk by the riverside." },
+                { speaker: "B", text: "好呀，河边很凉快。", pinyin: "Hǎo ya, hé biān hěn liáng kuai.", en: "Sounds great, it's very cool by the river." }
               ]}
             ]
           },
@@ -2195,15 +2210,15 @@
             words: [
               { word: "大海", pinyin: "dà hǎi", en: "the sea", dialogue: [
                 { speaker: "A", text: "你见过蓝色的大海吗？", pinyin: "Nǐ jiàn guo lán sè de dà hǎi ma?", en: "Have you ever seen the blue sea?" },
-                { speaker: "B", text: "见过，暑假我和家人去海边玩了。", pinyin: "Jiàn guo, shǔ jià wǒ hé jiā rén qù hǎi biān wán le.", en: "Yes, I went to the seaside with my family during summer vacation." }
+                { speaker: "B", text: "见过，大海又大又美。", pinyin: "Jiàn guo, dà hǎi yòu dà yòu měi.", en: "Yes, the sea is big and beautiful." }
               ]},
               { word: "海豚", pinyin: "hǎi tún", en: "dolphin", dialogue: [
-                { speaker: "A", text: "海洋馆里最聪明的是什么动物？", pinyin: "Hǎi yáng guǎn lǐ zuì cōng ming de shì shén me dòng wù?", en: "What is the smartest animal in the aquarium?" },
-                { speaker: "B", text: "我觉得是海豚，它会顶球表演。", pinyin: "Wǒ jué de shì hǎi tún, tā huì dǐng qiú biǎo yǎn.", en: "I think it's the dolphin; it can balance a ball and perform." }
+                { speaker: "A", text: "你喜欢可爱的海豚吗？", pinyin: "Nǐ xǐ huan kě ài de hǎi tún ma?", en: "Do you like cute dolphins?" },
+                { speaker: "B", text: "喜欢，海豚非常聪明。", pinyin: "Xǐ huan, hǎi tún fēi cháng cōng ming.", en: "Yes, dolphins are very smart." }
               ]},
               { word: "海鲜", pinyin: "hǎi xiān", en: "seafood", dialogue: [
-                { speaker: "A", text: "这座海滨城市的海鲜非常新鲜。", pinyin: "Zhè zuò hǎi bīn chéng shì de hǎi xiān fēi cháng xīn xiān.", en: "The seafood in this coastal city is very fresh." },
-                { speaker: "B", text: "晚上我们一起去尝尝烤鱼和虾吧！", pinyin: "Wǎn shang wǒ men yì qǐ qù cháng chang kǎo yú hé xiā ba!", en: "Let's go try some grilled fish and shrimp tonight!" }
+                { speaker: "A", text: "这里的海鲜非常新鲜。", pinyin: "Zhè lǐ de hǎi xiān fēi cháng xīn xiān.", en: "The seafood here is very fresh." },
+                { speaker: "B", text: "我们晚上一起吃海鲜吧！", pinyin: "Wǒ men wǎn shang yì qǐ chī hǎi xiān ba!", en: "Let's eat seafood together tonight!" }
               ]}
             ]
           },
@@ -2211,16 +2226,16 @@
             hanzi: "洗", pinyin: "xǐ", en: "wash", img: "🧼",
             words: [
               { word: "洗手", pinyin: "xǐ shǒu", en: "wash hands", dialogue: [
-                { speaker: "A", text: "吃饭前要先做什么？", pinyin: "Chī fàn qián yào xiān zuò shén me?", en: "What should we do before eating?" },
-                { speaker: "B", text: "我们要先用肥皂认真洗手。", pinyin: "Wǒ men yào xiān yòng féi zào rèn zhēn xǐ shǒu.", en: "We should wash our hands carefully with soap first." }
+                { speaker: "A", text: "吃饭前要先洗手。", pinyin: "Chī fàn qián yào xiān xǐ shǒu.", en: "Wash your hands before eating." },
+                { speaker: "B", text: "好的，我现在就去洗手。", pinyin: "Hǎo de, wǒ xiàn zài jiù qù xǐ shǒu.", en: "Okay, I'll go wash my hands right now." }
               ]},
               { word: "洗衣服", pinyin: "xǐ yī fu", en: "do laundry", dialogue: [
-                { speaker: "A", text: "周末你在家帮妈妈做什么家务？", pinyin: "Zhōu mò nǐ zài jiā bāng mā ma zuò shén me jiā wù?", en: "What housework do you help Mom with at home on weekends?" },
-                { speaker: "B", text: "我学会了自己洗衣服和叠被子。", pinyin: "Wǒ xué huì le zì jǐ xǐ yī fu hé dié bèi zi.", en: "I learned to wash my clothes and fold the quilt by myself." }
+                { speaker: "A", text: "周末你在家做什么？", pinyin: "Zhōu mò nǐ zài jiā zuò shén me?", en: "What do you do at home on weekends?" },
+                { speaker: "B", text: "我帮妈妈洗衣服。", pinyin: "Wǒ bāng mā ma xǐ yī fu.", en: "I help Mom wash clothes." }
               ]},
               { word: "洗手间", pinyin: "xǐ shǒu jiān", en: "restroom", dialogue: [
-                { speaker: "A", text: "请问，附近的洗手间在哪里？", pinyin: "Qǐng wèn, fù jìn de xǐ shǒu jiān zài nǎ lǐ?", en: "Excuse me, where is the nearest restroom?" },
-                { speaker: "B", text: "往前走左转，书店旁边就是洗手间。", pinyin: "Wǎng qián zǒu zuǒ zhuǎn, shū diàn páng biān jiù shì xǐ shǒu jiān.", en: "Walk straight ahead and turn left; it's right next to the bookstore." }
+                { speaker: "A", text: "请问，洗手间在哪里？", pinyin: "Qǐng wèn, xǐ shǒu jiān zài nǎ lǐ?", en: "Excuse me, where is the restroom?" },
+                { speaker: "B", text: "书店旁边就是洗手间。", pinyin: "Shū diàn páng biān jiù shì xǐ shǒu jiān.", en: "The restroom is right next to the bookstore." }
               ]}
             ]
           },
@@ -2228,16 +2243,16 @@
             hanzi: "湖", pinyin: "hú", en: "lake", img: "🛶",
             words: [
               { word: "湖水", pinyin: "hú shuǐ", en: "lake water", dialogue: [
-                { speaker: "A", text: "今天的湖水像镜子一样平静。", pinyin: "Jīn tiān de hú shuǐ xiàng jìng zi yí yàng píng jìng.", en: "The lake water today is as calm as a mirror." },
-                { speaker: "B", text: "蓝天和白云都倒映在湖水里了！", pinyin: "Lán tiān hé bái yún dōu dào yìng zài hú shuǐ lǐ le!", en: "The blue sky and white clouds are reflected in the lake water!" }
+                { speaker: "A", text: "今天的湖水非常平静。", pinyin: "Jīn tiān de hú shuǐ fēi cháng píng jìng.", en: "The lake water today is very calm." },
+                { speaker: "B", text: "湖水像一面大镜子。", pinyin: "Hú shuǐ xiàng yí miàn dà jìng zi.", en: "The lake water looks like a big mirror." }
               ]},
               { word: "西湖", pinyin: "Xī Hú", en: "West Lake", dialogue: [
                 { speaker: "A", text: "你去过杭州的西湖吗？", pinyin: "Nǐ qù guo Háng zhōu de Xī Hú ma?", en: "Have you been to West Lake in Hangzhou?" },
-                { speaker: "B", text: "去过，西湖边有很多美丽的柳树和荷花。", pinyin: "Qù guo, Xī Hú biān yǒu hěn duō měi lì de liǔ shù hé hé huā.", en: "Yes, there are many beautiful willow trees and lotuses by West Lake." }
+                { speaker: "B", text: "去过，西湖的风景真美。", pinyin: "Qù guo, Xī Hú de fēng jǐng zhēn měi.", en: "Yes, the scenery at West Lake is really pretty." }
               ]},
               { word: "湖边", pinyin: "hú biān", en: "lakeside", dialogue: [
-                { speaker: "A", text: "周末我们去湖边划船吧！", pinyin: "Zhōu mò wǒ men qù hú biān huá chuán ba!", en: "Let's go boating by the lakeside this weekend!" },
-                { speaker: "B", text: "好呀，还可以顺便在湖边野餐。", pinyin: "Hǎo ya, hái kě yǐ shùn biàn zài hú biān yě cān.", en: "Great, we can also have a picnic by the lake." }
+                { speaker: "A", text: "我们去湖边划船吧！", pinyin: "Wǒ men qù hú biān huá chuán ba!", en: "Let's go boating by the lakeside!" },
+                { speaker: "B", text: "太好了，我们出发吧。", pinyin: "Tài hǎo le, wǒ men chū fā ba.", en: "Great, let's set off." }
               ]}
             ]
           },
@@ -2245,16 +2260,16 @@
             hanzi: "泪", pinyin: "lèi", en: "tears", img: "💧",
             words: [
               { word: "眼泪", pinyin: "yǎn lèi", en: "tears", dialogue: [
-                { speaker: "A", text: "小妹妹为什么掉眼泪了？", pinyin: "Xiǎo mèi mei wèi shén me diào yǎn lèi le?", en: "Why is the little sister shedding tears?" },
-                { speaker: "B", text: "她的气球飞走了，我们快去安慰她。", pinyin: "Tā de qì qiú fēi zǒu le, wǒ men kuài qù ān wèi tā.", en: "Her balloon flew away; let's go comfort her." }
+                { speaker: "A", text: "小妹妹为什么掉眼泪了？", pinyin: "Xiǎo mèi mei wèi shén me diào yǎn lèi le?", en: "Why is the little sister crying?" },
+                { speaker: "B", text: "她的气球飞走了。", pinyin: "Tā de qì qiú fēi zǒu le.", en: "Her balloon flew away." }
               ]},
               { word: "泪水", pinyin: "lèi shuǐ", en: "teardrops", dialogue: [
-                { speaker: "A", text: "切洋葱的时候为什么会流泪水？", pinyin: "Qiē yáng cōng de shí hou wèi shén me huì liú lèi shuǐ?", en: "Why do tears flow when cutting onions?" },
-                { speaker: "B", text: "因为洋葱会释放出刺激眼睛的气体。", pinyin: "Yīn wèi yáng cōng huì shì fàng chū cì jī yǎn jing de qì tǐ.", en: "Because onions release a gas that irritates the eyes." }
+                { speaker: "A", text: "切洋葱容易流泪水。", pinyin: "Qiē yáng cōng róng yì liú lèi shuǐ.", en: "Cutting onions easily brings tears." },
+                { speaker: "B", text: "我们戴上护目镜吧。", pinyin: "Wǒ men dài shàng hù mù jìng ba.", en: "Let's put on goggles." }
               ]},
-              { word: "热泪盈眶", pinyin: "rè lèi yíng kuàng", en: "eyes brimming with tears", dialogue: [
-                { speaker: "A", text: "看完这部感人的电影，大家都热泪盈眶。", pinyin: "Kàn wán zhè bù gǎn rén de diàn yǐng, dà jiā dōu rè lèi yíng kuàng.", en: "After watching this touching movie, everyone's eyes brimmed with tears." },
-                { speaker: "B", text: "是啊，这个故事太温暖人心了。", pinyin: "Shì a, zhè ge gù shi tài wēn nuǎn rén xīn le.", en: "Yes, this story is so heartwarming." }
+              { word: "流泪", pinyin: "liú lèi", en: "shed tears", dialogue: [
+                { speaker: "A", text: "这部电影让人感动流泪。", pinyin: "Zhè bù diàn yǐng ràng rén gǎn dòng liú lèi.", en: "This movie moves people to tears." },
+                { speaker: "B", text: "是啊，故事非常感人。", pinyin: "Shì a, gù shi fēi cháng gǎn rén.", en: "Yes, the story is very touching." }
               ]}
             ]
           }
@@ -2270,72 +2285,72 @@
         chars: [
           { hanzi: "林", pinyin: "lín", en: "forest / woods", img: "🌲", words: [
             { word: "森林", pinyin: "sēn lín", en: "forest", dialogue: [
-              { speaker: "A", text: "森林里住着哪些可爱的小动物？", pinyin: "Sēn lín lǐ zhù zhe nǎ xiē kě ài de xiǎo dòng wù?", en: "Which cute little animals live in the forest?" },
-              { speaker: "B", text: "有小松鼠、小兔子还有梅花鹿。", pinyin: "Yǒu xiǎo sōng shǔ, xiǎo tù zi hái yǒu méi huā lù.", en: "There are little squirrels, bunnies, and sika deer." }
+              { speaker: "A", text: "森林里有很多小动物。", pinyin: "Sēn lín lǐ yǒu hěn duō xiǎo dòng wù.", en: "There are many little animals in the forest." },
+              { speaker: "B", text: "有小松鼠和小兔子。", pinyin: "Yǒu xiǎo sōng shǔ hé xiǎo tù zi.", en: "There are little squirrels and bunnies." }
             ]},
             { word: "树林", pinyin: "shù lín", en: "woods", dialogue: [
-              { speaker: "A", text: "秋天树林里的叶子变成金黄色了。", pinyin: "Qiū tiān shù lín lǐ de yè zi biàn chéng jīn huáng sè le.", en: "In autumn, the leaves in the woods turn golden yellow." },
-              { speaker: "B", text: "踩在落叶上沙沙响，真好看！", pinyin: "Cǎi zài luò yè shàng shā shā xiǎng, zhēn hǎo kàn!", en: "Stepping on fallen leaves makes a rustling sound; it's so pretty!" }
+              { speaker: "A", text: "秋天树林里的叶子变黄了。", pinyin: "Qiū tiān shù lín lǐ de yè zi biàn huáng le.", en: "In autumn, the leaves in the woods turn yellow." },
+              { speaker: "B", text: "金黄色的树林真好看！", pinyin: "Jīn huáng sè de shù lín zhēn hǎo kàn!", en: "The golden woods look so pretty!" }
             ]},
             { word: "竹林", pinyin: "zhú lín", en: "bamboo forest", dialogue: [
-              { speaker: "A", text: "大熊猫最喜欢待在什么地方？", pinyin: "Dà xióng māo zuì xǐ huan dāi zài shén me dì fang?", en: "Where do giant pandas like to stay best?" },
-              { speaker: "B", text: "它们最喜欢待在绿油油的竹林里吃竹子。", pinyin: "Tā men zuì xǐ huan dāi zài lǜ yóu yóu de zhú lín lǐ chī zhú zi.", en: "They love staying in lush bamboo forests eating bamboo." }
+              { speaker: "A", text: "大熊猫住在哪里？", pinyin: "Dà xióng māo zhù zài nǎ lǐ?", en: "Where do giant pandas live?" },
+              { speaker: "B", text: "它们住在绿色的竹林里。", pinyin: "Tā men zhù zài lǜ sè de zhú lín lǐ.", en: "They live in green bamboo forests." }
             ]}
           ]},
           { hanzi: "树", pinyin: "shù", en: "tree", img: "🌳", words: [
             { word: "大树", pinyin: "dà shù", en: "big tree", dialogue: [
-              { speaker: "A", text: "太阳好晒，我们去大树下乘凉吧。", pinyin: "Tài yáng hǎo shài, wǒ men qù dà shù xià chéng liáng ba.", en: "The sun is so strong; let's cool off under the big tree." },
-              { speaker: "B", text: "好主意，大树的树荫真凉快。", pinyin: "Hǎo zhǔ yi, dà shù de shù yīn zhēn liáng kuai.", en: "Good idea, the shade of the big tree is really cool." }
+              { speaker: "A", text: "我们去大树下乘凉吧。", pinyin: "Wǒ men qù dà shù xià chéng liáng ba.", en: "Let's cool off under the big tree." },
+              { speaker: "B", text: "好呀，大树下面很凉快。", pinyin: "Hǎo ya, dà shù xià miàn hěn liáng kuai.", en: "Okay, it's very cool under the big tree." }
             ]},
             { word: "树叶", pinyin: "shù yè", en: "leaf", dialogue: [
-              { speaker: "A", text: "风一吹，树叶像蝴蝶一样飞下来。", pinyin: "Fēng yì chuī, shù yè xiàng hú dié yí yàng fēi xià lái.", en: "When the wind blows, the leaves flutter down like butterflies." },
-              { speaker: "B", text: "我们可以捡几片树叶做书签。", pinyin: "Wǒ men kě yǐ jiǎn jǐ piàn shù yè zuò shū qiān.", en: "We can pick up a few leaves to make bookmarks." }
+              { speaker: "A", text: "风一吹，树叶落下来了。", pinyin: "Fēng yì chuī, shù yè luò xià lái le.", en: "When the wind blows, the leaves fall down." },
+              { speaker: "B", text: "我们捡几片树叶做书签吧。", pinyin: "Wǒ men jiǎn jǐ piàn shù yè zuò shū qiān ba.", en: "Let's pick up a few leaves to make bookmarks." }
             ]},
             { word: "果树", pinyin: "guǒ shù", en: "fruit tree", dialogue: [
-              { speaker: "A", text: "爷爷的院子里种了几棵果树？", pinyin: "Yé ye de yuàn zi lǐ zhòng le jǐ kē guǒ shù?", en: "How many fruit trees are planted in Grandpa's yard?" },
-              { speaker: "B", text: "种了两棵苹果树和一棵桃树。", pinyin: "Zhòng le liǎng kē píng guǒ shù hé yì kē táo shù.", en: "Two apple trees and one peach tree are planted there." }
+              { speaker: "A", text: "院子里有几棵果树？", pinyin: "Yuàn zi lǐ yǒu jǐ kē guǒ shù?", en: "How many fruit trees are in the yard?" },
+              { speaker: "B", text: "院子里有三棵苹果树。", pinyin: "Yuàn zi lǐ yǒu sān kē píng guǒ shù.", en: "There are three apple trees in the yard." }
             ]}
           ]},
           { hanzi: "椅", pinyin: "yǐ", en: "chair", img: "🪑", words: [
             { word: "椅子", pinyin: "yǐ zi", en: "chair", dialogue: [
-              { speaker: "A", text: "请把书包放在这把椅子上吧。", pinyin: "Qǐng bǎ shū bāo fàng zài zhè bǎ yǐ zi shàng ba.", en: "Please put your schoolbag on this chair." },
-              { speaker: "B", text: "谢谢你，我现在就坐下来。", pinyin: "Xiè xie nǐ, wǒ xiàn zài jiù zuò xià lái.", en: "Thank you, I'll sit down right now." }
+              { speaker: "A", text: "请把书包放在椅子上。", pinyin: "Qǐng bǎ shū bāo fàng zài yǐ zi shàng.", en: "Please put your schoolbag on the chair." },
+              { speaker: "B", text: "好的，谢谢你！", pinyin: "Hǎo de, xiè xie nǐ!", en: "Okay, thank you!" }
             ]},
             { word: "木椅", pinyin: "mù yǐ", en: "wooden chair", dialogue: [
-              { speaker: "A", text: "公园的小路旁摆着几张长木椅。", pinyin: "Gōng yuán de xiǎo lù páng bǎi zhe jǐ zhāng cháng mù yǐ.", en: "Several long wooden benches are placed beside the park path." },
-              { speaker: "B", text: "走累了正好可以坐在木椅上休息。", pinyin: "Zǒu lèi le zhèng hǎo kě yǐ zuò zài mù yǐ shàng xiū xi.", en: "When tired from walking, we can sit on the wooden bench to rest." }
+              { speaker: "A", text: "公园路边有几张长木椅。", pinyin: "Gōng yuán lù biān yǒu jǐ zhāng cháng mù yǐ.", en: "There are several long wooden benches by the park path." },
+              { speaker: "B", text: "我们坐在木椅上休息吧。", pinyin: "Wǒ men zuò zài mù yǐ shàng xiū xi ba.", en: "Let's sit on the wooden bench and rest." }
             ]},
             { word: "轮椅", pinyin: "lún yǐ", en: "wheelchair", dialogue: [
-              { speaker: "A", text: "我们一起帮推轮椅的爷爷按电梯吧。", pinyin: "Wǒ men yì qǐ bāng tuī lún yǐ de yé ye àn diàn tī ba.", en: "Let's help press the elevator button for the grandpa in a wheelchair." },
-              { speaker: "B", text: "好的，尊老爱幼是好习惯。", pinyin: "Hǎo de, zūn lǎo ài yòu shì hǎo xí guàn.", en: "Okay, respecting the elderly and caring for the young is a good habit." }
+              { speaker: "A", text: "爷爷坐在轮椅上晒太阳。", pinyin: "Yé ye zuò zài lún yǐ shàng shài tài yáng.", en: "Grandpa sits in a wheelchair enjoying the sun." },
+              { speaker: "B", text: "我们一起陪爷爷聊天吧。", pinyin: "Wǒ men yì qǐ péi yé ye liáo tiān ba.", en: "Let's chat with Grandpa together." }
             ]}
           ]},
           { hanzi: "桥", pinyin: "qiáo", en: "bridge", img: "🌉", words: [
             { word: "小桥", pinyin: "xiǎo qiáo", en: "small bridge", dialogue: [
-              { speaker: "A", text: "江南水乡有很多石拱小桥。", pinyin: "Jiāng nán shuǐ xiāng yǒu hěn duō shí gǒng xiǎo qiáo.", en: "Jiangnan water towns have many small stone arch bridges." },
-              { speaker: "B", text: "小桥流水人家的风景真美。", pinyin: "Xiǎo qiáo liú shuǐ rén jiā de fēng jǐng zhēn měi.", en: "The scenery of small bridges, flowing water, and homes is so lovely." }
+              { speaker: "A", text: "小河上有一座石拱小桥。", pinyin: "Xiǎo hé shàng yǒu yí zuò shí gǒng xiǎo qiáo.", en: "There is a small stone arch bridge over the stream." },
+              { speaker: "B", text: "小桥流水真漂亮！", pinyin: "Xiǎo qiáo liú shuǐ zhēn piào liang!", en: "The little bridge and flowing water are so pretty!" }
             ]},
             { word: "大桥", pinyin: "dà qiáo", en: "grand bridge", dialogue: [
-              { speaker: "A", text: "江面上新修了一座跨江大桥。", pinyin: "Jiāng miàn shàng xīn xiū le yí zuò kuà jiāng dà qiáo.", en: "A new cross-river grand bridge was built over the river." },
-              { speaker: "B", text: "现在开车过江只需要十分钟了。", pinyin: "Xiàn zài kāi chē guò jiāng zhǐ xū yào shí fēn zhōng le.", en: "Now driving across the river takes only ten minutes." }
+              { speaker: "A", text: "江面上有一座跨江大桥。", pinyin: "Jiāng miàn shàng yǒu yí zuò kuà jiāng dà qiáo.", en: "There is a grand bridge across the river." },
+              { speaker: "B", text: "这座大桥非常壮观。", pinyin: "Zhè zuò dà qiáo fēi cháng zhuàng guān.", en: "This grand bridge is very magnificent." }
             ]},
             { word: "天桥", pinyin: "tiān qiáo", en: "overpass", dialogue: [
-              { speaker: "A", text: "校门口马路车多，我们要走过街天桥。", pinyin: "Xiào mén kǒu mǎ lù chē duō, wǒ men yào zǒu guò jiē tiān qiáo.", en: "There is heavy traffic at the school gate; we should use the pedestrian overpass." },
-              { speaker: "B", text: "对，走天桥过马路最安全。", pinyin: "Duì, zǒu tiān qiáo guò mǎ lù zuì ān quán.", en: "Right, crossing the street via the overpass is the safest." }
+              { speaker: "A", text: "校门口有一座过街天桥。", pinyin: "Xiào mén kǒu yǒu yí zuò guò jiē tiān qiáo.", en: "There is a pedestrian overpass at the school gate." },
+              { speaker: "B", text: "走天桥过马路很安全。", pinyin: "Zǒu tiān qiáo guò mǎ lù hěn ān quán.", en: "Crossing the street via the overpass is very safe." }
             ]}
           ]},
           { hanzi: "桃", pinyin: "táo", en: "peach", img: "🍑", words: [
             { word: "桃子", pinyin: "táo zi", en: "peach", dialogue: [
-              { speaker: "A", text: "这个粉红色的桃子又大又甜。", pinyin: "Zhè ge fěn hóng sè de táo zi yòu dà yòu tián.", en: "This pink peach is both big and sweet." },
-              { speaker: "B", text: "洗干净后我们一人一半吧！", pinyin: "Xǐ gān jìng hòu wǒ men yì rén yí bàn ba!", en: "After washing it clean, let's share it half and half!" }
+              { speaker: "A", text: "这个大桃子又红又甜。", pinyin: "Zhè ge dà táo zi yòu hóng yòu tián.", en: "This big peach is red and sweet." },
+              { speaker: "B", text: "我最喜欢吃桃子了！", pinyin: "Wǒ zuì xǐ huan chī táo zi le!", en: "I like eating peaches best!" }
             ]},
             { word: "桃花", pinyin: "táo huā", en: "peach blossom", dialogue: [
-              { speaker: "A", text: "春天到了，山坡上的桃花都开了。", pinyin: "Chūn tiān dào le, shān pō shàng de táo huā dōu kāi le.", en: "Spring has arrived, and the peach blossoms on the hillside are blooming." },
-              { speaker: "B", text: "粉红一片，像天边的云霞一样。", pinyin: "Fěn hóng yí piàn, xiàng tiān biān de yún xiá yí yàng.", en: "A sea of pink, just like rosy clouds on the horizon." }
+              { speaker: "A", text: "春天山上的桃花都开了。", pinyin: "Chūn tiān shān shàng de táo huā dōu kāi le.", en: "In spring, the peach blossoms on the hill bloom." },
+              { speaker: "B", text: "粉红色的桃花真美丽。", pinyin: "Fěn hóng sè de táo huā zhēn měi lì.", en: "The pink peach blossoms are truly beautiful." }
             ]},
             { word: "核桃", pinyin: "hé tao", en: "walnut", dialogue: [
-              { speaker: "A", text: "每天吃几颗核桃对大脑很有好处。", pinyin: "Měi tiān chī jǐ kē hé tao duì dà nǎo hěn yǒu hǎo chù.", en: "Eating a few walnuts every day is very good for the brain." },
-              { speaker: "B", text: "我也喜欢吃香香脆脆的核桃仁。", pinyin: "Wǒ yě xǐ huan chī xiāng xiāng cuì cuì de hé tao rén.", en: "I also like eating fragrant and crunchy walnut kernels." }
+              { speaker: "A", text: "你喜欢吃香脆的核桃吗？", pinyin: "Nǐ xǐ huan chī xiāng cuì de hé tao ma?", en: "Do you like eating crunchy walnuts?" },
+              { speaker: "B", text: "喜欢，核桃很有营养。", pinyin: "Xǐ huan, hé tao hěn yǒu yíng yǎng.", en: "Yes, walnuts are very nutritious." }
             ]}
           ]}
         ]
@@ -2350,72 +2365,72 @@
         chars: [
           { hanzi: "吃", pinyin: "chī", en: "eat", img: "🍚", words: [
             { word: "吃饭", pinyin: "chī fàn", en: "eat a meal", dialogue: [
-              { speaker: "A", text: "午饭做好了，快来餐厅吃饭吧！", pinyin: "Wǔ fàn zuò hǎo le, kuài lái cān tīng chī fàn ba!", en: "Lunch is ready, come to the dining room to eat!" },
-              { speaker: "B", text: "好嘞，今天的红烧鱼真香！", pinyin: "Hǎo lei, jīn tiān de hóng shāo yú zhēn xiāng!", en: "Okay, today's braised fish smells delicious!" }
+              { speaker: "A", text: "午饭做好了，快来吃饭吧！", pinyin: "Wǔ fàn zuò hǎo le, kuài lái chī fàn ba!", en: "Lunch is ready, come eat!" },
+              { speaker: "B", text: "好嘞，今天的菜真香！", pinyin: "Hǎo lei, jīn tiān de cài zhēn xiāng!", en: "Okay, today's dishes smell delicious!" }
             ]},
             { word: "好吃", pinyin: "hǎo chī", en: "delicious", dialogue: [
-              { speaker: "A", text: "你觉得妈妈包的饺子怎么样？", pinyin: "Nǐ jué de mā ma bāo de jiǎo zi zěn me yàng?", en: "What do you think of the dumplings Mom made?" },
-              { speaker: "B", text: "太好吃了，我一口气吃了十个！", pinyin: "Tài hǎo chī le, wǒ yì kǒu qì chī le shí ge!", en: "So delicious! I ate ten in one go!" }
+              { speaker: "A", text: "妈妈包的饺子好吃吗？", pinyin: "Mā ma bāo de jiǎo zi hǎo chī ma?", en: "Are the dumplings Mom made delicious?" },
+              { speaker: "B", text: "太好吃了，我吃了十个！", pinyin: "Tài hǎo chī le, wǒ chī le shí ge!", en: "So delicious! I ate ten!" }
             ]},
             { word: "小吃", pinyin: "xiǎo chī", en: "local snack", dialogue: [
-              { speaker: "A", text: "这条老街上有各种特色小吃。", pinyin: "Zhè tiáo lǎo jiē shàng yǒu gè zhǒng tè sè xiǎo chī.", en: "There are all kinds of specialty snacks on this old street." },
-              { speaker: "B", text: "我们买一串冰糖葫芦尝尝吧。", pinyin: "Wǒ men mǎi yí chuàn bīng táng hú lu cháng chang ba.", en: "Let's buy a skewer of candied hawthorns to try." }
+              { speaker: "A", text: "老街上有很多特色小吃。", pinyin: "Lǎo jiē shàng yǒu hěn duō tè sè xiǎo chī.", en: "There are many local snacks on the old street." },
+              { speaker: "B", text: "我们买一点尝尝吧。", pinyin: "Wǒ men mǎi yì diǎn cháng chang ba.", en: "Let's buy a little to try." }
             ]}
           ]},
           { hanzi: "喝", pinyin: "hē", en: "drink", img: "🍵", words: [
             { word: "喝茶", pinyin: "hē chá", en: "drink tea", dialogue: [
-              { speaker: "A", text: "爷爷每天下午都喜欢泡一壶热茶喝。", pinyin: "Yé ye měi tiān xià wǔ dōu xǐ huan pào yì hú rè chá hē.", en: "Grandpa likes brewing a pot of hot tea every afternoon." },
-              { speaker: "B", text: "喝茶清香解渴，还能静心。", pinyin: "Hē chá qīng xiāng jiě kě, hái néng jìng xīn.", en: "Drinking tea is fragrant, quenches thirst, and calms the mind." }
+              { speaker: "A", text: "爷爷每天下午都喜欢喝茶。", pinyin: "Yé ye měi tiān xià wǔ dōu xǐ huan hē chá.", en: "Grandpa likes drinking tea every afternoon." },
+              { speaker: "B", text: "热茶又清香又解渴。", pinyin: "Rè chá yòu qīng xiāng yòu jiě kě.", en: "Hot tea is fragrant and quenches thirst." }
             ]},
             { word: "喝牛奶", pinyin: "hē niú nǎi", en: "drink milk", dialogue: [
-              { speaker: "A", text: "每天早上喝牛奶有助于长高。", pinyin: "Měi tiān zǎo shang hē niú nǎi yǒu zhù yú zhǎng gāo.", en: "Drinking milk every morning helps you grow taller." },
-              { speaker: "B", text: "我每天早餐都会喝一杯温牛奶。", pinyin: "Wǒ měi tiān zǎo cān dōu huì hē yì bēi wēn niú nǎi.", en: "I drink a glass of warm milk for breakfast every day." }
+              { speaker: "A", text: "你每天早上喝牛奶吗？", pinyin: "Nǐ měi tiān zǎo shang hē niú nǎi ma?", en: "Do you drink milk every morning?" },
+              { speaker: "B", text: "我每天都喝一杯温牛奶。", pinyin: "Wǒ měi tiān dōu hē yì bēi wēn niú nǎi.", en: "I drink a glass of warm milk every day." }
             ]},
             { word: "喝汤", pinyin: "hē tāng", en: "drink soup", dialogue: [
-              { speaker: "A", text: "先喝一碗热乎乎的番茄鸡蛋汤吧。", pinyin: "Xiān hē yì wǎn rè hū hū de fān qié jī dàn tāng ba.", en: "Have a bowl of warm tomato and egg soup first." },
-              { speaker: "B", text: "谢谢，这汤酸酸甜甜真开胃。", pinyin: "Xiè xie, zhè tāng suān suān tián tián zhēn kāi wèi.", en: "Thanks, this sweet-and-sour soup is really appetizing." }
+              { speaker: "A", text: "请喝一碗番茄鸡蛋汤吧。", pinyin: "Qǐng hē yì wǎn fān qié jī dàn tāng ba.", en: "Please have a bowl of tomato and egg soup." },
+              { speaker: "B", text: "谢谢，这碗汤真好喝。", pinyin: "Xiè xie, zhè wǎn tāng zhēn hǎo hē.", en: "Thanks, this soup tastes really good." }
             ]}
           ]},
           { hanzi: "唱", pinyin: "chàng", en: "sing", img: "🎤", words: [
             { word: "唱歌", pinyin: "chàng gē", en: "sing a song", dialogue: [
-              { speaker: "A", text: "音乐课上老师教我们唱新歌了。", pinyin: "Yīn yuè kè shàng lǎo shī jiāo wǒ men chàng xīn gē le.", en: "The teacher taught us to sing a new song in music class." },
-              { speaker: "B", text: "快唱给我听听，旋律好听吗？", pinyin: "Kuài chàng gěi wǒ tīng ting, xuán lǜ hǎo tīng ma?", en: "Sing it for me quickly; is the melody nice?" }
+              { speaker: "A", text: "老师教我们唱新歌了。", pinyin: "Lǎo shī jiāo wǒ men chàng xīn gē le.", en: "The teacher taught us to sing a new song." },
+              { speaker: "B", text: "快唱给我听听吧！", pinyin: "Kuài chàng gěi wǒ tīng ting ba!", en: "Sing it for me quickly!" }
             ]},
             { word: "合唱", pinyin: "hé chàng", en: "chorus / choir", dialogue: [
-              { speaker: "A", text: "我们班正在排练六一儿童节大合唱。", pinyin: "Wǒ men bān zhèng zài pái liàn Liù Yī ér tóng jié dà hé chàng.", en: "Our class is rehearsing the grand chorus for Children's Day." },
-              { speaker: "B", text: "大家声音整齐，一定能拿一等奖！", pinyin: "Dà jiā shēng yīn zhěng qí, yí dìng néng ná yī děng jiǎng!", en: "Everyone's voices are in sync; we'll definitely win first prize!" }
+              { speaker: "A", text: "我们班正在练习大合唱。", pinyin: "Wǒ men bān zhèng zài liàn xí dà hé chàng.", en: "Our class is practicing the grand chorus." },
+              { speaker: "B", text: "大家唱得真整齐！", pinyin: "Dà jiā chàng de zhēn zhěng qí!", en: "Everyone sings so well together!" }
             ]},
             { word: "演唱", pinyin: "yǎn chàng", en: "vocal performance", dialogue: [
-              { speaker: "A", text: "她在舞台上的演唱赢得了热烈掌声。", pinyin: "Tā zài wǔ tái shàng de yǎn chàng yíng dé le rè liè zhǎng shēng.", en: "Her singing performance on stage won warm applause." },
-              { speaker: "B", text: "她的嗓音清亮又动听。", pinyin: "Tā de sǎng yīn qīng liàng yòu dòng tīng.", en: "Her voice is clear and melodious." }
+              { speaker: "A", text: "她的演唱非常动听。", pinyin: "Tā de yǎn chàng fēi cháng dòng tīng.", en: "Her singing performance is very melodious." },
+              { speaker: "B", text: "大家都为她鼓掌。", pinyin: "Dà jiā dōu wèi tā gǔ zhǎng.", en: "Everyone applauds for her." }
             ]}
           ]},
           { hanzi: "吹", pinyin: "chuī", en: "blow", img: "🌬️", words: [
             { word: "吹风", pinyin: "chuī fēng", en: "blow wind / enjoy breeze", dialogue: [
-              { speaker: "A", text: "夏天的晚上去公园吹风真舒服。", pinyin: "Xià tiān de wǎn shang qù gōng yuán chuī fēng zhēn shū fu.", en: "It feels so nice to enjoy the breeze in the park on summer evenings." },
-              { speaker: "B", text: "是啊，微风吹过来一点也不热。", pinyin: "Shì a, wēi fēng chuī guò lái yì diǎn yě bú rè.", en: "Yes, with the gentle breeze blowing, it's not hot at all." }
+              { speaker: "A", text: "晚上去公园吹风真舒服。", pinyin: "Wǎn shang qù gōng yuán chuī fēng zhēn shū fu.", en: "Enjoying the breeze in the park at night feels so nice." },
+              { speaker: "B", text: "是啊，微风吹来很凉快。", pinyin: "Shì a, wēi fēng chuī lái hěn liáng kuai.", en: "Yes, the gentle breeze is very cool." }
             ]},
             { word: "吹泡泡", pinyin: "chuī pào pao", en: "blow bubbles", dialogue: [
-              { speaker: "A", text: "小妹妹正在草坪上开心地吹泡泡。", pinyin: "Xiǎo mèi mei zhèng zài cǎo píng shàng kāi xīn de chuī pào pao.", en: "The little sister is happily blowing bubbles on the lawn." },
-              { speaker: "B", text: "泡泡在阳光下五颜六色，真好看！", pinyin: "Pào pao zài yáng guāng xià wǔ yán liù sè, zhēn hǎo kàn!", en: "The bubbles look so colorful and pretty in the sunlight!" }
+              { speaker: "A", text: "妹妹在草地上吹泡泡。", pinyin: "Mèi mei zài cǎo dì shàng chuī pào pao.", en: "Little sister is blowing bubbles on the grass." },
+              { speaker: "B", text: "泡泡在阳光下真好看！", pinyin: "Pào pao zài yáng guāng xià zhēn hǎo kàn!", en: "The bubbles look so pretty in the sunlight!" }
             ]},
             { word: "吹蜡烛", pinyin: "chuī là zhú", en: "blow out candles", dialogue: [
-              { speaker: "A", text: "祝你生日快乐！快许个愿吹蜡烛吧。", pinyin: "Zhù nǐ shēng rì kuài lè! Kuài xǔ ge yuàn chuī là zhú ba.", en: "Happy birthday! Make a wish and blow out the candles quickly." },
-              { speaker: "B", text: "谢谢大家，我要一口气把蜡烛全吹灭！", pinyin: "Xiè xie dà jiā, wǒ yào yì kǒu qì bǎ là zhú quán chuī miè!", en: "Thank you everyone, I'm going to blow out all the candles in one breath!" }
+              { speaker: "A", text: "祝你生日快乐，快吹蜡烛吧！", pinyin: "Zhù nǐ shēng rì kuài lè, kuài chuī là zhú ba!", en: "Happy birthday, blow out the candles quickly!" },
+              { speaker: "B", text: "谢谢大家，我先许个愿。", pinyin: "Xiè xie dà jiā, wǒ xiān xǔ ge yuàn.", en: "Thank you everyone, I'll make a wish first." }
             ]}
           ]},
           { hanzi: "叫", pinyin: "jiào", en: "call / shout", img: "📣", words: [
             { word: "名字叫", pinyin: "míng zi jiào", en: "be named", dialogue: [
-              { speaker: "A", text: "你好，请问你的名字叫什么？", pinyin: "Nǐ hǎo, qǐng wèn nǐ de míng zi jiào shén me?", en: "Hello, may I ask what your name is?" },
-              { speaker: "B", text: "你好，我的名字叫林小宇。", pinyin: "Nǐ hǎo, wǒ de míng zi jiào Lín Xiǎo Yǔ.", en: "Hello, my name is Lin Xiaoyu." }
+              { speaker: "A", text: "请问你的名字叫什么？", pinyin: "Qǐng wèn nǐ de míng zi jiào shén me?", en: "May I ask what your name is?" },
+              { speaker: "B", text: "我的名字叫林小宇。", pinyin: "Wǒ de míng zi jiào Lín Xiǎo Yǔ.", en: "My name is Lin Xiaoyu." }
             ]},
             { word: "叫声", pinyin: "jiào shēng", en: "cry / chirp", dialogue: [
-              { speaker: "A", text: "早晨大公鸡的叫声把大家唤醒了。", pinyin: "Zǎo chén dà gōng jī de jiào shēng bǎ dà jiā huàn xǐng le.", en: "The rooster's crow in the morning woke everyone up." },
-              { speaker: "B", text: "农村的早晨真有生机！", pinyin: "Nóng cūn de zǎo chén zhēn yǒu shēng jī!", en: "Mornings in the countryside are so full of life!" }
+              { speaker: "A", text: "你听，小鸟的叫声真清脆！", pinyin: "Nǐ tīng, xiǎo niǎo de jiào shēng zhēn qīng cuì!", en: "Listen, the little bird's chirping is so crisp!" },
+              { speaker: "B", text: "春天里小鸟特别快乐。", pinyin: "Chūn tiān lǐ xiǎo niǎo tè bié kuài lè.", en: "Little birds are especially happy in spring." }
             ]},
             { word: "叫醒", pinyin: "jiào xǐng", en: "wake up", dialogue: [
-              { speaker: "A", text: "明天我们要赶早班车，记得七点叫醒我。", pinyin: "Míng tiān wǒ men yào gǎn zǎo bān chē, jì de qī diǎn jiào xǐng wǒ.", en: "We have to catch the early bus tomorrow; remember to wake me at seven." },
-              { speaker: "B", text: "没问题，我已经设好闹钟了。", pinyin: "Méi wèn tí, wǒ yǐ jīng shè hǎo nào zhōng le.", en: "No problem, I've already set the alarm clock." }
+              { speaker: "A", text: "明天早上七点叫醒我。", pinyin: "Míng tiān zǎo shang qī diǎn jiào xǐng wǒ.", en: "Wake me up at seven tomorrow morning." },
+              { speaker: "B", text: "没问题，我设好闹钟了。", pinyin: "Méi wèn tí, wǒ shè hǎo nào zhōng le.", en: "No problem, I've set the alarm clock." }
             ]}
           ]}
         ]
@@ -2430,72 +2445,72 @@
         chars: [
           { hanzi: "说", pinyin: "shuō", en: "speak / say", img: "💬", words: [
             { word: "说话", pinyin: "shuō huà", en: "speak / talk", dialogue: [
-              { speaker: "A", text: "在图书馆里说话要轻轻的。", pinyin: "Zài tú shū guǎn lǐ shuō huà yào qīng qīng de.", en: "We should speak softly in the library." },
-              { speaker: "B", text: "明白，不要打扰别人看书。", pinyin: "Míng bai, bú yào dǎ rǎo bié rén kàn shū.", en: "Got it, so we don't disturb others reading." }
+              { speaker: "A", text: "在图书馆里要轻轻说话。", pinyin: "Zài tú shū guǎn lǐ yào qīng qīng shuō huà.", en: "Speak softly in the library." },
+              { speaker: "B", text: "好的，我不打扰大家。", pinyin: "Hǎo de, wǒ bù dǎ rǎo dà jiā.", en: "Okay, I won't disturb anyone." }
             ]},
             { word: "说汉语", pinyin: "shuō Hàn yǔ", en: "speak Chinese", dialogue: [
-              { speaker: "A", text: "你的汉语说得越来越流利了！", pinyin: "Nǐ de Hàn yǔ shuō de yuè lái yuè liú lì le!", en: "You speak Chinese more and more fluently!" },
-              { speaker: "B", text: "谢谢鼓励，我每天都练习说汉语。", pinyin: "Xiè xie gǔ lì, wǒ měi tiān dōu liàn xí shuō Hàn yǔ.", en: "Thanks for the encouragement; I practice speaking Chinese every day." }
+              { speaker: "A", text: "你的汉语说得真流利！", pinyin: "Nǐ de Hàn yǔ shuō de zhēn liú lì!", en: "You speak Chinese so fluently!" },
+              { speaker: "B", text: "谢谢，我每天练习说汉语。", pinyin: "Xiè xie, wǒ měi tiān liàn xí shuō Hàn yǔ.", en: "Thanks, I practice speaking Chinese every day." }
             ]},
             { word: "说明", pinyin: "shuō míng", en: "explain / instructions", dialogue: [
-              { speaker: "A", text: "拼装玩具之前先看看说明书。", pinyin: "Pīn zhuāng wán jù zhī qián xiān kàn kan shuō míng shū.", en: "Read the instruction manual before assembling the toy." },
-              { speaker: "B", text: "好的，按步骤拼又快又准确。", pinyin: "Hǎo de, àn bù zhòu pīn yòu kuài yòu zhǔn què.", en: "Okay, assembling step-by-step is both fast and accurate." }
+              { speaker: "A", text: "先看看玩具的说明书吧。", pinyin: "Xiān kàn kan wán jù de shuō míng shū ba.", en: "Let's read the toy's instruction manual first." },
+              { speaker: "B", text: "好的，按步骤拼很快。", pinyin: "Hǎo de, àn bù zhòu pīn hěn kuài.", en: "Okay, assembling step by step is fast." }
             ]}
           ]},
           { hanzi: "话", pinyin: "huà", en: "words / speech", img: "🗣️", words: [
             { word: "电话", pinyin: "diàn huà", en: "telephone", dialogue: [
-              { speaker: "A", text: "到家后记得给我打个电话报平安。", pinyin: "Dào jiā hòu jì de gěi wǒ dǎ ge diàn huà bào píng ān.", en: "Remember to call me when you get home to let me know you're safe." },
-              { speaker: "B", text: "好的，我一进门就给你打电话。", pinyin: "Hǎo de, wǒ yí jìn mén jiù gěi nǐ dǎ diàn huà.", en: "Okay, I'll call you as soon as I walk in the door." }
+              { speaker: "A", text: "到家后给我打个电话。", pinyin: "Dào jiā hòu gěi wǒ dǎ ge diàn huà.", en: "Give me a call when you get home." },
+              { speaker: "B", text: "好的，我一定给你打电话。", pinyin: "Hǎo de, wǒ yí dìng gěi nǐ dǎ diàn huà.", en: "Okay, I will definitely call you." }
             ]},
             { word: "普通话", pinyin: "Pǔ tōng huà", en: "Mandarin", dialogue: [
-              { speaker: "A", text: "大家一起说普通话，交流真方便。", pinyin: "Dà jiā yì qǐ shuō Pǔ tōng huà, jiāo liú zhēn fāng biàn.", en: "When everyone speaks Mandarin, communication is so convenient." },
-              { speaker: "B", text: "是啊，标准又清晰。", pinyin: "Shì a, biāo zhǔn yòu qīng xī.", en: "Yes, standard and clear." }
+              { speaker: "A", text: "大家都说普通话。", pinyin: "Dà jiā dōu shuō Pǔ tōng huà.", en: "Everyone speaks Mandarin." },
+              { speaker: "B", text: "普通话听起来很清楚。", pinyin: "Pǔ tōng huà tīng qǐ lái hěn qīng chu.", en: "Mandarin sounds very clear." }
             ]},
             { word: "童话", pinyin: "tóng huà", en: "fairy tale", dialogue: [
-              { speaker: "A", text: "睡前妈妈给我讲了一个美丽的童话故事。", pinyin: "Shuì qián mā ma gěi wǒ jiǎng le yí ge měi lì de tóng huà gù shi.", en: "Mom told me a beautiful fairy tale before bedtime." },
-              { speaker: "B", text: "童话世界里充满了奇思妙想。", pinyin: "Tóng huà shì jiè lǐ chōng mǎn le qí sī miào xiǎng.", en: "The fairy tale world is full of wonderful imagination." }
+              { speaker: "A", text: "妈妈给我讲了一个童话。", pinyin: "Mā ma gěi wǒ jiǎng le yí ge tóng huà.", en: "Mom told me a fairy tale." },
+              { speaker: "B", text: "我也喜欢看童话书。", pinyin: "Wǒ yě xǐ huan kàn tóng huà shū.", en: "I like reading fairy tale books too." }
             ]}
           ]},
           { hanzi: "读", pinyin: "dú", en: "read", img: "📖", words: [
             { word: "读书", pinyin: "dú shū", en: "read books", dialogue: [
-              { speaker: "A", text: "读书能让我们学到很多新知识。", pinyin: "Dú shū néng ràng wǒ men xué dào hěn duō xīn zhī shi.", en: "Reading books allows us to learn lots of new knowledge." },
-              { speaker: "B", text: "我每天晚上都会读书半小时。", pinyin: "Wǒ měi tiān wǎn shang dōu huì dú shū bàn xiǎo shí.", en: "I read books for half an hour every evening." }
+              { speaker: "A", text: "我每天晚上都读书。", pinyin: "Wǒ měi tiān wǎn shang dōu dú shū.", en: "I read books every evening." },
+              { speaker: "B", text: "读书是一个好习惯。", pinyin: "Dú shū shì yí ge hǎo xí guàn.", en: "Reading books is a good habit." }
             ]},
             { word: "朗读", pinyin: "lǎng dú", en: "read aloud", dialogue: [
-              { speaker: "A", text: "早读课上同学们正在大声朗读课文。", pinyin: "Zǎo dú kè shàng tóng xué men zhèng zài dà shēng lǎng dú kè wén.", en: "During morning reading class, students are reading the text aloud." },
-              { speaker: "B", text: "朗读有助于培养语感。", pinyin: "Lǎng dú yǒu zhù yú péi yǎng yǔ gǎn.", en: "Reading aloud helps develop a feel for the language." }
+              { speaker: "A", text: "同学们正在大声朗读课文。", pinyin: "Tóng xué men zhèng zài dà shēng lǎng dú kè wén.", en: "The students are reading the text aloud." },
+              { speaker: "B", text: "大家的声音真洪亮！", pinyin: "Dà jiā de shēng yīn zhēn hóng liàng!", en: "Everyone's voices are so clear and loud!" }
             ]},
             { word: "阅读", pinyin: "yuè dú", en: "reading", dialogue: [
-              { speaker: "A", text: "你平时喜欢阅读哪一类的书籍？", pinyin: "Nǐ píng shí xǐ huan yuè dú nǎ yí lèi de shū jí?", en: "What kind of books do you usually like reading?" },
-              { speaker: "B", text: "我最喜欢阅读历史和科普故事。", pinyin: "Wǒ zuì xǐ huan yuè dú lì shǐ hé kē pǔ gù shi.", en: "I like reading history and popular science stories best." }
+              { speaker: "A", text: "你平时喜欢阅读什么书？", pinyin: "Nǐ píng shí xǐ huan yuè dú shén me shū?", en: "What books do you usually like reading?" },
+              { speaker: "B", text: "我最喜欢阅读历史故事。", pinyin: "Wǒ zuì xǐ huan yuè dú lì shǐ gù shi.", en: "I like reading history stories best." }
             ]}
           ]},
           { hanzi: "请", pinyin: "qǐng", en: "please / invite", img: "🤝", words: [
             { word: "请问", pinyin: "qǐng wèn", en: "excuse me / may I ask", dialogue: [
-              { speaker: "A", text: "请问，去地铁站怎么走？", pinyin: "Qǐng wèn, qù dì tiě zhàn zěn me zǒu?", en: "Excuse me, how do I get to the subway station?" },
-              { speaker: "B", text: "前面红绿灯右转就到了。", pinyin: "Qián miàn hóng lǜ dēng yòu zhuǎn jiù dào le.", en: "Turn right at the traffic light ahead and you're there." }
+              { speaker: "A", text: "请问，地铁站在哪里？", pinyin: "Qǐng wèn, dì tiě zhàn zài nǎ lǐ?", en: "Excuse me, where is the subway station?" },
+              { speaker: "B", text: "往前走右转就到了。", pinyin: "Wǎng qián zǒu yòu zhuǎn jiù dào le.", en: "Walk straight ahead and turn right." }
             ]},
             { word: "请进", pinyin: "qǐng jìn", en: "please come in", dialogue: [
-              { speaker: "A", text: "咚咚咚，王老师，我可以进来吗？", pinyin: "Dōng dōng dōng, Wáng lǎo shī, wǒ kě yǐ jìn lái ma?", en: "Knock knock, Teacher Wang, may I come in?" },
+              { speaker: "A", text: "王老师，我可以进来吗？", pinyin: "Wáng lǎo shī, wǒ kě yǐ jìn lái ma?", en: "Teacher Wang, may I come in?" },
               { speaker: "B", text: "请进，快请坐吧！", pinyin: "Qǐng jìn, kuài qǐng zuò ba!", en: "Please come in, have a seat!" }
             ]},
             { word: "请客", pinyin: "qǐng kè", en: "treat someone", dialogue: [
-              { speaker: "A", text: "今天我过生日，我请客吃蛋糕！", pinyin: "Jīn tiān wǒ guò shēng rì, wǒ qǐng kè chī dàn gāo!", en: "Today is my birthday, it's my treat for cake!" },
-              { speaker: "B", text: "祝你生日快乐，天天开心！", pinyin: "Zhù nǐ shēng rì kuài lè, tiān tiān kāi xīn!", en: "Happy birthday to you, be happy every day!" }
+              { speaker: "A", text: "今天我请客吃蛋糕！", pinyin: "Jīn tiān wǒ qǐng kè chī dàn gāo!", en: "Today it's my treat for cake!" },
+              { speaker: "B", text: "谢谢你，祝你生日快乐！", pinyin: "Xiè xie nǐ, zhù nǐ shēng rì kuài lè!", en: "Thank you, happy birthday to you!" }
             ]}
           ]},
           { hanzi: "谢", pinyin: "xiè", en: "thank", img: "🙏", words: [
             { word: "谢谢", pinyin: "xiè xie", en: "thank you", dialogue: [
-              { speaker: "A", text: "你的橡皮掉了，我帮你捡起来了。", pinyin: "Nǐ de xiàng pí diào le, wǒ bāng nǐ jiǎn qǐ lái le.", en: "Your eraser dropped; I picked it up for you." },
-              { speaker: "B", text: "谢谢你，你真热心！", pinyin: "Xiè xie nǐ, nǐ zhēn rè xīn!", en: "Thank you, you're so kind-hearted!" }
+              { speaker: "A", text: "我帮你把书捡起来了。", pinyin: "Wǒ bāng nǐ bǎ shū jiǎn qǐ lái le.", en: "I picked up your book for you." },
+              { speaker: "B", text: "谢谢你，你真热心！", pinyin: "Xiè xie nǐ, nǐ zhēn rè xīn!", en: "Thank you, you're so kind!" }
             ]},
             { word: "感谢", pinyin: "gǎn xiè", en: "appreciate / gratitude", dialogue: [
-              { speaker: "A", text: "非常感谢大家这学期的努力与配合。", pinyin: "Fēi cháng gǎn xiè dà jiā zhè xué qī de nǔ lì yǔ pèi hé.", en: "Thank you all very much for your hard work and cooperation this semester." },
-              { speaker: "B", text: "也感谢老师的辛勤教导！", pinyin: "Yě gǎn xiè lǎo shī de xīn qín jiào dǎo!", en: "Thank you too, teacher, for your dedicated guidance!" }
+              { speaker: "A", text: "非常感谢老师的耐心教导。", pinyin: "Fēi cháng gǎn xiè lǎo shī de nài xīn jiào dǎo.", en: "Thank you very much for the teacher's patient guidance." },
+              { speaker: "B", text: "不客气，你进步很大！", pinyin: "Bú kè qi, nǐ jìn bù hěn dà!", en: "You're welcome, you've made great progress!" }
             ]},
             { word: "多谢", pinyin: "duō xiè", en: "many thanks", dialogue: [
-              { speaker: "A", text: "这道题的解题思路我发给你了。", pinyin: "Zhè dào tí de jiě tí sī lù wǒ fā gěi nǐ le.", en: "I've sent you the solution approach for this problem." },
-              { speaker: "B", text: "多谢指点，我一下子就明白了！", pinyin: "Duō xiè zhǐ diǎn, wǒ yí xià zi jiù míng bai le!", en: "Many thanks for the pointer, I understood right away!" }
+              { speaker: "A", text: "这道题的答案我发给你了。", pinyin: "Zhè dào tí de dá àn wǒ fā gěi nǐ le.", en: "I sent you the answer to this question." },
+              { speaker: "B", text: "多谢帮忙，我明白了！", pinyin: "Duō xiè bāng máng, wǒ míng bai le!", en: "Many thanks for the help, I understand now!" }
             ]}
           ]}
         ]
@@ -2514,68 +2529,68 @@
               { speaker: "B", text: "你好！我也很高兴认识你。", pinyin: "Nǐ hǎo! Wǒ yě hěn gāo xìng rèn shi nǐ.", en: "Hello! Nice to meet you too." }
             ]},
             { word: "你们", pinyin: "nǐ men", en: "you (plural)", dialogue: [
-              { speaker: "A", text: "同学们，你们准备好上课了吗？", pinyin: "Tóng xué men, nǐ men zhǔn bèi hǎo shàng kè le ma?", en: "Classmates, are you all ready for class?" },
-              { speaker: "B", text: "老师，我们已经准备好了！", pinyin: "Lǎo shī, wǒ men yǐ jīng zhǔn bèi hǎo le!", en: "Teacher, we are already ready!" }
+              { speaker: "A", text: "同学们，你们准备好了吗？", pinyin: "Tóng xué men, nǐ men zhǔn bèi hǎo le ma?", en: "Classmates, are you all ready?" },
+              { speaker: "B", text: "老师，我们已经准备好了！", pinyin: "Lǎo shī, wǒ men yǐ jīng zhǔn bèi hǎo le!", en: "Teacher, we are ready!" }
             ]},
             { word: "你的", pinyin: "nǐ de", en: "your / yours", dialogue: [
-              { speaker: "A", text: "请问这本蓝色封面的书是你的吗？", pinyin: "Qǐng wèn zhè běn lán sè fēng miàn de shū shì nǐ de ma?", en: "Excuse me, is this blue-covered book yours?" },
-              { speaker: "B", text: "是的，上面写着我的名字。", pinyin: "Shì de, shàng miàn xiě zhe wǒ de míng zi.", en: "Yes, my name is written on it." }
+              { speaker: "A", text: "这本蓝色的书是你的吗？", pinyin: "Zhè běn lán sè de shū shì nǐ de ma?", en: "Is this blue book yours?" },
+              { speaker: "B", text: "是的，这是我的中文书。", pinyin: "Shì de, zhè shì wǒ de Zhōng wén shū.", en: "Yes, this is my Chinese book." }
             ]}
           ]},
           { hanzi: "他", pinyin: "tā", en: "he / him", img: "👦", words: [
             { word: "他们", pinyin: "tā men", en: "they / them", dialogue: [
-              { speaker: "A", text: "操场上那些男孩子在踢足球吗？", pinyin: "Cāo chǎng shàng nà xiē nán hái zi zài tī zú qiú ma?", en: "Are those boys on the playground playing soccer?" },
-              { speaker: "B", text: "是的，他们正在进行友谊赛。", pinyin: "Shì de, tā men zhèng zài jìn xíng yǒu yì sài.", en: "Yes, they are having a friendly match." }
+              { speaker: "A", text: "操场上的男孩在踢足球吗？", pinyin: "Cāo chǎng shàng de nán hái zài tī zú qiú ma?", en: "Are the boys on the playground playing soccer?" },
+              { speaker: "B", text: "是的，他们踢得很开心。", pinyin: "Shì de, tā men tī de hěn kāi xīn.", en: "Yes, they are playing happily." }
             ]},
             { word: "他人", pinyin: "tā rén", en: "others", dialogue: [
-              { speaker: "A", text: "乐于助人是指主动帮助他人。", pinyin: "Lè yú zhù rén shì zhǐ zhǔ dòng bāng zhù tā rén.", en: "Being helpful means taking the initiative to help others." },
-              { speaker: "B", text: "帮助别人自己也会觉得快乐。", pinyin: "Bāng zhù bié rén zì jǐ yě huì jué de kuài lè.", en: "Helping others makes oneself feel happy too." }
+              { speaker: "A", text: "我们要主动帮助他人。", pinyin: "Wǒ men yào zhǔ dòng bāng zhù tā rén.", en: "We should actively help others." },
+              { speaker: "B", text: "帮助别人自己也很快乐。", pinyin: "Bāng zhù bié rén zì jǐ yě hěn kuài lè.", en: "Helping others makes us happy too." }
             ]},
             { word: "吉他", pinyin: "jí tā", en: "guitar", dialogue: [
-              { speaker: "A", text: "哥哥正在房间里练习弹吉他。", pinyin: "Gē ge zhèng zài fáng jiān lǐ liàn xí tán jí tā.", en: "Older brother is practicing playing the guitar in his room." },
+              { speaker: "A", text: "哥哥正在房间里弹吉他。", pinyin: "Gē ge zhèng zài fáng jiān lǐ tán jí tā.", en: "Older brother is playing the guitar in his room." },
               { speaker: "B", text: "他弹吉他的样子真帅气。", pinyin: "Tā tán jí tā de yàng zi zhēn shuài qi.", en: "He looks so cool playing the guitar." }
             ]}
           ]},
           { hanzi: "休", pinyin: "xiū", en: "rest", img: "🛋️", words: [
             { word: "休息", pinyin: "xiū xi", en: "take a rest", dialogue: [
-              { speaker: "A", text: "学习了四十五分钟，眼睛该休息一下了。", pinyin: "Xué xí le sì shí wǔ fēn zhōng, yǎn jing gāi xiū xi yí xià le.", en: "After studying for 45 minutes, your eyes should take a break." },
-              { speaker: "B", text: "好的，我去阳台看看远处的绿树。", pinyin: "Hǎo de, wǒ qù yáng tái kàn kan yuǎn chù de lǜ shù.", en: "Okay, I'll go to the balcony to look at the green trees in the distance." }
+              { speaker: "A", text: "下课了，大家休息十分钟。", pinyin: "Xià kè le, dà jiā xiū xi shí fēn zhōng.", en: "Class is over, everyone rest for ten minutes." },
+              { speaker: "B", text: "好的，我去喝点水。", pinyin: "Hǎo de, wǒ qù hē diǎn shuǐ.", en: "Okay, I'll go drink some water." }
             ]},
             { word: "午休", pinyin: "wǔ xiū", en: "lunch break / nap", dialogue: [
-              { speaker: "A", text: "中午吃完饭后，大家都会午休一会儿。", pinyin: "Zhōng wǔ chī wán fàn hòu, dà jiā dōu huì wǔ xiū yí huìr.", en: "After lunch at noon, everyone takes a short midday rest." },
-              { speaker: "B", text: "午休后下午上课更有精神。", pinyin: "Wǔ xiū hòu xià wǔ shàng kè gèng yǒu jīng shen.", en: "After a midday nap, we have more energy for afternoon classes." }
+              { speaker: "A", text: "中午吃完饭要午休一会儿。", pinyin: "Zhōng wǔ chī wán fàn yào wǔ xiū yí huìr.", en: "Take a short nap after lunch at noon." },
+              { speaker: "B", text: "午休后下午上课更有精神。", pinyin: "Wǔ xiū hòu xià wǔ shàng kè gèng yǒu jīng shen.", en: "After a nap, we have more energy for afternoon classes." }
             ]},
             { word: "退休", pinyin: "tuì xiū", en: "retire", dialogue: [
-              { speaker: "A", text: "奶奶退休以后学会了画国画。", pinyin: "Nǎi nai tuì xiū yǐ hòu xué huì le huà guó huà.", en: "After retiring, Grandma learned traditional Chinese painting." },
-              { speaker: "B", text: "她的退休生活真是丰富多彩！", pinyin: "Tā de tuì xiū shēng huó zhēn shì fēng fù duō cǎi!", en: "Her retired life is truly rich and colorful!" }
+              { speaker: "A", text: "奶奶退休后学会了画国画。", pinyin: "Nǎi nai tuì xiū hòu xué huì le huà guó huà.", en: "After retiring, Grandma learned traditional painting." },
+              { speaker: "B", text: "她的生活真是丰富多彩！", pinyin: "Tā de shēng huó zhēn shì fēng fù duō cǎi!", en: "Her life is truly rich and colorful!" }
             ]}
           ]},
           { hanzi: "住", pinyin: "zhù", en: "live / stay", img: "🏠", words: [
             { word: "居住", pinyin: "jū zhù", en: "reside / live", dialogue: [
-              { speaker: "A", text: "你现在居住在哪个城市？", pinyin: "Nǐ xiàn zài jū zhù zài nǎ ge chéng shì?", en: "Which city do you currently live in?" },
-              { speaker: "B", text: "我居住在一座靠海的美丽城市。", pinyin: "Wǒ jū zhù zài yí zuò kào hǎi de měi lì chéng shì.", en: "I live in a beautiful city by the sea." }
+              { speaker: "A", text: "你现在居住在哪个城市？", pinyin: "Nǐ xiàn zài jū zhù zài nǎ ge chéng shì?", en: "Which city do you live in now?" },
+              { speaker: "B", text: "我居住在一座美丽的海边城市。", pinyin: "Wǒ jū zhù zài yí zuò měi lì de hǎi biān chéng shì.", en: "I live in a beautiful seaside city." }
             ]},
             { word: "记住", pinyin: "jì zhu", en: "remember", dialogue: [
-              { speaker: "A", text: "今天学的五个汉字你都记住了吗？", pinyin: "Jīn tiān xué de wǔ ge Hàn zì nǐ dōu jì zhu le ma?", en: "Did you remember all five Chinese characters we learned today?" },
-              { speaker: "B", text: "全都记住了，还能组词造句呢！", pinyin: "Quán dōu jì zhu le, hái néng zǔ cí zào jù ne!", en: "I remembered them all, and can even make words and sentences!" }
+              { speaker: "A", text: "今天的生词你都记住了吗？", pinyin: "Jīn tiān de shēng cí nǐ dōu jì zhu le ma?", en: "Did you remember today's new words?" },
+              { speaker: "B", text: "全都记住了，我还会写呢！", pinyin: "Quán dōu jì zhu le, wǒ hái huì xiě ne!", en: "I remembered them all, and can write them too!" }
             ]},
             { word: "停住", pinyin: "tíng zhu", en: "stop / halt", dialogue: [
-              { speaker: "A", text: "红灯亮了，汽车在斑马线前停住了。", pinyin: "Hóng dēng liàng le, qì chē zài bān mǎ xiàn qián tíng zhu le.", en: "The red light turned on, and the car stopped before the crosswalk." },
-              { speaker: "B", text: "遵守交通规则人人有责。", pinyin: "Zūn shǒu jiāo tōng guī zé rén rén yǒu zé.", en: "Obeying traffic rules is everyone's responsibility." }
+              { speaker: "A", text: "红灯亮了，汽车停住了。", pinyin: "Hóng dēng liàng le, qì chē tíng zhu le.", en: "The red light turned on, and the car stopped." },
+              { speaker: "B", text: "我们要遵守交通规则。", pinyin: "Wǒ men yào zūn shǒu jiāo tōng guī zé.", en: "We should obey traffic rules." }
             ]}
           ]},
           { hanzi: "作", pinyin: "zuò", en: "do / work", img: "✍️", words: [
             { word: "作业", pinyin: "zuò yè", en: "homework", dialogue: [
-              { speaker: "A", text: "今天的中文作业你写完了吗？", pinyin: "Jīn tiān de Zhōng wén zuò yè nǐ xiě wán le ma?", en: "Have you finished today's Chinese homework?" },
-              { speaker: "B", text: "写完了，我还复习了一遍生词。", pinyin: "Xiě wán le, wǒ hái fù xí le yí biàn shēng cí.", en: "Finished, and I also reviewed the new words once." }
+              { speaker: "A", text: "今天的中文作业写完了吗？", pinyin: "Jīn tiān de Zhōng wén zuò yè xiě wán le ma?", en: "Have you finished today's Chinese homework?" },
+              { speaker: "B", text: "写完了，我都检查了一遍。", pinyin: "Xiě wán le, wǒ dōu jiǎn chá le yí biàn.", en: "Finished, and I checked it once." }
             ]},
             { word: "工作", pinyin: "gōng zuò", en: "work / job", dialogue: [
-              { speaker: "A", text: "爸爸在医院工作，是一名医生。", pinyin: "Bà ba zài yī yuàn gōng zuò, shì yì míng yī shēng.", en: "Dad works at a hospital; he is a doctor." },
-              { speaker: "B", text: "医生的工作真伟大！", pinyin: "Yī shēng de gōng zuò zhēn wěi dà!", en: "A doctor's job is truly noble!" }
+              { speaker: "A", text: "爸爸在医院工作，是医生。", pinyin: "Bà ba zài yī yuàn gōng zuò, shì yī shēng.", en: "Dad works at a hospital; he is a doctor." },
+              { speaker: "B", text: "医生的工作真伟大！", pinyin: "Yī shēng de gōng zuò zhēn wěi dà!", en: "A doctor's job is truly great!" }
             ]},
             { word: "合作", pinyin: "hé zuò", en: "cooperate", dialogue: [
-              { speaker: "A", text: "这次小组海报需要我们一起合作完成。", pinyin: "Zhè cì xiǎo zǔ hǎi bào xū yào wǒ men yì qǐ hé zuò wán chéng.", en: "This group poster requires us to cooperate together to finish." },
-              { speaker: "B", text: "你负责画画，我负责写字，分工合作！", pinyin: "Nǐ fù zé huà huà, wǒ fù zé xiě zì, fēn gōng hé zuò!", en: "You're in charge of drawing, I'm in charge of writing—teamwork!" }
+              { speaker: "A", text: "我们一起合作完成海报吧。", pinyin: "Wǒ men yì qǐ hé zuò wán chéng hǎi bào ba.", en: "Let's cooperate to finish the poster together." },
+              { speaker: "B", text: "好呀，你画画，我写字！", pinyin: "Hǎo ya, nǐ huà huà, wǒ xiě zì!", en: "Great, you draw and I write!" }
             ]}
           ]}
         ]
@@ -2590,72 +2605,72 @@
         chars: [
           { hanzi: "花", pinyin: "huā", en: "flower", img: "🌸", words: [
             { word: "花园", pinyin: "huā yuán", en: "garden", dialogue: [
-              { speaker: "A", text: "春天花园里开满了五颜六色的花。", pinyin: "Chūn tiān huā yuán lǐ kāi mǎn le wǔ yán liù sè de huā.", en: "In spring, the garden is full of colorful blooming flowers." },
-              { speaker: "B", text: "还有小蜜蜂在花丛中飞来飞去。", pinyin: "Hái yǒu xiǎo mì fēng zài huā cóng zhōng fēi lái fēi qù.", en: "There are also little bees flying around among the flowers." }
+              { speaker: "A", text: "花园里开满了五颜六色的花。", pinyin: "Huā yuán lǐ kāi mǎn le wǔ yán liù sè de huā.", en: "The garden is full of colorful flowers." },
+              { speaker: "B", text: "春天的花园真美丽！", pinyin: "Chūn tiān de huā yuán zhēn měi lì!", en: "The spring garden is so beautiful!" }
             ]},
             { word: "鲜花", pinyin: "xiān huā", en: "fresh flowers", dialogue: [
-              { speaker: "A", text: "母亲节那天，我送给妈妈一束鲜花。", pinyin: "Mǔ qīn jié nà tiān, wǒ sòng gěi mā ma yí shù xiān huā.", en: "On Mother's Day, I gave Mom a bouquet of fresh flowers." },
-              { speaker: "B", text: "妈妈收到鲜花一定笑得很开心。", pinyin: "Mā ma shōu dào xiān huā yí dìng xiào de hěn kāi xīn.", en: "Mom must have smiled happily when she received the flowers." }
+              { speaker: "A", text: "我送给妈妈一束鲜花。", pinyin: "Wǒ sòng gěi mā ma yí shù xiān huā.", en: "I gave Mom a bouquet of fresh flowers." },
+              { speaker: "B", text: "妈妈收到鲜花很开心。", pinyin: "Mā ma shōu dào xiān huā hěn kāi xīn.", en: "Mom is very happy to receive the flowers." }
             ]},
             { word: "雪花", pinyin: "xuě huā", en: "snowflake", dialogue: [
-              { speaker: "A", text: "快看，天空飘下洁白的雪花了！", pinyin: "Kuài kàn, tiān kōng piāo xià jié bái de xuě huā le!", en: "Look quickly, pure white snowflakes are falling from the sky!" },
-              { speaker: "B", text: "下雪啦，我们可以去堆雪人了！", pinyin: "Xià xuě la, wǒ men kě yǐ qù duī xuě rén le!", en: "It's snowing! We can go build a snowman!" }
+              { speaker: "A", text: "快看，天空飘下雪花了！", pinyin: "Kuài kàn, tiān kōng piāo xià xuě huā le!", en: "Look, snowflakes are falling from the sky!" },
+              { speaker: "B", text: "下雪啦，我们去堆雪人吧！", pinyin: "Xià xuě la, wǒ men qù duī xuě rén ba!", en: "It's snowing, let's build a snowman!" }
             ]}
           ]},
           { hanzi: "草", pinyin: "cǎo", en: "grass", img: "🌱", words: [
             { word: "小草", pinyin: "xiǎo cǎo", en: "little grass", dialogue: [
-              { speaker: "A", text: "春风吹过，小草偷偷地从土里钻出来了。", pinyin: "Chūn fēng chuī guò, xiǎo cǎo tōu tōu de cóng tǔ lǐ zuān chū lái le.", en: "As the spring breeze blows, little grass peeks out from the soil." },
-              { speaker: "B", text: "我们要爱护小草，不要踩踏草坪。", pinyin: "Wǒ men yào ài hù xiǎo cǎo, bú yào cǎi tà cǎo píng.", en: "We should care for the grass and not step on the lawn." }
+              { speaker: "A", text: "春天的小草变绿了。", pinyin: "Chūn tiān de xiǎo cǎo biàn lǜ le.", en: "The little grass turns green in spring." },
+              { speaker: "B", text: "我们要爱护小草。", pinyin: "Wǒ men yào ài hù xiǎo cǎo.", en: "We should care for the grass." }
             ]},
             { word: "草莓", pinyin: "cǎo méi", en: "strawberry", dialogue: [
-              { speaker: "A", text: "红彤彤的草莓酸甜可口，真好吃！", pinyin: "Hóng tōng tōng de cǎo méi suān tián kě kǒu, zhēn hǎo chī!", en: "Bright red strawberries are sweet-and-sour and tasty!" },
-              { speaker: "B", text: "周末我们一起去果园摘草莓吧。", pinyin: "Zhōu mò wǒ men yì qǐ qù guǒ yuán zhāi cǎo méi ba.", en: "Let's go to the orchard to pick strawberries this weekend." }
+              { speaker: "A", text: "红红的草莓酸甜可口。", pinyin: "Hóng hóng de cǎo méi suān tián kě kǒu.", en: "Red strawberries are sweet and sour." },
+              { speaker: "B", text: "周末我们去摘草莓吧。", pinyin: "Zhōu mò wǒ men qù zhāi cǎo méi ba.", en: "Let's go pick strawberries this weekend." }
             ]},
             { word: "草原", pinyin: "cǎo yuán", en: "grassland", dialogue: [
-              { speaker: "A", text: "一望无际的大草原上奔跑着骏马。", pinyin: "Yí wàng wú jì de dà cǎo yuán shàng bēn pǎo zhe jùn mǎ.", en: "Fine horses gallop across the boundless grassland." },
-              { speaker: "B", text: "蓝天白云配绿草原，景色太壮观了！", pinyin: "Lán tiān bái yún pèi lǜ cǎo yuán, jǐng sè tài zhuàng guān le!", en: "Blue sky and white clouds over green grassland—what a magnificent view!" }
+              { speaker: "A", text: "大草原上有很多骏马。", pinyin: "Dà cǎo yuán shàng yǒu hěn duō jùn mǎ.", en: "There are many fine horses on the grassland." },
+              { speaker: "B", text: "绿色的草原真辽阔！", pinyin: "Lǜ sè de cǎo yuán zhēn liáo kuò!", en: "The green grassland is so vast!" }
             ]}
           ]},
           { hanzi: "茶", pinyin: "chá", en: "tea", img: "🫖", words: [
             { word: "绿茶", pinyin: "lǜ chá", en: "green tea", dialogue: [
-              { speaker: "A", text: "中国有名的绿茶有哪些？", pinyin: "Zhōng guó yǒu míng de lǜ chá yǒu nǎ xiē?", en: "What are some famous green teas in China?" },
-              { speaker: "B", text: "杭州的西湖龙井就是很有名的绿茶。", pinyin: "Háng zhōu de Xī Hú Lóng Jǐng jiù shì hěn yǒu míng de lǜ chá.", en: "Hangzhou's West Lake Longjing is a very famous green tea." }
+              { speaker: "A", text: "西湖龙井是有名的绿茶。", pinyin: "Xī Hú Lóng Jǐng shì yǒu míng de lǜ chá.", en: "West Lake Longjing is a famous green tea." },
+              { speaker: "B", text: "这杯绿茶真清香。", pinyin: "Zhè bēi lǜ chá zhēn qīng xiāng.", en: "This cup of green tea smells so fragrant." }
             ]},
             { word: "茶杯", pinyin: "chá bēi", en: "teacup", dialogue: [
-              { speaker: "A", text: "这个青花瓷茶杯真精致。", pinyin: "Zhè ge qīng huā cí chá bēi zhēn jīng zhì.", en: "This blue-and-white porcelain teacup is so exquisite." },
-              { speaker: "B", text: "小心拿稳，刚倒的热茶有点烫。", pinyin: "Xiǎo xīn ná wěn, gāng dào de rè chá yǒu diǎn tàng.", en: "Hold it carefully; the freshly poured hot tea is a bit hot." }
+              { speaker: "A", text: "这个青花瓷茶杯真精致。", pinyin: "Zhè ge qīng huā cí chá bēi zhēn jīng zhì.", en: "This blue-and-white porcelain teacup is exquisite." },
+              { speaker: "B", text: "小心拿稳，茶有点烫。", pinyin: "Xiǎo xīn ná wěn, chá yǒu diǎn tàng.", en: "Hold it carefully, the tea is a bit hot." }
             ]},
             { word: "茶叶", pinyin: "chá yè", en: "tea leaves", dialogue: [
-              { speaker: "A", text: "用热水冲泡茶叶后，叶子会慢慢舒展开。", pinyin: "Yòng rè shuǐ chōng pào chá yè hòu, yè zi huì màn màn shū zhǎn kāi.", en: "After steeping tea leaves in hot water, the leaves slowly unfurl." },
-              { speaker: "B", text: "茶香也随之飘满了整个房间。", pinyin: "Chá xiāng yě suí zhī piāo mǎn le zhěng ge fáng jiān.", en: "The aroma of tea then fills the entire room." }
+              { speaker: "A", text: "热水泡开了绿色的茶叶。", pinyin: "Rè shuǐ pào kāi le lǜ sè de chá yè.", en: "Hot water steeped open the green tea leaves." },
+              { speaker: "B", text: "房间里充满了茶香。", pinyin: "Fáng jiān lǐ chōng mǎn le chá xiāng.", en: "The room is filled with the aroma of tea." }
             ]}
           ]},
           { hanzi: "菜", pinyin: "cài", en: "vegetable / dish", img: "🥬", words: [
             { word: "蔬菜", pinyin: "shū cài", en: "vegetables", dialogue: [
-              { speaker: "A", text: "多吃新鲜蔬菜对身体健康很有益。", pinyin: "Duō chī xīn xiān shū cài duì shēn tǐ jiàn kāng hěn yǒu yì.", en: "Eating more fresh vegetables is very beneficial to health." },
-              { speaker: "B", text: "我最喜欢吃西兰花和胡萝卜。", pinyin: "Wǒ zuì xǐ huan chī xī lán huā hé hú luó bo.", en: "I like eating broccoli and carrots best." }
+              { speaker: "A", text: "多吃新鲜蔬菜对身体好。", pinyin: "Duō chī xīn xiān shū cài duì shēn tǐ hǎo.", en: "Eating fresh vegetables is good for health." },
+              { speaker: "B", text: "我最喜欢吃胡萝卜。", pinyin: "Wǒ zuì xǐ huan chī hú luó bo.", en: "I like eating carrots best." }
             ]},
             { word: "白菜", pinyin: "bái cài", en: "Chinese cabbage", dialogue: [
-              { speaker: "A", text: "冬天炖一锅白菜豆腐汤特别暖和。", pinyin: "Dōng tiān dùn yì guō bái cài dòu fu tāng tè bié nuǎn huo.", en: "Stewing a pot of cabbage and tofu soup in winter is especially warming." },
-              { speaker: "B", text: "白菜清甜爽口，做法也很多。", pinyin: "Bái cài qīng tián shuǎng kǒu, zuò fǎ yě hěn duō.", en: "Chinese cabbage is crisp and sweet, and there are many ways to cook it." }
+              { speaker: "A", text: "冬天吃白菜豆腐汤很暖和。", pinyin: "Dōng tiān chī bái cài dòu fu tāng hěn nuǎn huo.", en: "Eating cabbage and tofu soup in winter is warming." },
+              { speaker: "B", text: "白菜清甜又爽口。", pinyin: "Bái cài qīng tián yòu shuǎng kǒu.", en: "Chinese cabbage is sweet and crisp." }
             ]},
             { word: "菜单", pinyin: "cài dān", en: "menu", dialogue: [
-              { speaker: "A", text: "服务员，请给我们拿一份菜单。", pinyin: "Fú wù yuán, qǐng gěi wǒ men ná yí fèn cài dān.", en: "Waiter, please bring us a menu." },
-              { speaker: "B", text: "好的，请看看想点些什么菜。", pinyin: "Hǎo de, qǐng kàn kan xiǎng diǎn xiē shén me cài.", en: "Certainly, please take a look at what dishes you'd like to order." }
+              { speaker: "A", text: "服务员，请给我们一份菜单。", pinyin: "Fú wù yuán, qǐng gěi wǒ men yí fèn cài dān.", en: "Waiter, please give us a menu." },
+              { speaker: "B", text: "好的，请看看想点什么菜。", pinyin: "Hǎo de, qǐng kàn kan xiǎng diǎn shén me cài.", en: "Sure, please see what dishes you'd like to order." }
             ]}
           ]},
           { hanzi: "苹", pinyin: "píng", en: "apple", img: "🍎", words: [
             { word: "苹果", pinyin: "píng guǒ", en: "apple", dialogue: [
-              { speaker: "A", text: "俗话说“一天一苹果，医生远离我”。", pinyin: "Sú huà shuō “yì tiān yì píng guǒ, yī shēng yuǎn lí wǒ”.", en: "As the saying goes, 'An apple a day keeps the doctor away.'" },
-              { speaker: "B", text: "苹果又脆又甜，营养真丰富！", pinyin: "Píng guǒ yòu cuì yòu tián, yíng yǎng zhēn fēng fù!", en: "Apples are crisp, sweet, and truly nutritious!" }
+              { speaker: "A", text: "这个红苹果又脆又甜。", pinyin: "Zhè ge hóng píng guǒ yòu cuì yòu tián.", en: "This red apple is crisp and sweet." },
+              { speaker: "B", text: "我每天都吃一个苹果。", pinyin: "Wǒ měi tiān dōu chī yí ge píng guǒ.", en: "I eat an apple every day." }
             ]},
             { word: "苹果汁", pinyin: "píng guǒ zhī", en: "apple juice", dialogue: [
-              { speaker: "A", text: "你想喝橙汁还是苹果汁？", pinyin: "Nǐ xiǎng hē chéng zhī hái shì píng guǒ zhī?", en: "Would you like orange juice or apple juice?" },
-              { speaker: "B", text: "我要一杯鲜榨的苹果汁，谢谢！", pinyin: "Wǒ yào yì bēi xiān zhà de píng guǒ zhī, xiè xie!", en: "I'd like a glass of freshly squeezed apple juice, thank you!" }
+              { speaker: "A", text: "你想喝橙汁还是苹果汁？", pinyin: "Nǐ xiǎng hē chéng zhī hái shì píng guǒ zhī?", en: "Do you want orange juice or apple juice?" },
+              { speaker: "B", text: "我要一杯苹果汁，谢谢！", pinyin: "Wǒ yào yì bēi píng guǒ zhī, xiè xie!", en: "I want a glass of apple juice, thank you!" }
             ]},
             { word: "苹果派", pinyin: "píng guǒ pài", en: "apple pie", dialogue: [
-              { speaker: "A", text: "烤箱里刚出炉的苹果派香极了！", pinyin: "Kǎo xiāng lǐ gāng chū lú de píng guǒ pài xiāng jí le!", en: "The apple pie fresh out of the oven smells amazing!" },
-              { speaker: "B", text: "外皮酥酥的，里面的苹果馅软糯香甜。", pinyin: "Wài pí sū sū de, lǐ miàn de píng guǒ xiàn ruǎn nuò xiāng tián.", en: "The crust is crispy, and the apple filling inside is soft and sweet." }
+              { speaker: "A", text: "刚烤好的苹果派真香！", pinyin: "Gāng kǎo hǎo de píng guǒ pài zhēn xiāng!", en: "The freshly baked apple pie smells great!" },
+              { speaker: "B", text: "里面的苹果馅软糯香甜。", pinyin: "Lǐ miàn de píng guǒ xiàn ruǎn nuò xiāng tián.", en: "The apple filling inside is soft and sweet." }
             ]}
           ]}
         ]
@@ -2807,9 +2822,11 @@
     let currentCard = JSON.parse(JSON.stringify(PRESET_CHAR_CARDS["日"]));
     let currentRadicalCard = JSON.parse(JSON.stringify(PRESET_RADICAL_CARDS["氵"]));
 
-    // Hanzi Writer 实例
+    // Hanzi Writer 实例与描红测验状态
     let hanziWriterInstance = null;
     let isStrokeLooping = false;
+    let isHanziQuizzing = false;
+    let isDraggingQuizStroke = false;
 
     // 弹窗状态
     let activeModalWordIndex = null;
@@ -2955,6 +2972,8 @@
       });
     });
 
+    let currentCanvasScale = 1;
+
     function scaleFlashcardCanvas() {
       const stage = document.getElementById("preview-stage");
       const canvas = document.getElementById("flashcard-canvas");
@@ -2964,6 +2983,7 @@
       const availW = Math.max(280, rect.width - pad);
       const availH = Math.max(180, rect.height - pad);
       const scale = Math.min(availW / 1280, availH / 720, 1.35);
+      currentCanvasScale = scale;
       canvas.style.transform = `scale(${scale.toFixed(4)})`;
     }
 
@@ -3390,7 +3410,7 @@
           const hanziSizeClass = len >= 4 ? "text-[38px]" : len === 3 ? "text-[46px]" : "text-[56px]";
           const pinyinLen = (w.pinyin || "").length;
           const pinyinSizeClass = pinyinLen > 12 ? "text-[22px]" : "text-[26px]";
-          const localizedEn = getLocalizedText(w.en || "", w.hanzi);
+          const localizedEn = w._customEn ? (w.en || (w._pendingWordTranslate ? "翻译中…" : "")) : getLocalizedText(w.en || "", w.hanzi);
           const enLen = localizedEn.length;
           const enSizeClass = enLen > 28
             ? "text-[15.5px] leading-snug"
@@ -3448,7 +3468,7 @@
 
         (currentRadicalCard.chars || []).slice(0, 5).forEach((item, idx) => {
           const dispChar = toDisplayText(item.hanzi || "");
-          const localizedEn = getLocalizedText(item.en || "", item.hanzi);
+          const localizedEn = item._customEn ? (item.en || (item._pendingCharTranslate ? "翻译中…" : "")) : getLocalizedText(item.en || "", item.hanzi);
           const enLen = localizedEn.length;
           const enSizeClass = enLen > 24 ? "text-[16px] leading-snug" : enLen > 15 ? "text-[18.5px] leading-snug" : "text-[22px] leading-tight";
 
@@ -3553,11 +3573,38 @@
       }
     }
 
+    function setHanziQuizzingState(active) {
+      isHanziQuizzing = !!active;
+      if (!isHanziQuizzing) isDraggingQuizStroke = false;
+
+      const box = document.getElementById("tian-zi-ge-box");
+      if (box) {
+        box.classList.toggle("quizzing-active", isHanziQuizzing);
+        box.title = isHanziQuizzing ? "描红进行中：请按正确笔顺手写" : "点击慢速朗读并重播笔顺";
+      }
+
+      const quizBtns = [
+        document.getElementById("btn-quiz-stroke"),
+        document.getElementById("btn-quiz-stroke-radical")
+      ];
+      quizBtns.forEach((btn) => {
+        if (!btn) return;
+        if (isHanziQuizzing) {
+          btn.textContent = "✍️ 描红中 (退出)";
+          btn.className = "px-2.5 py-1.5 rounded-xl bg-emerald-100 border border-emerald-500 text-xs font-bold text-emerald-900 shadow-2xs transition cursor-pointer";
+        } else {
+          btn.textContent = "✍️ 描红";
+          btn.className = "px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-xs font-bold text-[#5C554B] hover:text-amber-800 transition cursor-pointer";
+        }
+      });
+    }
+
     function initHanziWriter(char, boxSize = 240) {
       const writerBox = document.getElementById("hanzi-writer-target");
       const fallback = document.getElementById("fallback-main-char");
       if (!writerBox || !fallback) return;
 
+      setHanziQuizzingState(false);
       const innerSize = Math.round(boxSize * 0.875);
       fallback.textContent = char;
       writerBox.innerHTML = "";
@@ -3579,7 +3626,8 @@
           strokeColor: "#1F1F1F",
           outlineColor: "#E6DFD3",
           drawingColor: "#D97706",
-          drawingWidth: 16,
+          drawingWidth: 18,
+          showHintAfterMisses: 2,
           onLoadCharDataError: () => {
             showFallbackChar(char);
           }
@@ -3600,6 +3648,7 @@
     }
 
     function replayHanziStroke() {
+      setHanziQuizzingState(false);
       if (hanziWriterInstance) {
         hanziWriterInstance.cancelQuiz();
         playHanziStrokeAnimation();
@@ -3617,6 +3666,7 @@
     }
 
     function toggleLoopStroke() {
+      setHanziQuizzingState(false);
       isStrokeLooping = !isStrokeLooping;
       syncLoopButtons();
       replayHanziStroke();
@@ -3624,32 +3674,567 @@
 
     function startHanziQuiz() {
       if (!hanziWriterInstance) {
-        showToast("当前字符暂不支持在线描红", "warn");
+        showToast("当前字符暂不支持在线描红（可切换单字或常用部首）", "warn");
         return;
       }
-      isStrokeLooping = false;
-      const btn = document.getElementById("btn-loop-stroke");
-      if (btn) {
-        btn.className = "px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-xs font-bold text-[#5C554B] hover:text-amber-800 transition cursor-pointer";
+      // 再次点击「描红中」则退出描红，恢复正常笔顺
+      if (isHanziQuizzing) {
+        replayHanziStroke();
+        showToast("已退出描红模式", "info");
+        return;
       }
+
+      isStrokeLooping = false;
+      syncLoopButtons();
+      setHanziQuizzingState(true);
       showToast("请在左侧田字格中按笔顺手写描红！", "info");
+
       hanziWriterInstance.quiz({
+        showHintAfterMisses: 2,
         onComplete: (summary) => {
-          showToast(`描红完成！共 ${summary.totalMistakes} 次笔画偏差`, "success");
+          setHanziQuizzingState(false);
+          showToast(`🎉 描红完成！共 ${summary.totalMistakes} 次笔画偏差`, "success");
           setTimeout(() => {
-            if (hanziWriterInstance) hanziWriterInstance.animateCharacter();
-          }, 600);
+            if (hanziWriterInstance && !isHanziQuizzing) {
+              hanziWriterInstance.animateCharacter();
+            }
+          }, 650);
         }
       });
     }
 
     function handleMainTianZiGeClick() {
+      // 描红过程中点击/松开鼠标是在写字，绝不能中断测验或重播笔顺
+      if (isHanziQuizzing) return;
+
       if (cardMode === "char") {
         speakText(currentCard.mainChar);
       } else {
         speakText(`${currentRadicalCard.name}，${currentRadicalCard.meaningCn}`);
       }
       if (hanziWriterInstance) replayHanziStroke();
+    }
+
+    // 修正 #flashcard-canvas CSS transform: scale() 下的 HanziWriter 鼠标与触屏坐标偏移
+    (function setupHanziQuizScaleNormalizer() {
+      const unscalePoint = (clientX, clientY, rect, scale) => ({
+        x: rect.left + (clientX - rect.left) / scale,
+        y: rect.top + (clientY - rect.top) / scale
+      });
+
+      window.addEventListener("mousedown", (e) => {
+        if (!isHanziQuizzing || !e.isTrusted) return;
+        const writerBox = document.getElementById("hanzi-writer-target");
+        const svg = writerBox && writerBox.querySelector("svg");
+        if (!svg || !writerBox.contains(e.target)) return;
+
+        isDraggingQuizStroke = true;
+        const scale = currentCanvasScale || 1;
+        if (Math.abs(scale - 1) <= 0.01) return;
+
+        const rect = svg.getBoundingClientRect();
+        const pt = unscalePoint(e.clientX, e.clientY, rect, scale);
+        e.stopImmediatePropagation();
+        e.target.dispatchEvent(new MouseEvent("mousedown", {
+          bubbles: true,
+          cancelable: true,
+          view: window,
+          clientX: pt.x,
+          clientY: pt.y,
+          button: e.button,
+          buttons: e.buttons
+        }));
+      }, true);
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isHanziQuizzing || !isDraggingQuizStroke || !e.isTrusted) return;
+        const scale = currentCanvasScale || 1;
+        if (Math.abs(scale - 1) <= 0.01) return;
+
+        const writerBox = document.getElementById("hanzi-writer-target");
+        const svg = writerBox && writerBox.querySelector("svg");
+        if (!svg) return;
+
+        const rect = svg.getBoundingClientRect();
+        const pt = unscalePoint(e.clientX, e.clientY, rect, scale);
+        e.stopImmediatePropagation();
+        e.target.dispatchEvent(new MouseEvent("mousemove", {
+          bubbles: true,
+          cancelable: true,
+          view: window,
+          clientX: pt.x,
+          clientY: pt.y,
+          button: e.button,
+          buttons: e.buttons
+        }));
+      }, true);
+
+      window.addEventListener("mouseup", (e) => {
+        if (!isDraggingQuizStroke || !e.isTrusted) return;
+        const wasDragging = isDraggingQuizStroke;
+        isDraggingQuizStroke = false;
+        if (!isHanziQuizzing || !wasDragging) return;
+
+        const scale = currentCanvasScale || 1;
+        if (Math.abs(scale - 1) <= 0.01) return;
+
+        const writerBox = document.getElementById("hanzi-writer-target");
+        const svg = writerBox && writerBox.querySelector("svg");
+        if (!svg) return;
+
+        const rect = svg.getBoundingClientRect();
+        const pt = unscalePoint(e.clientX, e.clientY, rect, scale);
+        e.stopImmediatePropagation();
+        e.target.dispatchEvent(new MouseEvent("mouseup", {
+          bubbles: true,
+          cancelable: true,
+          view: window,
+          clientX: pt.x,
+          clientY: pt.y,
+          button: e.button,
+          buttons: e.buttons
+        }));
+      }, true);
+
+      const handleTouchScaled = (e) => {
+        if (!isHanziQuizzing || !e.isTrusted) return;
+        const writerBox = document.getElementById("hanzi-writer-target");
+        const svg = writerBox && writerBox.querySelector("svg");
+        if (!svg) return;
+
+        if (e.type === "touchstart") {
+          if (!writerBox.contains(e.target)) return;
+          isDraggingQuizStroke = true;
+        } else if (!isDraggingQuizStroke) {
+          return;
+        }
+        if (e.type === "touchend" || e.type === "touchcancel") {
+          isDraggingQuizStroke = false;
+        }
+
+        const scale = currentCanvasScale || 1;
+        if (Math.abs(scale - 1) <= 0.01 || typeof Touch !== "function" || typeof TouchEvent !== "function") return;
+
+        const rect = svg.getBoundingClientRect();
+        const mapTouchList = (list) => Array.from(list).map((t) => {
+          const pt = unscalePoint(t.clientX, t.clientY, rect, scale);
+          return new Touch({
+            identifier: t.identifier,
+            target: t.target,
+            clientX: pt.x,
+            clientY: pt.y,
+            screenX: t.screenX,
+            screenY: t.screenY,
+            pageX: pt.x + window.scrollX,
+            pageY: pt.y + window.scrollY,
+            radiusX: t.radiusX || 1,
+            radiusY: t.radiusY || 1,
+            rotationAngle: t.rotationAngle || 0,
+            force: t.force || 1
+          });
+        });
+
+        try {
+          const synthetic = new TouchEvent(e.type, {
+            bubbles: true,
+            cancelable: true,
+            view: window,
+            touches: mapTouchList(e.touches),
+            targetTouches: mapTouchList(e.targetTouches),
+            changedTouches: mapTouchList(e.changedTouches)
+          });
+          e.stopImmediatePropagation();
+          e.target.dispatchEvent(synthetic);
+        } catch (err) {}
+      };
+
+      ["touchstart", "touchmove", "touchend", "touchcancel"].forEach((evtName) => {
+        window.addEventListener(evtName, handleTouchScaled, { capture: true, passive: false });
+      });
+    })();
+
+    // =========================================================================
+    // 7.5 实时拼音转换与自动翻译引擎（修改词汇/句子时实时同步拼音与外语翻译）
+    // =========================================================================
+    let offlineCharPinyinCache = null;
+
+    function getOfflineCharPinyinMap() {
+      if (offlineCharPinyinCache) return offlineCharPinyinCache;
+      const map = {};
+
+      // 1. 从内置 350+ 声调音节字库提取
+      if (typeof SYLLABLE_CHAR_BANK !== "undefined") {
+        Object.entries(SYLLABLE_CHAR_BANK).forEach(([plainKey, chars]) => {
+          (chars || []).forEach((ch, idx) => {
+            if (ch && !map[ch]) {
+              map[ch] = applyToneToPlainKey(plainKey, idx + 1);
+            }
+          });
+        });
+      }
+
+      // 2. 从所有内置示例字卡与部首卡精确提取（多音字优先取常用教学读音）
+      const registerAligned = (hzStr, pyStr) => {
+        if (!hzStr || !pyStr) return;
+        const cleanChars = Array.from(hzStr).filter((c) => /[\u4e00-\u9fff]/.test(c));
+        const syllables = pyStr.replace(/[.,?!，。？！；：、“”‘’（）()]/g, " ").trim().split(/\s+/).filter(Boolean);
+        if (cleanChars.length === syllables.length) {
+          cleanChars.forEach((c, i) => {
+            map[c] = syllables[i].toLowerCase();
+          });
+        }
+      };
+
+      Object.values(PRESET_CHAR_CARDS || {}).forEach((card) => {
+        registerAligned(card.mainChar, card.mainPinyin);
+        (card.words || []).forEach((w) => {
+          registerAligned(w.hanzi, w.pinyin);
+          registerAligned(w.sentence, w.sentencePinyin);
+        });
+      });
+
+      Object.values(PRESET_RADICAL_CARDS || {}).forEach((rc) => {
+        (rc.chars || []).forEach((c) => {
+          registerAligned(c.hanzi, c.pinyin);
+          (c.words || []).forEach((w) => {
+            registerAligned(w.word, w.pinyin);
+            (w.dialogue || []).forEach((d) => registerAligned(d.text, d.pinyin));
+          });
+        });
+      });
+
+      // 3. 补充高频日常虚词与常用字（确保无网环境下句子也完整带调）
+      const extraCommon = {
+        "的": "de", "了": "le", "着": "zhe", "过": "guo", "得": "de", "地": "de",
+        "们": "men", "子": "zi", "么": "me", "吗": "ma", "呢": "ne", "吧": "ba",
+        "啊": "a", "呀": "ya", "哪": "nǎ", "这": "zhè", "那": "nà", "都": "dōu",
+        "也": "yě", "就": "jiù", "才": "cái", "又": "yòu", "再": "zài", "更": "gèng",
+        "最": "zuì", "很": "hěn", "太": "tài", "真": "zhēn", "非": "fēi", "常": "cháng",
+        "我": "wǒ", "你": "nǐ", "他": "tā", "她": "tā", "它": "tā", "谁": "shéi",
+        "什": "shén", "自": "zì", "己": "jǐ", "大": "dà", "小": "xiǎo", "多": "duō",
+        "少": "shǎo", "好": "hǎo", "坏": "huài", "新": "xīn", "旧": "jiù", "长": "cháng",
+        "短": "duǎn", "高": "gāo", "矮": "ǎi", "快": "kuài", "慢": "màn", "早": "zǎo",
+        "晚": "wǎn", "今": "jīn", "明": "míng", "昨": "zuó", "年": "nián", "月": "yuè",
+        "日": "rì", "星": "xīng", "期": "qī", "点": "diǎn", "分": "fēn", "钟": "zhōng",
+        "上": "shàng", "下": "xià", "左": "zuǒ", "右": "yòu", "前": "qián", "后": "hòu",
+        "里": "lǐ", "外": "wài", "中": "zhōng", "间": "jiān", "旁": "páng", "边": "biān",
+        "一": "yī", "二": "èr", "三": "sān", "四": "sì", "五": "wǔ", "六": "liù",
+        "七": "qī", "八": "bā", "九": "jiǔ", "十": "shí", "百": "bǎi", "千": "qiān",
+        "万": "wàn", "两": "liǎng", "半": "bàn", "第": "dì", "次": "cì", "个": "gè",
+        "只": "zhī", "条": "tiáo", "张": "zhāng", "把": "bǎ", "本": "běn", "件": "jiàn",
+        "双": "shuāng", "杯": "bēi", "碗": "wǎn", "盘": "pán", "块": "kuài", "元": "yuán",
+        "是": "shì", "有": "yǒu", "在": "zài", "去": "qù", "来": "lái", "回": "huí",
+        "到": "dào", "看": "kàn", "见": "jiàn", "听": "tīng", "说": "shuō", "读": "dú",
+        "写": "xiě", "画": "huà", "唱": "chàng", "跳": "tiào", "跑": "pǎo", "走": "zǒu",
+        "坐": "zuò", "站": "zhàn", "睡": "shuì", "觉": "jiào", "起": "qǐ", "床": "chuáng",
+        "吃": "chī", "喝": "hē", "买": "mǎi", "卖": "mài", "开": "kāi", "关": "guān",
+        "进": "jìn", "出": "chū", "拿": "ná", "放": "fàng", "送": "sòng", "给": "gěi",
+        "帮": "bāng", "助": "zhù", "问": "wèn", "答": "dá", "想": "xiǎng", "要": "yào",
+        "会": "huì", "能": "néng", "可": "kě", "以": "yǐ", "爱": "ài", "喜": "xǐ",
+        "欢": "huan", "笑": "xiào", "哭": "kū", "怕": "pà", "懂": "dǒng", "知": "zhī",
+        "道": "dào", "学": "xué", "习": "xí", "教": "jiāo", "做": "zuò", "玩": "wán",
+        "家": "jiā", "校": "xiào", "班": "bān", "课": "kè", "书": "shū",
+        "笔": "bǐ", "纸": "zhǐ", "桌": "zhuō", "椅": "yǐ", "门": "mén", "窗": "chuāng",
+        "房": "fáng", "路": "lù", "车": "chē", "船": "chuán", "飞": "fēi", "机": "jī",
+        "天": "tiān", "空": "kōng", "云": "yún", "风": "fēng", "雨": "yǔ", "雪": "xuě",
+        "山": "shān", "水": "shuǐ", "河": "hé", "海": "hǎi", "湖": "hú", "花": "huā",
+        "草": "cǎo", "树": "shù", "木": "mù", "叶": "yè", "果": "guǒ", "菜": "cài",
+        "米": "mǐ", "饭": "fàn", "面": "miàn", "包": "bāo", "蛋": "dàn", "奶": "nǎi",
+        "茶": "chá", "糖": "táng", "肉": "ròu", "鱼": "yú", "鸡": "jī", "牛": "niú",
+        "羊": "yáng", "马": "mǎ", "狗": "gǒu", "猫": "māo", "鸟": "niǎo", "虫": "chóng",
+        "红": "hóng", "黄": "huáng", "蓝": "lán", "绿": "lǜ", "白": "bái", "黑": "hēi",
+        "美": "měi", "丽": "lì", "亮": "liàng", "清": "qīng", "香": "xiāng", "甜": "tián",
+        "酸": "suān", "苦": "kǔ", "辣": "là", "冷": "lěng", "热": "rè", "暖": "nuǎn",
+        "凉": "liáng", "累": "lèi", "饿": "è", "渴": "kě", "忙": "máng", "闲": "xián"
+      };
+      Object.entries(extraCommon).forEach(([k, v]) => {
+        if (!map[k]) map[k] = v;
+      });
+
+      offlineCharPinyinCache = map;
+      return map;
+    }
+
+    function autoChineseToPinyin(rawText, isSentence = false) {
+      const text = (rawText || "").trim();
+      if (!text) return "";
+
+      const punctMap = {
+        "。": ".", "，": ",", "？": "?", "！": "!",
+        "、": ",", "：": ":", "；": ";", "（": "(", "）": ")",
+        "“": "\"", "”": "\"", "‘": "'", "’": "'"
+      };
+
+      let tokens = [];
+      if (window.pinyinPro && typeof window.pinyinPro.pinyin === "function") {
+        try {
+          const arr = window.pinyinPro.pinyin(text, {
+            toneType: "symbol",
+            type: "array",
+            nonZh: "spaced"
+          });
+          tokens = Array.isArray(arr) ? arr : String(arr).split(/\s+/);
+        } catch (e) {
+          tokens = [];
+        }
+      }
+
+      if (!tokens.length) {
+        const offlineMap = getOfflineCharPinyinMap();
+        tokens = Array.from(text).map((ch) => {
+          if (punctMap[ch]) return punctMap[ch];
+          if (/[\u4e00-\u9fff]/.test(ch)) {
+            const simpCh = toSimplifiedText(ch);
+            return offlineMap[ch] || offlineMap[simpCh] || ch;
+          }
+          return ch;
+        });
+      }
+
+      // 规整标点与空格
+      let result = "";
+      tokens.forEach((rawTok) => {
+        const tok = punctMap[rawTok] || rawTok;
+        if (!tok || !tok.trim()) return;
+        const cleanTok = tok.replace(/[。，？！、：；（）“”‘’]/g, (m) => punctMap[m] || m);
+        if (/^[.,?!:;)\]"']+$/.test(cleanTok)) {
+          result = result.replace(/\s+$/, "") + cleanTok + " ";
+        } else if (/^[(\["']+$/.test(cleanTok)) {
+          result += cleanTok;
+        } else {
+          result += cleanTok + " ";
+        }
+      });
+
+      result = result.replace(/\s+/g, " ").trim();
+      if (isSentence && result.length > 0) {
+        const chars = Array.from(result);
+        for (let i = 0; i < chars.length; i++) {
+          if (/[a-zA-Z\u00C0-\u024F]/.test(chars[i])) {
+            chars[i] = chars[i].toLocaleUpperCase("en-US");
+            break;
+          }
+        }
+        result = chars.join("");
+      }
+      return result;
+    }
+
+    function lookupOfflineTranslation(zhText) {
+      const clean = (zhText || "").trim();
+      if (!clean) return "";
+      const simp = toSimplifiedText(clean);
+      const lang = targetLang || "en";
+
+      // 1. 查 OFFLINE_MULTI_DICT
+      if (lang !== "en") {
+        const dictEntry = OFFLINE_MULTI_DICT[clean] || OFFLINE_MULTI_DICT[simp];
+        if (dictEntry && dictEntry[lang]) return dictEntry[lang];
+      }
+
+      // 2. 查预设单字卡与部首卡词库
+      for (const card of Object.values(PRESET_CHAR_CARDS || {})) {
+        for (const w of (card.words || [])) {
+          if (w.hanzi === clean || w.hanzi === simp) {
+            return lang === "en" ? (w.en || "") : (OFFLINE_MULTI_DICT[w.hanzi]?.[lang] || w.en || "");
+          }
+        }
+      }
+      for (const rc of Object.values(PRESET_RADICAL_CARDS || {})) {
+        for (const c of (rc.chars || [])) {
+          if (c.hanzi === clean || c.hanzi === simp) {
+            return lang === "en" ? (c.en || "") : (OFFLINE_MULTI_DICT[c.hanzi]?.[lang] || c.en || "");
+          }
+          for (const w of (c.words || [])) {
+            if (w.word === clean || w.word === simp) {
+              return w.en || "";
+            }
+          }
+        }
+      }
+      return "";
+    }
+
+    function lookupOfflineSentenceTranslation(zhSentence) {
+      const clean = (zhSentence || "").trim();
+      if (!clean) return "";
+      const simp = toSimplifiedText(clean);
+      for (const card of Object.values(PRESET_CHAR_CARDS || {})) {
+        for (const w of (card.words || [])) {
+          if ((w.sentence === clean || w.sentence === simp) && targetLang === "en") {
+            return w.sentenceEn || "";
+          }
+        }
+      }
+      return "";
+    }
+
+    const editDebounceTimers = {};
+    const editRequestTokens = {};
+
+    function syncEditorInputValue(inputId, newVal, placeholderText = null) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      if (document.activeElement !== el) {
+        el.value = newVal;
+      }
+      if (placeholderText !== null) {
+        el.placeholder = placeholderText;
+      }
+    }
+
+    async function autoTranslateEditedWord(idx, sourceHanzi, immediate = false) {
+      const clean = (sourceHanzi || "").trim();
+      const timerKey = `word_${idx}`;
+      if (editDebounceTimers[timerKey]) {
+        clearTimeout(editDebounceTimers[timerKey]);
+        delete editDebounceTimers[timerKey];
+      }
+      if (!clean || !isAiConfigured()) return;
+
+      const run = async () => {
+        const w = currentCard.words?.[idx];
+        if (!w || (w.hanzi || "").trim() !== clean) return;
+        const token = (editRequestTokens[timerKey] || 0) + 1;
+        editRequestTokens[timerKey] = token;
+        const langName = getTargetLangCnName();
+        const langPrompt = getTargetLangPromptName();
+
+        try {
+          const prompt = `请为中文词语「${clean}」标注带声调标准拼音，并翻译为简洁自然的${langName} (${langPrompt})释义（1~4个词）。
+严格输出纯 JSON（不要 markdown）：
+{"pinyin": "带声调拼音", "en": "${langName}释义"}`;
+          const raw = await callAiText(prompt);
+          if (editRequestTokens[timerKey] !== token) return;
+          const parsed = extractJsonObject(raw);
+          const curW = currentCard.words?.[idx];
+          if (!curW || (curW.hanzi || "").trim() !== clean) return;
+
+          if (parsed.pinyin) {
+            curW.pinyin = parsed.pinyin.trim();
+            syncEditorInputValue(`ed-word-pinyin-${idx}`, curW.pinyin);
+          }
+          if (parsed.en) {
+            curW.en = parsed.en.trim();
+            curW._customEn = true;
+            syncEditorInputValue(`ed-word-en-${idx}`, curW.en, `${langName}释义`);
+          }
+          curW._pendingWordTranslate = false;
+          renderFlashcard();
+          if (activeModalWordIndex === idx) renderSentenceModalContent(idx);
+        } catch (e) {
+          if (currentCard.words?.[idx]) currentCard.words[idx]._pendingWordTranslate = false;
+          syncEditorInputValue(`ed-word-en-${idx}`, currentCard.words?.[idx]?.en || "", `${getTargetLangCnName()}释义`);
+        }
+      };
+
+      if (immediate) {
+        await run();
+      } else {
+        editDebounceTimers[timerKey] = setTimeout(run, 520);
+      }
+    }
+
+    async function autoTranslateEditedSentence(idx, sourceSentence, immediate = false) {
+      const clean = (sourceSentence || "").trim();
+      const timerKey = `sent_${idx}`;
+      if (editDebounceTimers[timerKey]) {
+        clearTimeout(editDebounceTimers[timerKey]);
+        delete editDebounceTimers[timerKey];
+      }
+      if (!clean || !isAiConfigured()) return;
+
+      const run = async () => {
+        const w = currentCard.words?.[idx];
+        if (!w || (w.sentence || "").trim() !== clean) return;
+        const token = (editRequestTokens[timerKey] || 0) + 1;
+        editRequestTokens[timerKey] = token;
+        const langName = getTargetLangCnName();
+        const langPrompt = getTargetLangPromptName();
+
+        try {
+          const prompt = `请为以下中文例句标注自然准确的带声调拼音（按词连写、句首大写），并翻译为地道自然的${langName} (${langPrompt})。
+中文例句：「${clean}」
+严格输出纯 JSON（不要 markdown）：
+{"sentencePinyin": "带声调拼音", "sentenceEn": "${langName}翻译"}`;
+          const raw = await callAiText(prompt);
+          if (editRequestTokens[timerKey] !== token) return;
+          const parsed = extractJsonObject(raw);
+          const curW = currentCard.words?.[idx];
+          if (!curW || (curW.sentence || "").trim() !== clean) return;
+
+          if (parsed.sentencePinyin) {
+            curW.sentencePinyin = parsed.sentencePinyin.trim();
+            syncEditorInputValue(`ed-word-sent-pinyin-${idx}`, curW.sentencePinyin);
+          }
+          if (parsed.sentenceEn) {
+            curW.sentenceEn = parsed.sentenceEn.trim();
+            syncEditorInputValue(`ed-word-sent-en-${idx}`, curW.sentenceEn, `例句${langName}翻译`);
+          }
+          curW._pendingSentenceTranslate = false;
+          if (activeModalWordIndex === idx) renderSentenceModalContent(idx);
+        } catch (e) {
+          if (currentCard.words?.[idx]) currentCard.words[idx]._pendingSentenceTranslate = false;
+          syncEditorInputValue(`ed-word-sent-en-${idx}`, currentCard.words?.[idx]?.sentenceEn || "", `例句${getTargetLangCnName()}翻译`);
+        }
+      };
+
+      if (immediate) {
+        await run();
+      } else {
+        editDebounceTimers[timerKey] = setTimeout(run, 520);
+      }
+    }
+
+    async function autoTranslateEditedRadicalChar(idx, sourceChar, immediate = false) {
+      const clean = (sourceChar || "").trim();
+      const timerKey = `rad_char_${idx}`;
+      if (editDebounceTimers[timerKey]) {
+        clearTimeout(editDebounceTimers[timerKey]);
+        delete editDebounceTimers[timerKey];
+      }
+      if (!clean || !isAiConfigured()) return;
+
+      const run = async () => {
+        const item = currentRadicalCard.chars?.[idx];
+        if (!item || (item.hanzi || "").trim() !== clean) return;
+        const token = (editRequestTokens[timerKey] || 0) + 1;
+        editRequestTokens[timerKey] = token;
+        const langName = getTargetLangCnName();
+        const langPrompt = getTargetLangPromptName();
+
+        try {
+          const prompt = `请为单个汉字「${clean}」标注常用带声调拼音，并给出简洁的${langName} (${langPrompt})核心释义（1~3个词）。
+严格输出纯 JSON：
+{"pinyin": "带声调拼音", "en": "${langName}释义"}`;
+          const raw = await callAiText(prompt);
+          if (editRequestTokens[timerKey] !== token) return;
+          const parsed = extractJsonObject(raw);
+          const curItem = currentRadicalCard.chars?.[idx];
+          if (!curItem || (curItem.hanzi || "").trim() !== clean) return;
+
+          if (parsed.pinyin) {
+            curItem.pinyin = parsed.pinyin.trim();
+            syncEditorInputValue(`ed-rad-pinyin-${idx}`, curItem.pinyin);
+          }
+          if (parsed.en) {
+            curItem.en = parsed.en.trim();
+            curItem._customEn = true;
+            syncEditorInputValue(`ed-rad-en-${idx}`, curItem.en);
+          }
+          curItem._pendingCharTranslate = false;
+          renderFlashcard();
+          if (activeRadicalHanziIndex === idx) renderRadicalDetailModal();
+        } catch (e) {
+          if (currentRadicalCard.chars?.[idx]) currentRadicalCard.chars[idx]._pendingCharTranslate = false;
+        }
+      };
+
+      if (immediate) {
+        await run();
+      } else {
+        editDebounceTimers[timerKey] = setTimeout(run, 520);
+      }
     }
 
     // 左侧微调面板
@@ -3665,6 +4250,7 @@
     function renderEditorInputs() {
       const body = document.getElementById("editor-panel-body");
       if (!body) return;
+      const langName = getTargetLangCnName();
 
       if (cardMode === "char") {
         let html = `
@@ -3678,8 +4264,8 @@
               <input type="text" maxlength="2" value="${escapeHtml(currentCard.mainChar)}" oninput="updateCardMeta('mainChar', this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] text-xs font-bold" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-[#6B655E] mb-1">拼音</label>
-              <input type="text" value="${escapeHtml(currentCard.mainPinyin)}" oninput="updateCardMeta('mainPinyin', this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] text-xs" />
+              <label class="block text-[11px] font-semibold text-[#6B655E] mb-1">拼音（随主字自动更新）</label>
+              <input id="ed-main-pinyin" type="text" value="${escapeHtml(currentCard.mainPinyin)}" oninput="updateCardMeta('mainPinyin', this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] text-xs" />
             </div>
           </div>
           <div>
@@ -3687,7 +4273,7 @@
             <input type="text" placeholder="例如：双耳旁：左耳与山坡地形有关，右耳与城邑地名有关" value="${escapeHtml(currentCard.noteCn || "")}" oninput="updateCardMeta('noteCn', this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] text-xs" />
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-[#6B655E] mb-1">下方注释（英文，可选）</label>
+            <label class="block text-[11px] font-semibold text-[#6B655E] mb-1">下方注释（${langName}，可选）</label>
             <input type="text" placeholder="e.g. related to hills (left) or cities (right)" value="${escapeHtml(currentCard.noteEn || "")}" oninput="updateCardMeta('noteEn', this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] text-xs" />
           </div>
         `;
@@ -3705,11 +4291,13 @@
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-1.5">
-                <input type="text" placeholder="词语" value="${escapeHtml(w.hanzi)}" oninput="updateWordField(${idx}, 'hanzi', this.value)" class="px-2 py-1 rounded-lg bg-white border border-[#E5DEC9] text-xs font-bold" />
-                <input type="text" placeholder="拼音" value="${escapeHtml(w.pinyin)}" oninput="updateWordField(${idx}, 'pinyin', this.value)" class="px-2 py-1 rounded-lg bg-white border border-[#E5DEC9] text-xs" />
+                <input type="text" placeholder="中文词语" value="${escapeHtml(w.hanzi)}" oninput="updateWordField(${idx}, 'hanzi', this.value)" onblur="flushWordAutoTranslate(${idx})" class="px-2 py-1 rounded-lg bg-white border border-[#E5DEC9] text-xs font-bold" />
+                <input id="ed-word-pinyin-${idx}" type="text" placeholder="词语拼音" value="${escapeHtml(w.pinyin)}" oninput="updateWordField(${idx}, 'pinyin', this.value)" class="px-2 py-1 rounded-lg bg-white border border-[#E5DEC9] text-xs" />
               </div>
-              <input type="text" placeholder="英文释义" value="${escapeHtml(w.en)}" oninput="updateWordField(${idx}, 'en', this.value)" class="w-full px-2 py-1 rounded-lg bg-white border border-[#E5DEC9] text-xs" />
-              <input type="text" placeholder="教学例句" value="${escapeHtml(w.sentence || "")}" oninput="updateWordField(${idx}, 'sentence', this.value)" class="w-full px-2 py-1 rounded-lg bg-white border border-[#E5DEC9] text-xs" />
+              <input id="ed-word-en-${idx}" type="text" placeholder="${langName}释义" value="${escapeHtml(w.en)}" oninput="updateWordField(${idx}, 'en', this.value)" class="w-full px-2 py-1 rounded-lg bg-white border border-[#E5DEC9] text-xs" />
+              <input type="text" placeholder="中文教学例句" value="${escapeHtml(w.sentence || "")}" oninput="updateWordField(${idx}, 'sentence', this.value)" onblur="flushSentenceAutoTranslate(${idx})" class="w-full px-2 py-1 rounded-lg bg-white border border-[#E5DEC9] text-xs font-medium" />
+              <input id="ed-word-sent-pinyin-${idx}" type="text" placeholder="例句拼音（随例句自动更新）" value="${escapeHtml(w.sentencePinyin || "")}" oninput="updateWordField(${idx}, 'sentencePinyin', this.value)" class="w-full px-2 py-1 rounded-lg bg-white/80 border border-[#EBE2D3] text-[11px] text-[#5C554B]" />
+              <input id="ed-word-sent-en-${idx}" type="text" placeholder="例句${langName}翻译（随例句自动更新）" value="${escapeHtml(w.sentenceEn || "")}" oninput="updateWordField(${idx}, 'sentenceEn', this.value)" class="w-full px-2 py-1 rounded-lg bg-white/80 border border-[#EBE2D3] text-[11px] text-[#5C554B]" />
             </div>
           `;
         });
@@ -3735,7 +4323,7 @@
             <input type="text" value="${escapeHtml(currentRadicalCard.meaningCn)}" oninput="updateRadicalMeta('meaningCn', this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] text-xs" />
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-[#6B655E] mb-1">偏旁部首含义（英文）</label>
+            <label class="block text-[11px] font-semibold text-[#6B655E] mb-1">偏旁部首含义（${langName}）</label>
             <input type="text" value="${escapeHtml(currentRadicalCard.meaningEn)}" oninput="updateRadicalMeta('meaningEn', this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] text-xs" />
           </div>
         `;
@@ -3753,10 +4341,10 @@
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-1.5">
-                <input type="text" maxlength="1" value="${escapeHtml(item.hanzi)}" oninput="updateRadicalCharField(${idx}, 'hanzi', this.value)" class="px-2 py-1 rounded-lg bg-white border border-[#E5DEC9] text-xs font-bold" />
-                <input type="text" value="${escapeHtml(item.pinyin)}" oninput="updateRadicalCharField(${idx}, 'pinyin', this.value)" class="px-2 py-1 rounded-lg bg-white border border-[#E5DEC9] text-xs" />
+                <input type="text" maxlength="1" value="${escapeHtml(item.hanzi)}" oninput="updateRadicalCharField(${idx}, 'hanzi', this.value)" onblur="flushRadicalCharAutoTranslate(${idx})" class="px-2 py-1 rounded-lg bg-white border border-[#E5DEC9] text-xs font-bold" />
+                <input id="ed-rad-pinyin-${idx}" type="text" value="${escapeHtml(item.pinyin)}" oninput="updateRadicalCharField(${idx}, 'pinyin', this.value)" class="px-2 py-1 rounded-lg bg-white border border-[#E5DEC9] text-xs" />
               </div>
-              <input type="text" value="${escapeHtml(item.en)}" oninput="updateRadicalCharField(${idx}, 'en', this.value)" class="w-full px-2 py-1 rounded-lg bg-white border border-[#E5DEC9] text-xs" />
+              <input id="ed-rad-en-${idx}" type="text" value="${escapeHtml(item.en)}" oninput="updateRadicalCharField(${idx}, 'en', this.value)" class="w-full px-2 py-1 rounded-lg bg-white border border-[#E5DEC9] text-xs" />
             </div>
           `;
         });
@@ -3764,21 +4352,113 @@
       }
     }
 
+    function flushWordAutoTranslate(idx) {
+      const w = currentCard.words?.[idx];
+      if (w && w._pendingWordTranslate) {
+        autoTranslateEditedWord(idx, w.hanzi, true);
+      }
+    }
+
+    function flushSentenceAutoTranslate(idx) {
+      const w = currentCard.words?.[idx];
+      if (w && w._pendingSentenceTranslate) {
+        autoTranslateEditedSentence(idx, w.sentence, true);
+      }
+    }
+
+    function flushRadicalCharAutoTranslate(idx) {
+      const item = currentRadicalCard.chars?.[idx];
+      if (item && item._pendingCharTranslate) {
+        autoTranslateEditedRadicalChar(idx, item.hanzi, true);
+      }
+    }
+
     function updateCardMeta(field, val) {
       currentCard[field] = val;
       if (field === "mainChar" && val.trim()) {
-        document.getElementById("input-main-target").value = val.trim().charAt(0);
+        const firstCh = val.trim().charAt(0);
+        document.getElementById("input-main-target").value = firstCh;
+        const autoPy = autoChineseToPinyin(firstCh, false);
+        if (autoPy) {
+          currentCard.mainPinyin = autoPy;
+          syncEditorInputValue("ed-main-pinyin", autoPy);
+        }
       }
       renderFlashcard();
     }
 
     function updateWordField(idx, field, val) {
-      if (!currentCard.words[idx]) return;
-      currentCard.words[idx][field] = val;
-      if (field === "sentence") {
-        currentCard.words[idx].sentenceImg = "";
+      const w = currentCard.words[idx];
+      if (!w) return;
+      w[field] = val;
+
+      if (field === "hanzi") {
+        const clean = val.trim();
+        w.pinyin = autoChineseToPinyin(clean, false);
+        syncEditorInputValue(`ed-word-pinyin-${idx}`, w.pinyin);
+
+        const offlineTr = lookupOfflineTranslation(clean);
+        if (offlineTr) {
+          w.en = offlineTr;
+          w._customEn = true;
+          w._pendingWordTranslate = false;
+          syncEditorInputValue(`ed-word-en-${idx}`, offlineTr, `${getTargetLangCnName()}释义`);
+        } else if (!clean) {
+          w.en = "";
+          w._customEn = true;
+          w._pendingWordTranslate = false;
+          syncEditorInputValue(`ed-word-en-${idx}`, "", `${getTargetLangCnName()}释义`);
+        } else {
+          w.en = "";
+          w._customEn = true;
+          w._pendingWordTranslate = isAiConfigured();
+          syncEditorInputValue(
+            `ed-word-en-${idx}`,
+            "",
+            isAiConfigured() ? `AI 正在翻译为${getTargetLangCnName()}…` : `输入${getTargetLangCnName()}释义`
+          );
+          if (isAiConfigured()) {
+            autoTranslateEditedWord(idx, clean, false);
+          }
+        }
+      } else if (field === "en") {
+        w._customEn = true;
+        w._pendingWordTranslate = false;
+      } else if (field === "sentence") {
+        const cleanSent = val.trim();
+        w.sentenceImg = "";
+        w.sentencePinyin = autoChineseToPinyin(cleanSent, true);
+        syncEditorInputValue(`ed-word-sent-pinyin-${idx}`, w.sentencePinyin);
+
+        const offlineSentTr = lookupOfflineSentenceTranslation(cleanSent);
+        if (offlineSentTr) {
+          w.sentenceEn = offlineSentTr;
+          w._pendingSentenceTranslate = false;
+          syncEditorInputValue(`ed-word-sent-en-${idx}`, offlineSentTr, `例句${getTargetLangCnName()}翻译`);
+        } else if (!cleanSent) {
+          w.sentenceEn = "";
+          w._pendingSentenceTranslate = false;
+          syncEditorInputValue(`ed-word-sent-en-${idx}`, "", `例句${getTargetLangCnName()}翻译`);
+        } else {
+          w.sentenceEn = "";
+          w._pendingSentenceTranslate = isAiConfigured();
+          syncEditorInputValue(
+            `ed-word-sent-en-${idx}`,
+            "",
+            isAiConfigured() ? `AI 正在翻译为${getTargetLangCnName()}…` : `配置 AI 自动翻译或手动输入`
+          );
+          if (isAiConfigured()) {
+            autoTranslateEditedSentence(idx, cleanSent, false);
+          }
+        }
+      } else if (field === "sentenceEn") {
+        w._pendingSentenceTranslate = false;
       }
+
       renderFlashcard();
+      if (activeModalWordIndex === idx) {
+        renderSentenceModalContent(idx);
+      }
     }
 
     function updateRadicalMeta(field, val) {
@@ -3790,9 +4470,44 @@
     }
 
     function updateRadicalCharField(idx, field, val) {
-      if (!currentRadicalCard.chars[idx]) return;
-      currentRadicalCard.chars[idx][field] = val;
+      const item = currentRadicalCard.chars[idx];
+      if (!item) return;
+      item[field] = val;
+
+      if (field === "hanzi") {
+        const clean = val.trim().charAt(0);
+        item.pinyin = autoChineseToPinyin(clean, false);
+        syncEditorInputValue(`ed-rad-pinyin-${idx}`, item.pinyin);
+
+        const offlineTr = lookupOfflineTranslation(clean);
+        if (offlineTr) {
+          item.en = offlineTr;
+          item._customEn = true;
+          item._pendingCharTranslate = false;
+          syncEditorInputValue(`ed-rad-en-${idx}`, offlineTr);
+        } else if (!clean) {
+          item.en = "";
+          item._customEn = true;
+          item._pendingCharTranslate = false;
+          syncEditorInputValue(`ed-rad-en-${idx}`, "");
+        } else {
+          item.en = "";
+          item._customEn = true;
+          item._pendingCharTranslate = isAiConfigured();
+          syncEditorInputValue(`ed-rad-en-${idx}`, "");
+          if (isAiConfigured()) {
+            autoTranslateEditedRadicalChar(idx, clean, false);
+          }
+        }
+      } else if (field === "en") {
+        item._customEn = true;
+        item._pendingCharTranslate = false;
+      }
+
       renderFlashcard();
+      if (activeRadicalHanziIndex === idx) {
+        renderRadicalDetailModal();
+      }
     }
 
     function handleUploadImage(idx, inputEl) {
@@ -4306,13 +5021,13 @@
       "pinyin": "带声调拼音",
       "en": "简洁${getTargetLangCnName()}释义（1~3个词，不超过24个字符）",
       "img": "一个最贴切的单个Emoji",
-      "sentence": "包含该词语的简单日常例句",
+      "sentence": "包含该词语的简短简单句（6~12个汉字，主谓宾结构清晰，单一分句、无复杂从句或长定语）",
       "sentencePinyin": "整句带声调拼音",
       "sentenceEn": "自然${getTargetLangCnName()}翻译 (${getTargetLangPromptName()})"
     }
   ]
 }
-注意：words 数组必须严格包含 5 个适合教学的常用词组。`;
+注意：words 数组必须严格包含 5 个适合教学的常用词组；所有例句必须使用简单句式（单句短句，6~12字），方便初学者跟读。`;
 
           const raw = await callAiText(prompt);
           const parsed = extractJsonObject(raw);
@@ -4380,15 +5095,15 @@ ${scriptConstraint}
           "pinyin": "词拼音",
           "en": "${getTargetLangCnName()}释义",
           "dialogue": [
-            { "speaker": "A", "text": "包含该词的自然对话第一句", "pinyin": "拼音", "en": "${getTargetLangCnName()}翻译" },
-            { "speaker": "B", "text": "回应句", "pinyin": "拼音", "en": "${getTargetLangCnName()}翻译" }
+            { "speaker": "A", "text": "包含该词的简单句对话第一句（6~12字短句）", "pinyin": "拼音", "en": "${getTargetLangCnName()}翻译" },
+            { "speaker": "B", "text": "简单句回应（6~12字短句）", "pinyin": "拼音", "en": "${getTargetLangCnName()}翻译" }
           ]
         }
       ]
     }
   ]
 }
-注意：chars 必须严格包含 5 个常用汉字，每个汉字的 words 必须包含 3 个常用词组，每个词组的 dialogue 包含 2 句对话。`;
+注意：chars 必须严格包含 5 个常用汉字，每个汉字的 words 必须包含 3 个常用词组，每个词组的 dialogue 包含 2 句简单句式短对话（每句 6~12 字，主谓宾清晰，不用复杂复句）。`;
 
           const raw = await callAiText(prompt);
           const parsed = extractJsonObject(raw);
@@ -4486,6 +5201,12 @@ ${scriptConstraint}
       document.getElementById("sentence-modal").classList.add("open");
       applyHideSentenceUI();
       renderSentenceModalContent(index);
+      if (w._pendingWordTranslate && isAiConfigured()) {
+        autoTranslateEditedWord(index, w.hanzi, true);
+      }
+      if (w._pendingSentenceTranslate && isAiConfigured()) {
+        autoTranslateEditedSentence(index, w.sentence, true);
+      }
       speakText(w.hanzi);
       ensureSentenceImage(index, false);
     }
@@ -4548,11 +5269,21 @@ ${scriptConstraint}
 
       document.getElementById("modal-word-pinyin").textContent = w.pinyin || "";
       document.getElementById("modal-word-hanzi").textContent = dispWord;
-      document.getElementById("modal-word-en").textContent = `(${getLocalizedText(w.en || "", w.hanzi)})`;
+      const modalWordEnText = w._customEn ? (w.en || (w._pendingWordTranslate ? "翻译中…" : "")) : getLocalizedText(w.en || "", w.hanzi);
+      document.getElementById("modal-word-en").textContent = modalWordEnText ? `(${modalWordEnText})` : "";
 
       document.getElementById("modal-sentence-pinyin").textContent = w.sentencePinyin || "";
       document.getElementById("modal-sentence-hanzi").innerHTML = highlightTargetWord(w.sentence, w.hanzi);
-      document.getElementById("modal-sentence-en").textContent = w.sentenceEn || "";
+      const sentEnEl = document.getElementById("modal-sentence-en");
+      if (w.sentenceEn) {
+        sentEnEl.textContent = w.sentenceEn;
+        sentEnEl.className = "text-[22px] text-[#635D56] leading-relaxed pt-0.5";
+      } else if (w._pendingSentenceTranslate && isAiConfigured()) {
+        sentEnEl.textContent = `✨ 正在自动翻译为${getTargetLangCnName()}…`;
+        sentEnEl.className = "text-[18px] text-amber-700/80 italic leading-relaxed pt-0.5";
+      } else {
+        sentEnEl.textContent = "";
+      }
     }
 
     function setSentenceImageStage(state, imgUrl = "") {
@@ -4671,10 +5402,11 @@ ${scriptConstraint}
       label.textContent = "生成中…";
 
       try {
-        const prompt = `请为汉语词语「${w.hanzi}」（${w.en}）重新写一句不同于「${w.sentence}」的生动日常教学例句，要求画面感强、适合配合插画教学。
+        const prompt = `请为汉语词语「${w.hanzi}」（${w.en}）重新写一句不同于「${w.sentence}」的简单日常教学例句。
+要求：必须使用基础简单句式（主谓宾短句，严格控制在 6~12 个汉字以内，单一分句、不使用复杂从句或长定语），画面感强、适合初级学生跟读与配图教学。
 严格输出纯 JSON：
 {
-  "sentence": "新中文例句（必须包含${w.hanzi}）",
+  "sentence": "新简单句例句（必须包含${w.hanzi}，6~12字）",
   "sentencePinyin": "带声调拼音",
   "sentenceEn": "自然${getTargetLangCnName()}翻译 (${getTargetLangPromptName()})"
 }`;
@@ -5145,11 +5877,12 @@ ${scriptConstraint}
 
       try {
         const prompt = `请为汉语词语「${wObj.word}」（${wObj.en}）编写一段全新的、自然生活化的两句中文师生/日常情景对话（A 问 B 答）。
+要求：每句都必须使用基础简单句式（6~12 个汉字的短句，主谓宾清晰，不用复杂复句），适合初级学生跟读。
 严格输出纯 JSON：
 {
   "dialogue": [
-    { "speaker": "A", "text": "包含${wObj.word}的对话第一句", "pinyin": "带声调拼音", "en": "${getTargetLangCnName()}翻译 (${getTargetLangPromptName()})" },
-    { "speaker": "B", "text": "自然回应句", "pinyin": "带声调拼音", "en": "${getTargetLangCnName()}翻译 (${getTargetLangPromptName()})" }
+    { "speaker": "A", "text": "包含${wObj.word}的简单句第一句（6~12字）", "pinyin": "带声调拼音", "en": "${getTargetLangCnName()}翻译 (${getTargetLangPromptName()})" },
+    { "speaker": "B", "text": "简单句回应（6~12字）", "pinyin": "带声调拼音", "en": "${getTargetLangCnName()}翻译 (${getTargetLangPromptName()})" }
   ]
 }`;
         const raw = await callAiText(prompt);
@@ -7239,15 +7972,15 @@ ${scriptConstraint}
               dialogue: [
                 {
                   speaker: "A",
-                  text: `「${hz}」的偏旁是「${item.simp}」，${item.meaningCn}。`,
-                  pinyin: `“${py}” (${en})`,
-                  en: `The radical of “${hz}” (${en}) is related to ${item.meaningEn}.`
+                  text: `这个字读「${hz}」，是「${item.name}」。`,
+                  pinyin: autoChineseToPinyin(`这个字读「${hz}」，是「${item.name}」。`, true),
+                  en: `This character is “${hz}” (${en}), with the “${item.simp}” radical.`
                 },
                 {
                   speaker: "B",
-                  text: `原来如此！我们可以用「${hz}」组一个词或造一个句子吗？`,
-                  pinyin: "Yuán lái rú cǐ! Wǒ men kě yǐ zǔ yí ge cí ma?",
-                  en: "I see! Can we make a word or sentence with this character?"
+                  text: `我认识「${hz}」字了！`,
+                  pinyin: autoChineseToPinyin(`我认识「${hz}」字了！`, true),
+                  en: `I know the character “${hz}” now!`
                 }
               ]
             }
