@@ -241,6 +241,139 @@
       transition: filter 0.25s ease, opacity 0.25s ease;
     }
 
+/* 例句教学：宽屏图文并排，窄屏让例句先出现。 */
+    #sentence-modal {
+      --lesson-inset: clamp(8px, 2vw, 24px);
+      padding: var(--lesson-inset);
+    }
+    .sentence-lesson-panel {
+      width: min(1240px, 100%);
+      max-height: calc(100vh - var(--lesson-inset) - var(--lesson-inset));
+      max-height: calc(100dvh - var(--lesson-inset) - var(--lesson-inset));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: clamp(14px, 2vw, 26px);
+    }
+    .sentence-lesson-header {
+      padding: clamp(8px, 1.4vw, 16px) clamp(10px, 2vw, 24px);
+    }
+    #sentence-modal #modal-word-media {
+      width: clamp(34px, 5vw, 60px);
+      height: clamp(34px, 5vw, 60px);
+      font-size: clamp(20px, 3vw, 36px);
+    }
+    #sentence-modal #modal-word-pinyin { font-size: clamp(15px, 2vw, 24px); }
+    #sentence-modal #modal-word-hanzi { font-size: clamp(26px, 3.5vw, 44px); }
+    #sentence-modal #modal-word-en {
+      font-size: clamp(13px, 1.8vw, 21px);
+      overflow-wrap: anywhere;
+    }
+    .sentence-lesson-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      grid-template-areas: "visual reading";
+      align-items: center;
+      align-content: start;
+      gap: clamp(12px, 2.2vw, 28px);
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: clamp(10px, 2.1vw, 26px);
+      background: #FAF8F5;
+    }
+    .sentence-lesson-visual {
+      grid-area: visual;
+      min-width: 0;
+      display: grid;
+      gap: 6px;
+      align-self: start;
+      position: sticky;
+      top: 0;
+    }
+    .sentence-lesson-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: min(42vh, 380px);
+      max-height: min(42dvh, 380px);
+      background: #F6F1E7;
+      border: 1.5px solid #EBE2D3;
+      border-radius: 14px;
+      overflow: auto;
+    }
+    #modal-sentence-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    #modal-sentence-img-actions {
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    #modal-sentence-box {
+      grid-area: reading;
+      min-width: 0;
+      padding: clamp(12px, 2.4vw, 30px);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    #modal-sentence-text-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(5px, 1.3vh, 12px);
+    }
+    #modal-sentence-pinyin { font-size: clamp(17px, 2.1vw, 27px); }
+    #modal-sentence-hanzi { font-size: clamp(30px, 3.8vw, 50px); line-height: 1.42; }
+    #modal-sentence-en { font-size: clamp(16px, 1.8vw, 23px); line-height: 1.4; }
+    #modal-sentence-en:empty, #modal-sentence-pinyin:empty { display: none; }
+    .sentence-lesson-footer {
+      gap: 6px 12px;
+      padding: 8px clamp(10px, 2vw, 24px);
+    }
+    @media (max-width: 740px), (max-width: 900px) and (orientation: portrait) {
+      .sentence-lesson-body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "reading" "visual";
+      }
+      .sentence-lesson-visual { width: min(100%, 560px); justify-self: center; position: static; }
+      .sentence-lesson-stage {
+        max-height: min(32vh, 280px);
+        max-height: min(32dvh, 280px);
+      }
+      #modal-sentence-hanzi { font-size: clamp(28px, 7vw, 40px); }
+    }
+    @media (max-width: 460px) {
+      .sentence-lesson-header .sentence-lesson-word, .sentence-lesson-header .sentence-lesson-header-actions { gap: 5px; }
+      .sentence-lesson-header .sentence-lesson-header-actions button { padding-inline: 7px; }
+      #modal-sentence-box { padding: 10px; }
+      .sentence-lesson-stage {
+        max-height: min(28vh, 210px);
+        max-height: min(28dvh, 210px);
+      }
+      .sentence-lesson-footer .sentence-lesson-footer-group { flex: 1 1 auto; justify-content: center; gap: 5px; }
+      .sentence-lesson-footer button { padding-inline: 7px; }
+    }
+    @media (max-width: 350px) {
+      .sentence-lesson-body { gap: 8px; padding: 8px; }
+      .sentence-lesson-stage { max-height: 24vh; max-height: 24dvh; }
+    }
+    @media (min-width: 741px) and (max-height: 500px) and (orientation: landscape) {
+      #sentence-modal { --lesson-inset: 8px; }
+      .sentence-lesson-header { padding-block: 6px; }
+      .sentence-lesson-body { padding: 9px 14px; }
+      .sentence-lesson-stage { max-height: 38vh; max-height: 38dvh; }
+      #modal-sentence-box { padding: 10px 14px; }
+      .sentence-lesson-footer { padding-block: 5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #sentence-modal .modal-animate { animation: none; }
+    }
     @keyframes scenePulse {
       0%, 100% { transform: scale(1); opacity: 0.9; }
       50% { transform: scale(1.08); opacity: 1; }
@@ -1081,10 +1214,11 @@
     onclick="if(event.target === this) closeSentenceModal()"
     class="modal-backdrop"
   >
-    <div class="modal-animate bg-white border border-[#E5DEC9] rounded-3xl shadow-2xl w-[min(840px,94vw)] max-h-[92vh] flex flex-col overflow-hidden">
+
+    <div class="sentence-lesson-panel modal-animate bg-white border border-[#E5DEC9] shadow-2xl">
       <!-- 1. 顶部栏 -->
-      <div class="bg-white px-6 py-4 border-b border-[#F0EBE1] flex items-center justify-between gap-3 shrink-0">
-        <div class="flex items-center gap-3.5 min-w-0">
+      <div class="sentence-lesson-header bg-white border-b border-[#F0EBE1] flex items-center justify-between gap-3 shrink-0">
+        <div class="sentence-lesson-word flex items-center gap-3.5 min-w-0">
           <div id="modal-word-media" class="w-[60px] h-[60px] rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] flex items-center justify-center text-4xl shrink-0 overflow-hidden">
             🌅
           </div>
@@ -1097,7 +1231,7 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="sentence-lesson-header-actions flex items-center gap-2 shrink-0">
           <button
             type="button"
             onclick="toggleHideSentence()"
@@ -1111,6 +1245,7 @@
           <button
             type="button"
             onclick="speakModalWord()"
+            aria-label="朗读词语"
             class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer"
           >
             <span>🔊</span> <span class="hidden sm:inline">读词</span>
@@ -1127,37 +1262,38 @@
         </div>
       </div>
 
-      <!-- 2. 中部可滚动主体 -->
-      <div class="flex-1 overflow-y-auto custom-scroll px-6 py-5 flex flex-col gap-[18px] bg-[#FAF8F5]">
-        <!-- 子项 1：16:9 场景配图舞台 -->
-        <div class="relative w-full max-w-[534px] max-h-[300px] mx-auto aspect-video shrink-0 rounded-2xl bg-[#F6F1E7] border-[1.5px] border-[#EBE2D3] overflow-hidden flex items-center justify-center">
-          <img id="modal-sentence-img" src="" alt="例句场景图" class="hidden w-full h-full object-cover block" />
+      <!-- 2. 图文教学区 -->
+      <div class="sentence-lesson-body custom-scroll">
+        <div class="sentence-lesson-visual">
+          <div class="sentence-lesson-stage">
+            <img id="modal-sentence-img" src="" alt="例句场景图" class="hidden" />
 
-          <div id="modal-sentence-img-loading" class="hidden flex-col items-center justify-center gap-2 text-center p-4">
-            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl scene-loading-pulse">🎨</div>
-            <div class="text-xs font-bold text-[#5C554B]">正在根据例句绘制 16:9 场景插画…</div>
-          </div>
-
-          <div id="modal-sentence-img-empty" class="hidden flex-col items-center justify-center gap-2.5 text-center p-5">
-            <div class="text-3xl">🖼️</div>
-            <div class="text-xs font-bold text-[#5C554B]">配置免费 AI 后，可根据当前例句自动生成 16:9 场景配图</div>
-            <div class="flex items-center gap-2 flex-wrap justify-center">
-              <button
-                type="button"
-                onclick="goToConfigureAi()"
-                class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold whitespace-nowrap transition cursor-pointer"
-              >
-                ⚙️ 去配置免费 AI
-              </button>
-              <label class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] text-xs font-semibold whitespace-nowrap transition cursor-pointer">
-                📁 上传本地场景图
-                <input type="file" accept="image/*" class="hidden" onchange="handleUploadSentenceImage(this)" />
-              </label>
+            <div id="modal-sentence-img-loading" class="hidden flex-col items-center justify-center gap-2 text-center p-4">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl scene-loading-pulse">🎨</div>
+              <div class="text-xs font-bold text-[#5C554B]">正在根据例句绘制 16:9 场景插画…</div>
             </div>
+
+            <div id="modal-sentence-img-empty" class="hidden flex-col items-center justify-center gap-2.5 text-center p-5">
+              <div class="text-3xl">🖼️</div>
+              <div class="text-xs font-bold text-[#5C554B]">配置免费 AI 后，可根据当前例句自动生成 16:9 场景配图</div>
+              <div class="flex items-center gap-2 flex-wrap justify-center">
+                <button
+                  type="button"
+                  onclick="goToConfigureAi()"
+                  class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold whitespace-nowrap transition cursor-pointer"
+                >
+                  ⚙️ 去配置免费 AI
+                </button>
+                <label class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] text-xs font-semibold whitespace-nowrap transition cursor-pointer">
+                  📁 上传本地场景图
+                  <input type="file" accept="image/*" class="hidden" onchange="handleUploadSentenceImage(this)" />
+                </label>
+              </div>
+            </div>
+
           </div>
 
-          <!-- 右上角悬浮小工具栏 -->
-          <div id="modal-sentence-img-actions" class="hidden absolute top-2.5 right-2.5 z-[3] items-center gap-2">
+          <div id="modal-sentence-img-actions" class="hidden items-center">
             <button
               type="button"
               onclick="redrawCurrentSentenceImage()"
@@ -1176,7 +1312,7 @@
         <div
           id="modal-sentence-box"
           onclick="speakModalSentence()"
-          class="w-full shrink-0 relative bg-[#FFFDF9] rounded-2xl border-[1.5px] border-[#EFE6D6] hover:border-amber-300 px-6 py-5 text-center cursor-pointer transition space-y-2"
+          class="bg-[#FFFDF9] rounded-2xl border-[1.5px] border-[#EFE6D6] hover:border-amber-300 cursor-pointer transition space-y-2"
           title="点击朗读整句例句"
         >
           <div id="modal-sentence-hidden-hint" class="hidden text-center text-xs font-bold text-amber-700 bg-amber-50 py-1.5 px-3 rounded-lg border border-amber-200 mb-2">
@@ -1191,8 +1327,8 @@
       </div>
 
       <!-- 3. 底部固定操作栏 -->
-      <div class="shrink-0 flex items-center justify-between flex-wrap gap-3 px-6 py-3.5 bg-[#FAF8F5] border-t border-[#F0EBE1]">
-        <div class="flex items-center gap-2">
+      <div class="sentence-lesson-footer shrink-0 flex items-center justify-between flex-wrap bg-[#FAF8F5] border-t border-[#F0EBE1]">
+        <div class="sentence-lesson-footer-group flex items-center gap-2">
           <button
             type="button"
             onclick="switchModalWord(-1)"
@@ -1209,7 +1345,7 @@
           </button>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="sentence-lesson-footer-group flex items-center gap-2">
           <button
             type="button"
             onclick="speakModalSentence()"
