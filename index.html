@@ -1249,6 +1249,9 @@
               <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                 支持多行打字 · 实时生成拼音与<span id="bb-target-lang-label">英语</span>翻译
               </span>
+              <span id="bb-host-sync-badge" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200" title="所写板书与留存内容已实时同步给白板主程序「一键整理白板笔记」">
+                🔗 已同步白板笔记 (0)
+              </span>
             </div>
 
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -3176,10 +3179,15 @@
       checkGoogleKeyWarning(googleApiKey);
       setAiEngine(aiEngine, true);
 
-      // 渲染初始预设与画布
+      // 渲染初始预设与画布，并同步已留存板书到白板主程序
       renderPresetButtons();
       renderFlashcard();
       scaleFlashcardCanvas();
+      syncRetainedBoardToHost();
+      window.addEventListener("pagehide", syncRetainedBoardToHost);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) syncRetainedBoardToHost();
+      });
 
       // 监听窗口与舞台尺寸变化，等比缩放 1280x720 画布
       const stageEl = document.getElementById("preview-stage");
@@ -3443,8 +3451,25 @@
       return cfWorkerUrl.trim().startsWith("http");
     }
 
-    function isAiConfigured() {
+    // =========================================================================
+    // 白板主程序双向通信桥接（jwb-zika-board-v1 留存板书同步 + jwb-zika-ai-v1 共享AI）
+    // =========================================================================
+    let hostZikaBoardPort = null;
+    let hostZikaAiPort = null;
+    let hostZikaAiStatus = { state: "disconnected", model: "" };
+    let hostZikaAiNextId = 1;
+    const hostZikaAiPending = new Map();
+
+    function hasLocalAiConfigured() {
       return hasGoogleKey() || hasDeepSeekKey() || hasCloudflareUrl();
+    }
+
+    function hasHostBridgeAi() {
+      return Boolean(hostZikaAiPort && hostZikaAiStatus.state === "ready");
+    }
+
+    function isAiConfigured() {
+      return hasLocalAiConfigured() || hasHostBridgeAi();
     }
 
     function getEffectiveTextEngine() {
@@ -3454,8 +3479,66 @@
       if (hasGoogleKey()) return "google";
       if (hasDeepSeekKey()) return "deepseek";
       if (hasCloudflareUrl()) return "cloudflare";
+      if (hasHostBridgeAi()) return "host-bridge";
       return aiEngine;
     }
+
+    function callHostBridgeAiText(prompt) {
+      return new Promise((resolve, reject) => {
+        if (!hasHostBridgeAi()) {
+          reject(new Error("白板 AI 未连接或尚未填写 API Key"));
+          return;
+        }
+        const id = hostZikaAiNextId++;
+        const timer = setTimeout(() => {
+          if (hostZikaAiPending.has(id)) {
+            hostZikaAiPending.delete(id);
+            reject(new Error("白板 AI 响应超时，请重试"));
+          }
+        }, 45000);
+        hostZikaAiPending.set(id, {
+          resolve: (val) => { clearTimeout(timer); resolve(val); },
+          reject: (err) => { clearTimeout(timer); reject(err); }
+        });
+        hostZikaAiPort.postMessage({ type: "generate", id, prompt });
+      });
+    }
+
+    window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (!data || typeof data !== "object") return;
+
+      if (data.type === "jwb-zika-board-v1" && event.ports && event.ports[0]) {
+        if (hostZikaBoardPort) {
+          try { hostZikaBoardPort.close(); } catch (e) {}
+        }
+        hostZikaBoardPort = event.ports[0];
+        syncRetainedBoardToHost();
+      } else if (data.type === "jwb-zika-ai-v1" && event.ports && event.ports[0]) {
+        if (hostZikaAiPort) {
+          try { hostZikaAiPort.close(); } catch (e) {}
+        }
+        hostZikaAiPort = event.ports[0];
+        hostZikaAiStatus = {
+          state: data.state || "missing-key",
+          model: data.model || ""
+        };
+        hostZikaAiPort.onmessage = ({ data: msg }) => {
+          if (!msg || typeof msg !== "object") return;
+          if (msg.type === "status") {
+            hostZikaAiStatus = {
+              state: msg.state || "disconnected",
+              model: msg.model || ""
+            };
+          } else if (msg.type === "result" && hostZikaAiPending.has(msg.id)) {
+            const pending = hostZikaAiPending.get(msg.id);
+            hostZikaAiPending.delete(msg.id);
+            if (msg.error) pending.reject(new Error(msg.error));
+            else pending.resolve(msg.text || "");
+          }
+        };
+      }
+    });
 
     function promptRequireGoogleKey(featureName = "重新生成图片") {
       showToast(`⚠️ ${featureName}需要配置 Google Key，请先在左侧「Google Key」栏填写免费 API Key`, "warn");
@@ -5003,6 +5086,9 @@
 
     async function callAiText(prompt) {
       const activeEngine = getEffectiveTextEngine();
+      if (activeEngine === "host-bridge") {
+        return await callHostBridgeAiText(prompt);
+      }
       if (activeEngine === "deepseek") {
         if (!dsApiKey) throw new Error("请先在左侧输入 DeepSeek / 通用 API Key");
         if (!dsApiUrl || !dsApiUrl.startsWith("http")) throw new Error("请填写有效的接口地址 (Endpoint URL)");
@@ -5781,6 +5867,7 @@ ${scriptConstraint}
     }
 
     function closeSentenceModal() {
+      syncRetainedBoardToHost();
       activeModalWordIndex = null;
       sentenceImgRequestToken++;
       document.getElementById("sentence-modal").classList.remove("open");
@@ -6074,7 +6161,82 @@ ${scriptConstraint}
     let bbCurrentLinesData = []; // [{ hanzi, pinyin, translation }]
     let bbManualTranslationOverride = "";
     let bbIsManualTrEdited = false;
-    let bbPinnedLines = [];
+    let bbPinnedLines = (() => {
+      try {
+        const raw = localStorage.getItem("hanzi_retained_board_lines");
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.filter((x) => x && typeof x.hanzi === "string" && x.hanzi.trim()) : [];
+      } catch (e) {
+        return [];
+      }
+    })();
+
+    function collectRetainedBoardEntriesForHost() {
+      const merged = [];
+      const seen = new Set();
+
+      const pushEntry = (rawHanzi, rawPinyin, rawTranslation) => {
+        const dispHanzi = toDisplayText(String(rawHanzi || "").trim()).slice(0, 500);
+        if (!dispHanzi) return;
+        const cleanPy = String(rawPinyin || "").trim().slice(0, 1000);
+        const cleanTr = String(rawTranslation || "").trim().slice(0, 2000);
+        const key = `${dispHanzi}::${cleanTr}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        merged.push({
+          hanzi: dispHanzi,
+          pinyin: cleanPy,
+          translation: cleanTr
+        });
+      };
+
+      // 1. 优先收录已点击「留存板书」固定到板书墙的条目
+      bbPinnedLines.forEach((item) => {
+        pushEntry(item.hanzi, item.pinyin, item.translation);
+      });
+
+      // 2. 同时收录老师当前在板书输入框中正在写/刚识别出的内容（即使未点留存也不会丢失）
+      const manualSingleTr = (bbCurrentLinesData.length === 1 && bbIsManualTrEdited)
+        ? bbManualTranslationOverride.trim()
+        : "";
+      bbCurrentLinesData.forEach((item, idx) => {
+        const tr = (idx === 0 && manualSingleTr)
+          ? manualSingleTr
+          : (item.translation && !item.translation.startsWith("✨") ? item.translation : "");
+        const py = item.pinyin || autoChineseToPinyin(item.hanzi, item.hanzi.length >= 5);
+        pushEntry(item.hanzi, py, tr);
+      });
+
+      return merged.slice(0, 200);
+    }
+
+    function syncRetainedBoardToHost() {
+      try {
+        localStorage.setItem("hanzi_retained_board_lines", JSON.stringify(bbPinnedLines.slice(0, 200)));
+      } catch (e) {}
+
+      const entries = collectRetainedBoardEntriesForHost();
+      const syncBadge = document.getElementById("bb-host-sync-badge");
+      if (syncBadge) {
+        if (entries.length > 0) {
+          syncBadge.textContent = `🔗 已同步白板笔记 (${entries.length})`;
+          syncBadge.classList.remove("hidden");
+        } else {
+          syncBadge.classList.add("hidden");
+        }
+      }
+
+      if (hostZikaBoardPort) {
+        try {
+          hostZikaBoardPort.postMessage({ type: "retained-board", entries });
+        } catch (e) {}
+      }
+      if (window.parent && window.parent !== window) {
+        try {
+          window.parent.postMessage({ type: "jwb-zika-retained-board-fallback", entries }, "*");
+        } catch (e) {}
+      }
+    }
     let bbTranslateTimer = null;
     let bbTranslateReqToken = 0;
     const bbTranslationCache = {};
@@ -6174,6 +6336,7 @@ ${scriptConstraint}
         }
       }
       renderBlackboardStage();
+      syncRetainedBoardToHost();
     }
 
     function handleBlackboardInput(rawVal) {
@@ -6193,6 +6356,7 @@ ${scriptConstraint}
         const trInp = document.getElementById("bb-manual-tr-input");
         if (trInp && document.activeElement !== trInp) trInp.value = "";
         renderBlackboardStage();
+        syncRetainedBoardToHost();
         return;
       }
 
@@ -6231,6 +6395,7 @@ ${scriptConstraint}
       }
 
       renderBlackboardStage();
+      syncRetainedBoardToHost();
 
       // 若有未命中离线词典的行且已配置 AI，异步批量标注准确拼音与翻译
       if (pendingLines.length > 0 && isAiConfigured()) {
@@ -6272,6 +6437,7 @@ ${scriptConstraint}
                   .join(" | ");
               }
               renderBlackboardStage();
+              syncRetainedBoardToHost();
             }
           } catch (e) {
             if (token === bbTranslateReqToken && bbCurrentText === snapshotText) {
@@ -6431,7 +6597,6 @@ ${scriptConstraint}
       });
 
       renderBbPinnedList();
-      notifyJwbRetainedBoard();
       speakText(bbCurrentLinesData.map((d) => d.hanzi).join("，"));
 
       // 清空当前输入准备写下一组
@@ -6447,12 +6612,14 @@ ${scriptConstraint}
       }
       if (trInp) trInp.value = "";
       renderBlackboardStage();
+      syncRetainedBoardToHost();
+      showToast("已留存板书，并同步到白板「一键整理白板笔记」", "success");
     }
 
     function removeBbPinnedLine(idx) {
       bbPinnedLines.splice(idx, 1);
       renderBbPinnedList();
-      notifyJwbRetainedBoard();
+      syncRetainedBoardToHost();
     }
 
     function renderBbPinnedList() {
@@ -6509,8 +6676,8 @@ ${scriptConstraint}
       if (trInp) trInp.value = "";
       renderBlackboardStage();
       renderBbPinnedList();
-      notifyJwbRetainedBoard();
       clearBbHandwritingCanvas();
+      syncRetainedBoardToHost();
     }
 
     // ==================== 随堂手写画板（支持鼠标/触控笔写字 + AI 识别） ====================
@@ -9433,30 +9600,6 @@ ${scriptConstraint}
         }
       }
     }
-
-  
-    const jwbBoardParentOrigins = new Set([
-      "https://chaulede.github.io", "https://jwb.zhoulidi4089.workers.dev",
-      "https://jwb-classroom.zhoulidi4089.workers.dev", "https://jwb-wiv4j1th.edgeone.cool"
-    ]);
-    let jwbBoardLessonPort = null;
-    function notifyJwbRetainedBoard() {
-      if (!jwbBoardLessonPort) return;
-      const entries = (Array.isArray(bbPinnedLines) ? bbPinnedLines : []).slice(0, 200).map(item => ({
-        hanzi: String(item?.hanzi || "").trim(), pinyin: String(item?.pinyin || "").trim(),
-        translation: String(item?.translation || "").trim()
-      })).filter(item => item.hanzi);
-      jwbBoardLessonPort.postMessage({ type: "retained-board", entries });
-    }
-    window.addEventListener("message", event => {
-      const data = event.data;
-      if (window.parent === window || event.source !== window.parent || data?.type !== "jwb-zika-board-v1" || !event.ports[0]) return;
-      if (!jwbBoardParentOrigins.has(event.origin)) return;
-      jwbBoardLessonPort?.close();
-      jwbBoardLessonPort = event.ports[0];
-      jwbBoardLessonPort.start?.();
-      notifyJwbRetainedBoard();
-    });
 
   </script>
 </body>
