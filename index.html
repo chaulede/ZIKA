@@ -859,6 +859,31 @@
                 </div>
               </details>
             </div>
+
+            <!-- 全引擎通用：配图画风选择 -->
+            <div class="pt-2.5 border-t border-[#F0EBE1] space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="select-img-style" class="text-[11px] font-bold text-[#2C2C2C] flex items-center gap-1">
+                  <span>🎨</span>
+                  <span>AI 配图画风（全引擎通用）</span>
+                </label>
+                <span class="text-[10px] text-[#888888]">切换后点重绘生效</span>
+              </div>
+              <select
+                id="select-img-style"
+                onchange="setImageStyle(this.value)"
+                class="w-full px-2.5 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#E5DEC9] focus:border-amber-500 text-xs font-semibold text-[#2C2C2C] outline-none cursor-pointer"
+              >
+                <option value="storybook">📖 儿童水彩绘本风（柔和温暖·默认）</option>
+                <option value="ink">🖌️ 中国水墨国画风（古诗·文化课推荐）</option>
+                <option value="clay3d">🧸 3D 粘土皮克斯风（立体可爱·低龄最爱）</option>
+                <option value="anime">🌸 日系清新动漫风（明亮治愈·场景感强）</option>
+                <option value="flat">🎨 现代扁平矢量风（简约清晰·成人商务）</option>
+                <option value="papercut">🏮 中国传统剪纸风（非遗民俗·节日主题）</option>
+                <option value="sketch">✏️ 黑白简笔画涂色（可打印给学生涂色）</option>
+                <option value="photo">📷 真实高清摄影风（实物名词·日常会话）</option>
+              </select>
+            </div>
           </div>
 
           <!-- 卡片 2：输入汉字 / 偏旁部首 + 一键生成 -->
@@ -1203,7 +1228,22 @@
             </div>
 
             <!-- 右上角悬浮小工具栏 -->
-            <div id="modal-sentence-img-actions" class="hidden absolute top-2.5 right-2.5 z-[3] items-center gap-2">
+            <div id="modal-sentence-img-actions" class="hidden absolute top-2.5 right-2.5 z-[3] items-center gap-1.5 flex-wrap justify-end">
+              <select
+                id="modal-img-style-select"
+                onchange="setImageStyle(this.value, true)"
+                title="切换画风并立即重绘当前例句图"
+                class="px-2 py-1.5 rounded-xl bg-white/95 hover:bg-white border border-[#E5DEC9] text-xs font-bold text-[#5C554B] shadow-sm outline-none cursor-pointer"
+              >
+                <option value="storybook">📖 绘本水彩</option>
+                <option value="ink">🖌️ 中国水墨</option>
+                <option value="clay3d">🧸 3D粘土</option>
+                <option value="anime">🌸 清新动漫</option>
+                <option value="flat">🎨 扁平矢量</option>
+                <option value="papercut">🏮 传统剪纸</option>
+                <option value="sketch">✏️ 简笔画涂色</option>
+                <option value="photo">📷 真实摄影</option>
+              </select>
               <button
                 type="button"
                 onclick="redrawCurrentSentenceImage()"
@@ -3167,9 +3207,10 @@
       // 恢复全局生图开关状态
       syncGlobalImageGenUI();
 
-      // 恢复本地 AI 配置
+      // 恢复本地 AI 配置与画风偏好
       document.getElementById("input-google-key").value = googleApiKey;
       document.getElementById("select-google-img-mode").value = googleImgMode;
+      syncImageStyleSelects();
       document.getElementById("input-cf-url").value = cfWorkerUrl;
       document.getElementById("input-ds-key").value = dsApiKey;
       document.getElementById("input-ds-url").value = dsApiUrl;
@@ -5308,10 +5349,86 @@
       return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
     }
 
-    // 内存图片缓存（同词/同句不重复消耗额度）
+    // =========================================================================
+    // 多画风配置库与状态（支持 8 种教学视觉风格）
+    // =========================================================================
+    const IMAGE_STYLES = {
+      storybook: {
+        label: "儿童水彩绘本风",
+        promptEn: "Children's picture book warm pastel watercolor illustration, soft hand-painted textures, gentle storybook lighting, clean simple background, no text",
+        svgGuide: "儿童水彩绘本风格：使用马卡龙暖色调渐变背景、圆润可爱的造型、柔和阴影，禁止任何文字或字母"
+      },
+      ink: {
+        label: "中国水墨国画风",
+        promptEn: "Traditional Chinese ink wash painting (Shui-mo style), expressive black and gray calligraphy brush strokes, subtle warm rice paper texture, poetic minimalist oriental art, no text",
+        svgGuide: "中国传统水墨国画风格：宣纸米白底色(#FBF8F1)，使用浓淡干湿的墨色(#1F2937/#4B5563/#9CA3AF)与少许朱砂红印章点缀(#DC2626)，留白意境，禁止文字"
+      },
+      clay3d: {
+        label: "3D 粘土皮克斯风",
+        promptEn: "Cute 3D claymation Pixar-inspired illustration, soft studio lighting, smooth tactile matte clay textures, rounded chubby shapes, pastel background, no text",
+        svgGuide: "3D 立体粘土风格：使用多层径向高光渐变、圆润厚实的立体造型和柔和投影，呈现玩具粘土质感，禁止文字"
+      },
+      anime: {
+        label: "日系清新动漫风",
+        promptEn: "Fresh Japanese anime background art style, Makoto Shinkai inspired soft sunlight, luminous sky, clean cel-shaded details, vibrant yet gentle colors, no text",
+        svgGuide: "日系清新动漫插画风格：通透的蓝天暖阳或清新光影渐变、明快的赛璐璐色块与高光线条，禁止文字"
+      },
+      flat: {
+        label: "现代扁平矢量风",
+        promptEn: "Modern clean flat vector illustration, geometric minimalism, harmonious contemporary colors, crisp edges, uncluttered background, no text",
+        svgGuide: "现代扁平化矢量设计风格：简洁几何图形组合、高级低饱和度撞色、无杂乱渐变、构图利落，禁止文字"
+      },
+      papercut: {
+        label: "中国传统剪纸风",
+        promptEn: "Traditional Chinese folk paper-cut art (Jianzhi) layered shadowbox diorama, intricate hollow patterns, festive crimson red and warm gold paper relief, no text",
+        svgGuide: "中国传统非遗剪纸风格：米白或暖金底色上叠加中国红(#DC2626)与琥珀金(#D97706)的镂空对称剪纸图案，带轻微纸张层次投影，禁止文字"
+      },
+      sketch: {
+        label: "黑白简笔画涂色",
+        promptEn: "Clean black-and-white line art coloring book illustration for kids, bold clear black outlines, pure white background, minimal shading, easy to color, no text",
+        svgGuide: "儿童黑白简笔画涂色卡风格：纯白背景(#FFFFFF)，仅使用粗细均匀的纯黑线条(#111827, stroke-width='3.5')和白色填充，无彩色渐变，方便打印给学生涂色，禁止文字"
+      },
+      photo: {
+        label: "真实高清摄影风",
+        promptEn: "Realistic high-resolution educational photography, natural daylight, shallow depth of field, clear centered focal subject, authentic real-life scene, no text",
+        svgGuide: "写实细腻插画风格：层次丰富的自然光影、真实比例与立体质感，画面清晰直观，禁止文字"
+      }
+    };
+
+    let imageStyle = localStorage.getItem("hanzi_img_style") || "storybook";
+    if (!IMAGE_STYLES[imageStyle]) imageStyle = "storybook";
+
+    function syncImageStyleSelects() {
+      const s1 = document.getElementById("select-img-style");
+      const s2 = document.getElementById("modal-img-style-select");
+      if (s1) s1.value = imageStyle;
+      if (s2) s2.value = imageStyle;
+    }
+
+    function setImageStyle(newStyle, autoRedrawModal = false) {
+      if (!IMAGE_STYLES[newStyle]) return;
+      imageStyle = newStyle;
+      localStorage.setItem("hanzi_img_style", imageStyle);
+      syncImageStyleSelects();
+      const styleLabel = IMAGE_STYLES[imageStyle].label;
+      if (autoRedrawModal && activeModalWordIndex !== null) {
+        showToast(`已切换为「${styleLabel}」，正在重绘当前例句图…`, "info");
+        ensureSentenceImage(activeModalWordIndex, true);
+      } else {
+        showToast(`已切换画风：${styleLabel}（点击「AI 重绘全部配图」或单张重绘即可应用）`, "success");
+      }
+    }
+
+    function buildStyledImagePrompt(concept, aspect = "") {
+      const st = IMAGE_STYLES[imageStyle] || IMAGE_STYLES.storybook;
+      const ratioPart = aspect ? `, ${aspect} aspect ratio` : "";
+      return `${st.promptEn}, depicting: ${concept}${ratioPart}`;
+    }
+
+    // 内存图片缓存（同画风+同词/同句不重复消耗额度）
     const illustrationMemoryCache = {};
 
-    // 第一层兜底：内置 0 费用儿童绘本风矢量场景/主题插画生成器（无网、无 Key、接口限额时秒出）
+    // 第一层兜底：内置 0 费用多画风矢量场景/主题插画生成器（无网、无 Key、接口限额时秒出）
     function buildBuiltinPictureBookSvg(concept, aspect = "1:1", emojiHint = "") {
       const text = `${concept || ""} ${emojiHint || ""}`;
       const isWide = aspect === "16:9";
@@ -5338,7 +5455,14 @@
         heart: { sky1: "#FDF2F8", sky2: "#FBCFE8", hill1: "#F9A8D4", hill2: "#F472B6", accent: "#DB2777" },
         warm: { sky1: "#FFFBEB", sky2: "#FDE68A", hill1: "#FCD34D", hill2: "#F59E0B", accent: "#D97706" }
       };
-      const p = palettes[theme];
+      let p = palettes[theme];
+      if (imageStyle === "ink") {
+        p = { sky1: "#FBF8F1", sky2: "#EFECE4", hill1: "#9CA3AF", hill2: "#4B5563", accent: "#1F2937" };
+      } else if (imageStyle === "papercut") {
+        p = { sky1: "#FFFBEB", sky2: "#FEF3C7", hill1: "#EF4444", hill2: "#B91C1C", accent: "#DC2626" };
+      } else if (imageStyle === "sketch") {
+        p = { sky1: "#FFFFFF", sky2: "#FFFFFF", hill1: "#E5E7EB", hill2: "#D1D5DB", accent: "#111827" };
+      }
 
       let motif = "";
       if (theme === "sun") {
@@ -5443,10 +5567,11 @@
     async function generateCuteSvgIllustration(concept, aspect = "1:1") {
       const isWide = aspect === "16:9";
       const vb = isWide ? "0 0 320 180" : "0 0 160 160";
-      const prompt = `你是儿童绘本矢量插画师。请为主题「${concept}」绘制一张温暖、圆润、色彩柔和的儿童绘本风格 SVG 矢量插画。
+      const st = IMAGE_STYLES[imageStyle] || IMAGE_STYLES.storybook;
+      const prompt = `你是专业教学矢量插画师。请为主题「${concept}」绘制一张【${st.label}】的 SVG 矢量插画。
 要求：
 1. 仅输出完整合法的 <svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">...</svg> 代码，不要任何解释文字或 markdown 标记。
-2. 背景使用柔和的暖色圆角矩形或渐变天空草地，主体物居中清晰、造型可爱、配色协调（马卡龙暖色调），禁止出现任何文字或字母。`;
+2. 风格规范：${st.svgGuide}。主体物居中清晰、一眼看懂词义，禁止出现任何文字或字母。`;
 
       const raw = await callAiText(prompt);
       const match = raw.match(/<svg[\s\S]*?<\/svg>/i);
@@ -5458,7 +5583,7 @@
     // 全引擎免费/多模态生图总入口：支持 Google、硅基流动 Kolors、智谱 CogView-3-Flash、通义千问、Cloudflare Flux 及 DeepSeek SVG
     async function generateOpenAiCompatibleImage(concept, aspect = "1:1") {
       const urlLower = (dsApiUrl || "").toLowerCase();
-      const promptEn = `Children's picture book warm pastel watercolor illustration of ${concept}, clean simple background, no text, cute storybook style`;
+      const promptEn = buildStyledImagePrompt(concept, aspect);
 
       // 1. 硅基流动 SiliconFlow（支持免费 Kwai-Kolors/Kolors 文生图）
       if (urlLower.includes("siliconflow")) {
@@ -5528,7 +5653,7 @@
 
     async function generateAiIllustration(concept, aspect = "1:1", forceFresh = false) {
       if (!isGlobalImageGenEnabled) return "";
-      const cacheKey = `${aspect}::${concept}`;
+      const cacheKey = `${imageStyle}::${aspect}::${concept}`;
       if (!forceFresh && illustrationMemoryCache[cacheKey]) {
         return illustrationMemoryCache[cacheKey];
       }
@@ -5550,7 +5675,7 @@
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                  contents: [{ parts: [{ text: `Children's picture book watercolor illustration of ${concept}, warm pastel colors, clean simple background, no text, ${aspect} aspect ratio` }] }]
+                  contents: [{ parts: [{ text: buildStyledImagePrompt(concept, aspect) }] }]
                 })
               });
               const data = await resp.json();
@@ -5559,7 +5684,7 @@
                 resultUrl = `data:${part.inlineData.mimeType || "image/png"};base64,${part.inlineData.data}`;
               }
             } catch (e) {
-              // 限额或异常时自动降级为 Google AI 绘本 SVG
+              // 限额或异常时自动降级为 Google AI 对应画风 SVG
             }
           }
           if (!resultUrl) {
@@ -5577,7 +5702,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               action: "image",
-              prompt: `Children's picture book cute watercolor illustration of ${concept}, soft pastel colors, clean background, no text`
+              prompt: buildStyledImagePrompt(concept, aspect)
             })
           });
           const data = await resp.json();
