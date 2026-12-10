@@ -4684,6 +4684,7 @@
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold text-amber-800">词组 ${idx + 1}</span>
                 <div class="flex items-center gap-1">
+                  <button type="button" onclick="applyFallbackImage(${idx})" title="根据当前词语自动匹配兜底插画" class="px-2 py-0.5 rounded-lg bg-white hover:bg-emerald-50 border border-[#E5DEC9] text-[10px] font-semibold text-emerald-800 cursor-pointer">🖼️ 兜底图</button>
                   <button type="button" onclick="redrawSingleImage(${idx})" title="重新生成配图" class="px-2 py-0.5 rounded-lg bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[10px] font-semibold cursor-pointer">🎨 重绘</button>
                   <label class="px-2 py-0.5 rounded-lg bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[10px] font-semibold cursor-pointer">
                     📁 上传图
@@ -4734,6 +4735,7 @@
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold text-amber-800">汉字 ${idx + 1}</span>
                 <div class="flex items-center gap-1">
+                  <button type="button" onclick="applyFallbackImage(${idx})" title="根据当前词语自动匹配兜底插画" class="px-2 py-0.5 rounded-lg bg-white hover:bg-emerald-50 border border-[#E5DEC9] text-[10px] font-semibold text-emerald-800 cursor-pointer">🖼️ 兜底图</button>
                   <button type="button" onclick="redrawSingleImage(${idx})" title="重新生成配图" class="px-2 py-0.5 rounded-lg bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[10px] font-semibold cursor-pointer">🎨 重绘</button>
                   <label class="px-2 py-0.5 rounded-lg bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[10px] font-semibold cursor-pointer">
                     📁 上传图
@@ -4797,6 +4799,13 @@
         const clean = val.trim();
         w.pinyin = autoChineseToPinyin(clean, false);
         syncEditorInputValue(`ed-word-pinyin-${idx}`, w.pinyin);
+
+        if (!w._userUploadedImg) {
+          const vis = matchSemanticVisual(`${clean} ${w.en || ""}`);
+          w.img = isGlobalImageGenEnabled
+            ? buildBuiltinPictureBookSvg(`${clean || "字"} ${w.en || ""}`, "1:1", vis.emoji)
+            : vis.emoji;
+        }
 
         const offlineTr = lookupOfflineTranslation(clean);
         if (offlineTr) {
@@ -4880,6 +4889,13 @@
         item.pinyin = autoChineseToPinyin(clean, false);
         syncEditorInputValue(`ed-rad-pinyin-${idx}`, item.pinyin);
 
+        if (!item._userUploadedImg) {
+          const vis = matchSemanticVisual(`${clean} ${item.en || ""}`);
+          item.img = isGlobalImageGenEnabled
+            ? buildBuiltinPictureBookSvg(`${clean || "字"} ${item.en || ""}`, "1:1", vis.emoji)
+            : vis.emoji;
+        }
+
         const offlineTr = lookupOfflineTranslation(clean);
         if (offlineTr) {
           item.en = offlineTr;
@@ -4911,6 +4927,28 @@
       }
     }
 
+    function applyFallbackImage(idx) {
+      if (cardMode === "char" && currentCard.words[idx]) {
+        const w = currentCard.words[idx];
+        w._userUploadedImg = false;
+        const vis = matchSemanticVisual(`${w.hanzi} ${w.en || ""}`);
+        w.img = isGlobalImageGenEnabled
+          ? buildBuiltinPictureBookSvg(`${w.hanzi} ${w.en || ""}`, "1:1", vis.emoji)
+          : vis.emoji;
+        renderFlashcard();
+        showToast(`已为「${toDisplayText(w.hanzi)}」匹配兜底配图`, "success");
+      } else if (cardMode === "radical" && currentRadicalCard.chars[idx]) {
+        const c = currentRadicalCard.chars[idx];
+        c._userUploadedImg = false;
+        const vis = matchSemanticVisual(`${c.hanzi} ${c.en || ""}`);
+        c.img = isGlobalImageGenEnabled
+          ? buildBuiltinPictureBookSvg(`${c.hanzi} ${c.en || ""}`, "1:1", vis.emoji)
+          : vis.emoji;
+        renderFlashcard();
+        showToast(`已为「${toDisplayText(c.hanzi)}」匹配兜底配图`, "success");
+      }
+    }
+
     function handleUploadImage(idx, inputEl) {
       const file = inputEl.files && inputEl.files[0];
       if (!file) return;
@@ -4918,8 +4956,10 @@
       reader.onload = (e) => {
         if (cardMode === "char" && currentCard.words[idx]) {
           currentCard.words[idx].img = e.target.result;
+          currentCard.words[idx]._userUploadedImg = true;
         } else if (cardMode === "radical" && currentRadicalCard.chars[idx]) {
           currentRadicalCard.chars[idx].img = e.target.result;
+          currentRadicalCard.chars[idx]._userUploadedImg = true;
         }
         renderFlashcard();
         showToast("已替换本地配图", "success");
@@ -5428,34 +5468,121 @@
     // 内存图片缓存（同画风+同词/同句不重复消耗额度）
     const illustrationMemoryCache = {};
 
-    // 第一层兜底：内置 0 费用多画风矢量场景/主题插画生成器（无网、无 Key、接口限额时秒出）
+    // =========================================================================
+    // 语义视觉匹配器 + 28 主题多画风内置兜底插画引擎（支持任意即时写入的汉字/词语）
+    // =========================================================================
+    const SEMANTIC_VISUAL_RULES = [
+      { theme: "sun", emoji: "☀️", re: /日出|日落|太阳|阳光|晴天|晴朗|晒|暖阳|早晨|早上|白天|日|阳|sun|sunrise|sunset|sunny|morning|daylight/i },
+      { theme: "moon_star", emoji: "🌙", re: /月亮|月光|月饼|星星|星空|夜晚|晚上|夜空|中秋|梦|月|星|moon|star|night|evening|dream/i },
+      { theme: "rain_cloud", emoji: "🌧️", re: /下雨|雨水|雨伞|雷雨|打雷|乌云|白云|多云|阴天|雨|云|伞|雷|雾|rain|umbrella|cloud|thunder|storm|fog/i },
+      { theme: "snow_winter", emoji: "⛄", re: /下雪|雪花|雪人|冬天|冬季|冰激凌|冰淇淋|结冰|寒冷|雪|冰|冬|冷|霜|snow|snowman|winter|ice|cold|frost/i },
+      { theme: "rainbow_wind", emoji: "🌈", re: /彩虹|刮风|微风|大风|风筝|气球|春天|春季|风|春|rainbow|wind|kite|balloon|spring|breeze/i },
+      { theme: "water_river", emoji: "🌊", re: /河水|黄河|小河|大海|海边|海浪|湖水|西湖|洗手|洗澡|游泳|水|河|海|湖|洗|游|泪|wave|water|river|sea|ocean|lake|swim|wash/i },
+      { theme: "mountain", emoji: "⛰️", re: /爬山|山顶|高山|火山|山坡|石头|岩石|山|峰|石|岛|mountain|hill|peak|volcano|rock|stone|island/i },
+      { theme: "fire", emoji: "🔥", re: /火山|火焰|着火|电灯|灯光|蜡烛|烟花|火|灯|电|热|烧|烛|fire|flame|lamp|light|candle|hot|electricity/i },
+      { theme: "flower", emoji: "🌸", re: /花园|鲜花|桃花|玫瑰|荷花|菊花|开花|漂亮|美丽|花|草地|flower|blossom|rose|garden|pretty|beautiful/i },
+      { theme: "tree_forest", emoji: "🌳", re: /森林|树林|竹林|大树|树叶|果树|树木|木头|积木|小草|草原|种菜|种树|树|木|林|竹|草|叶|forest|tree|wood|bamboo|grass|leaf|plant/i },
+      { theme: "fruit", emoji: "🍎", re: /苹果|水果|桃子|草莓|香蕉|西瓜|葡萄|橙子|橘子|梨|果|桃|莓|瓜|apple|fruit|peach|strawberry|banana|watermelon|grape|orange/i },
+      { theme: "drink_tea", emoji: "🍵", re: /喝水|喝茶|绿茶|茶叶|茶杯|水杯|牛奶|果汁|咖啡|奶茶|汽水|喝汤|渴|茶|奶|杯|汤|drink|tea|milk|juice|coffee|cup|soup|thirsty/i },
+      { theme: "cake_gift", emoji: "🎂", re: /生日|蛋糕|礼物|点心|巧克力|糖果|饼干|春节|过年|灯笼|节日|祝贺|开心|快乐|糖|礼|cake|birthday|gift|present|candy|cookie|chocolate|festival/i },
+      { theme: "food_meal", emoji: "🍜", re: /吃饭|早饭|午饭|晚饭|米饭|面条|炒面|炒饭|饺子|包子|面包|鸡蛋|蔬菜|白菜|土豆|胡萝卜|西红柿|黄瓜|牛排|汉堡|薯条|三明治|比萨|饿|饱|好吃|饭|面|菜|肉|蛋|米|eat|meal|rice|noodle|dumpling|bread|egg|vegetable|food|hungry|delicious/i },
+      { theme: "cat_dog", emoji: "🐱", re: /小猫|猫咪|小狗|宠物|可爱|猫|狗|犬|cat|kitten|dog|puppy|pet|cute/i },
+      { theme: "bird_sky", emoji: "🐦", re: /小鸟|飞鸟|蝴蝶|蜜蜂|虫子|小鸡|公鸡|鸭子|鸟|鸡|鸭|鹅|虫|蝶|bird|chicken|duck|butterfly|bee|insect|bug/i },
+      { theme: "fish_sea", emoji: "🐠", re: /金鱼|小鱼|海豚|鲸鱼|鲨鱼|海鲜|乌龟|鱼|鲸|虾|蟹|龟|fish|goldfish|dolphin|whale|shark|seafood|turtle/i },
+      { theme: "animal_farm", emoji: "🐼", re: /熊猫|大熊猫|老虎|大象|兔子|猴子|山羊|绵羊|小马|骑马|小牛|小猪|动物园|动物|马|牛|羊|猪|虎|象|兔|猴|龙|蛇|鼠|panda|tiger|elephant|rabbit|bunny|monkey|horse|cow|sheep|goat|pig|zoo|animal/i },
+      { theme: "car_road", emoji: "🚗", re: /汽车|出租车|公交车|公共汽车|校车|自行车|电动车|开车|马路|十字路口|红绿灯|车|路|car|taxi|bus|bicycle|bike|drive|road|traffic/i },
+      { theme: "plane_train", emoji: "✈️", re: /飞机|机场|起飞|航班|火车|高铁|地铁|轮船|划船|旅游|出发|机票|船|飞|航|airplane|plane|airport|train|subway|ship|boat|travel/i },
+      { theme: "house_school", emoji: "🏫", re: /学校|教室|图书馆|体育馆|医院|商店|超市|饭店|酒店|电影院|动物园|游乐场|公园|房子|客厅|厨房|卧室|卫生间|洗手间|小桥|大桥|天桥|家|房|校|店|馆|院|桥|门|窗|school|classroom|library|hospital|shop|supermarket|hotel|house|home|bridge|door|window/i },
+      { theme: "furniture_home", emoji: "🪑", re: /桌子|书桌|椅子|木椅|床|沙发|衣柜|书架|电视|电脑|空调|洗衣机|冰箱|手机|电话|手表|闹钟|钟表|桌|椅|床|钟|表|table|desk|chair|bed|sofa|tv|computer|phone|watch|clock/i },
+      { theme: "book_study", emoji: "📚", re: /读书|看书|写字|日记|日历|课本|练习册|作业|笔记|词典|报纸|杂志|铅笔|毛笔|画画|学习|考试|汉字|汉语|中文|书|笔|纸|字|读|写|画|学|课|考|book|read|write|diary|calendar|pen|pencil|study|exam|homework|character/i },
+      { theme: "clothes", emoji: "👕", re: /衣服|校服|衬衫|毛衣|大衣|外套|羽绒服|裙子|连衣裙|裤子|短裤|长裤|牛仔裤|鞋子|皮鞋|运动鞋|帽子|围巾|手套|袜子|眼镜|书包|穿|戴|衣|裙|裤|鞋|帽|包|clothes|shirt|sweater|coat|dress|skirt|pants|shoes|hat|scarf|glasses|bag/i },
+      { theme: "sports_music", emoji: "⚽", re: /运动|跑步|打篮球|篮球|踢足球|足球|网球|乒乓球|排球|比赛|锻炼|唱歌|跳舞|音乐|钢琴|弹钢琴|吉他|玩游戏|游戏|球|跑|跳|唱|舞|歌|琴|玩|sport|run|basketball|football|soccer|tennis|sing|dance|music|piano|guitar|game|play/i },
+      { theme: "people_family", emoji: "👨‍👩‍👧‍👦", re: /家人|爸爸|妈妈|哥哥|姐姐|弟弟|妹妹|爷爷|奶奶|外公|外婆|儿子|女儿|孩子|小朋友|男孩|女孩|老师|学生|同学|朋友|医生|护士|警察|服务员|司机|邻居|人|师|生|友|family|father|dad|mother|mom|brother|sister|grandpa|grandma|child|kid|boy|girl|teacher|student|friend|doctor|nurse|person|people/i },
+      { theme: "emotion_heart", emoji: "❤️", re: /开心|高兴|快乐|喜欢|爱心|爱护|关心|微笑|大笑|眼泪|流泪|哭|生病|看病|吃药|健康|舒服|心|爱|笑|哭|病|药|happy|joy|love|heart|smile|laugh|cry|tears|sick|medicine|health/i }
+    ];
+
+    function matchSemanticVisual(concept, emojiHint = "") {
+      const text = `${concept || ""} ${emojiHint || ""}`.trim();
+      for (const rule of SEMANTIC_VISUAL_RULES) {
+        if (rule.re.test(text)) {
+          return { theme: rule.theme, emoji: (emojiHint && emojiHint !== "📝" && emojiHint !== "🀄") ? emojiHint : rule.emoji };
+        }
+      }
+      if (emojiHint && emojiHint !== "📝" && emojiHint !== "🀄") {
+        // 根据传入的 Emoji 反推相近主题
+        if (/[☀🌤⛅🌅🌇]/.test(emojiHint)) return { theme: "sun", emoji: emojiHint };
+        if (/[🌙🌛🌜⭐🌟✨]/.test(emojiHint)) return { theme: "moon_star", emoji: emojiHint };
+        if (/[🌧⛈🌩☁☂☔]/.test(emojiHint)) return { theme: "rain_cloud", emoji: emojiHint };
+        if (/[❄⛄☃🧊]/.test(emojiHint)) return { theme: "snow_winter", emoji: emojiHint };
+        if (/[🌊💧💦🏊🧼]/.test(emojiHint)) return { theme: "water_river", emoji: emojiHint };
+        if (/[⛰🏔🌋🗻]/.test(emojiHint)) return { theme: "mountain", emoji: emojiHint };
+        if (/[🔥🕯💡⚡]/.test(emojiHint)) return { theme: "fire", emoji: emojiHint };
+        if (/[🌸🌺🌻🌹🌷🌼]/.test(emojiHint)) return { theme: "flower", emoji: emojiHint };
+        if (/[🌳🌲🌴🌱🌿🍃🎋]/.test(emojiHint)) return { theme: "tree_forest", emoji: emojiHint };
+        if (/[🍎🍐🍊🍋🍌🍉🍇🍓🍑🍒]/.test(emojiHint)) return { theme: "fruit", emoji: emojiHint };
+        if (/[🍵☕🥛🥤🧃🫖]/.test(emojiHint)) return { theme: "drink_tea", emoji: emojiHint };
+        if (/[🎂🎁🧁🍰🍬🍫🍪🏮]/.test(emojiHint)) return { theme: "cake_gift", emoji: emojiHint };
+        if (/[🍚🍜🥟包子🍞🥚🥗🥬🥕🍅]/.test(emojiHint)) return { theme: "food_meal", emoji: emojiHint };
+        if (/[🐱🐈🐶🐕]/.test(emojiHint)) return { theme: "cat_dog", emoji: emojiHint };
+        if (/[🐦🐤🐔🦆🦅🦋🐝🐛]/.test(emojiHint)) return { theme: "bird_sky", emoji: emojiHint };
+        if (/[🐟🐠🐡🐬🐳🐋🦈🐢]/.test(emojiHint)) return { theme: "fish_sea", emoji: emojiHint };
+        if (/[🐼🐯🦁🐘🐰🐵🐴🐎🐮🐄🐑🐐🐷]/.test(emojiHint)) return { theme: "animal_farm", emoji: emojiHint };
+        if (/[🚗🚕🚌🚐🚲🛵🚦]/.test(emojiHint)) return { theme: "car_road", emoji: emojiHint };
+        if (/[✈🛫🚀🚂🚄🚇🚢⛵]/.test(emojiHint)) return { theme: "plane_train", emoji: emojiHint };
+        if (/[🏠🏡🏫🏥🏪🏨🌉🚪]/.test(emojiHint)) return { theme: "house_school", emoji: emojiHint };
+        if (/[🪑🛋🛏📺💻📱⌚⏰]/.test(emojiHint)) return { theme: "furniture_home", emoji: emojiHint };
+        if (/[📚📖📓📅✏🖊🎨]/.test(emojiHint)) return { theme: "book_study", emoji: emojiHint };
+        if (/[👕👗👖👟👒🎒👓]/.test(emojiHint)) return { theme: "clothes", emoji: emojiHint };
+        if (/[⚽🏀🎾🏐🏃🎤💃🎵🎹🎸🎮]/.test(emojiHint)) return { theme: "sports_music", emoji: emojiHint };
+        if (/[👨👩👧👦👴👵🧑👶]/.test(emojiHint)) return { theme: "people_family", emoji: emojiHint };
+        if (/[❤💕😄😊🤗😢😭💊]/.test(emojiHint)) return { theme: "emotion_heart", emoji: emojiHint };
+      }
+      return { theme: "emblem", emoji: emojiHint || "🀄" };
+    }
+
+    // 内置 0 费用 28 主题 × 8 画风矢量插画生成器（任何即时写入的汉字/词语均自动生成匹配兜底配图）
     function buildBuiltinPictureBookSvg(concept, aspect = "1:1", emojiHint = "") {
-      const text = `${concept || ""} ${emojiHint || ""}`;
+      const cleanConcept = String(concept || "").trim();
+      const zhLabel = cleanConcept.replace(/\([^)]*\)/g, "").trim();
       const isWide = aspect === "16:9";
       const w = isWide ? 640 : 200;
       const h = isWide ? 360 : 200;
 
-      // 主题识别（日/阳光、水/河海/雨、树/林/花草、山/自然、家/建筑/桥、学习/书/文具、饮食/水果、心情/人物）
-      let theme = "warm";
-      if (/日|阳|sun|sunrise|早|晴|亮|光|天|云|cloud|sky/i.test(text)) theme = "sun";
-      else if (/水|河|海|雨|泪|洗|游|浪|wave|water|river|sea|rain|drink|杯|汤/i.test(text)) theme = "water";
-      else if (/树|木|林|花|草|叶|果|桃|苹|茶|菜|forest|tree|flower|grass|leaf|plant/i.test(text)) theme = "nature";
-      else if (/山|峰|石|火|火山|mountain|hill|volcano|goat|羊/i.test(text)) theme = "mountain";
-      else if (/书|读|写|记|历|学|课|校|pen|book|diary|calendar|study|read/i.test(text)) theme = "study";
-      else if (/吃|饭|食|点心|面|饺|奶|cake|food|eat|apple|strawberry/i.test(text)) theme = "food";
-      else if (/心|笑|开|爱|人|家|友|说|话|唱|听|happy|love|family|friend|sing/i.test(text)) theme = "heart";
+      const matched = matchSemanticVisual(cleanConcept, emojiHint);
+      const theme = matched.theme;
 
       const palettes = {
         sun: { sky1: "#FFF7ED", sky2: "#FDE68A", hill1: "#FDBA74", hill2: "#FB923C", accent: "#F59E0B" },
-        water: { sky1: "#F0F9FF", sky2: "#BAE6FD", hill1: "#7DD3FC", hill2: "#38BDF8", accent: "#0284C7" },
-        nature: { sky1: "#F0FDF4", sky2: "#BBF7D0", hill1: "#86EFAC", hill2: "#4ADE80", accent: "#16A34A" },
+        moon_star: { sky1: "#1E1B4B", sky2: "#312E81", hill1: "#4338CA", hill2: "#3730A3", accent: "#FDE047" },
+        rain_cloud: { sky1: "#E0F2FE", sky2: "#BAE6FD", hill1: "#7DD3FC", hill2: "#0284C7", accent: "#0369A1" },
+        snow_winter: { sky1: "#EFF6FF", sky2: "#DBEAFE", hill1: "#FFFFFF", hill2: "#BFDBFE", accent: "#3B82F6" },
+        rainbow_wind: { sky1: "#F0F9FF", sky2: "#FEF9C3", hill1: "#86EFAC", hill2: "#4ADE80", accent: "#EC4899" },
+        water_river: { sky1: "#F0F9FF", sky2: "#BAE6FD", hill1: "#7DD3FC", hill2: "#38BDF8", accent: "#0284C7" },
         mountain: { sky1: "#ECFDF5", sky2: "#D1FAE5", hill1: "#6EE7B7", hill2: "#10B981", accent: "#059669" },
-        study: { sky1: "#FEFCE8", sky2: "#FEF08A", hill1: "#FDE047", hill2: "#FACC15", accent: "#CA8A04" },
-        food: { sky1: "#FFF1F2", sky2: "#FECDD3", hill1: "#FDA4AF", hill2: "#FB7185", accent: "#E11D48" },
-        heart: { sky1: "#FDF2F8", sky2: "#FBCFE8", hill1: "#F9A8D4", hill2: "#F472B6", accent: "#DB2777" },
-        warm: { sky1: "#FFFBEB", sky2: "#FDE68A", hill1: "#FCD34D", hill2: "#F59E0B", accent: "#D97706" }
+        fire: { sky1: "#FFF7ED", sky2: "#FED7AA", hill1: "#FB923C", hill2: "#EA580C", accent: "#DC2626" },
+        flower: { sky1: "#FDF2F8", sky2: "#FCE7F3", hill1: "#86EFAC", hill2: "#4ADE80", accent: "#EC4899" },
+        tree_forest: { sky1: "#F0FDF4", sky2: "#BBF7D0", hill1: "#86EFAC", hill2: "#4ADE80", accent: "#16A34A" },
+        fruit: { sky1: "#FFF1F2", sky2: "#FFE4E6", hill1: "#FECDD3", hill2: "#FDA4AF", accent: "#E11D48" },
+        drink_tea: { sky1: "#F0FDFA", sky2: "#CCFBF1", hill1: "#99F6E4", hill2: "#5EEAD4", accent: "#0D9488" },
+        cake_gift: { sky1: "#FFFBEB", sky2: "#FEF3C7", hill1: "#FDE68A", hill2: "#FCD34D", accent: "#D97706" },
+        food_meal: { sky1: "#FFF7ED", sky2: "#FFEDD5", hill1: "#FED7AA", hill2: "#FDBA74", accent: "#EA580C" },
+        cat_dog: { sky1: "#FFFBEB", sky2: "#FEF3C7", hill1: "#FDE68A", hill2: "#FBBF24", accent: "#B45309" },
+        bird_sky: { sky1: "#E0F2FE", sky2: "#BAE6FD", hill1: "#86EFAC", hill2: "#4ADE80", accent: "#0284C7" },
+        fish_sea: { sky1: "#ECFEFF", sky2: "#CFFAFE", hill1: "#67E8F9", hill2: "#22D3EE", accent: "#0891B2" },
+        animal_farm: { sky1: "#F0FDF4", sky2: "#DCFCE7", hill1: "#86EFAC", hill2: "#22C55E", accent: "#15803D" },
+        car_road: { sky1: "#F0F9FF", sky2: "#E0F2FE", hill1: "#94A3B8", hill2: "#64748B", accent: "#EF4444" },
+        plane_train: { sky1: "#EFF6FF", sky2: "#DBEAFE", hill1: "#93C5FD", hill2: "#60A5FA", accent: "#2563EB" },
+        house_school: { sky1: "#FEFCE8", sky2: "#FEF9C3", hill1: "#86EFAC", hill2: "#4ADE80", accent: "#DC2626" },
+        furniture_home: { sky1: "#FAF5FF", sky2: "#F3E8FF", hill1: "#E9D5FF", hill2: "#D8B4FE", accent: "#7E22CE" },
+        book_study: { sky1: "#FEFCE8", sky2: "#FEF08A", hill1: "#FDE047", hill2: "#FACC15", accent: "#CA8A04" },
+        clothes: { sky1: "#FDF2F8", sky2: "#FCE7F3", hill1: "#FBCFE8", hill2: "#F9A8D4", accent: "#DB2777" },
+        sports_music: { sky1: "#ECFDF5", sky2: "#D1FAE5", hill1: "#6EE7B7", hill2: "#34D399", accent: "#059669" },
+        people_family: { sky1: "#FFF7ED", sky2: "#FFEDD5", hill1: "#FED7AA", hill2: "#FDBA74", accent: "#EA580C" },
+        emotion_heart: { sky1: "#FFF1F2", sky2: "#FFE4E6", hill1: "#FECDD3", hill2: "#FDA4AF", accent: "#E11D48" },
+        emblem: { sky1: "#FFFBEB", sky2: "#FEF3C7", hill1: "#FDE68A", hill2: "#F59E0B", accent: "#B45309" }
       };
-      let p = palettes[theme];
+
+      let p = palettes[theme] || palettes.emblem;
       if (imageStyle === "ink") {
         p = { sky1: "#FBF8F1", sky2: "#EFECE4", hill1: "#9CA3AF", hill2: "#4B5563", accent: "#1F2937" };
       } else if (imageStyle === "papercut") {
@@ -5464,90 +5591,281 @@
         p = { sky1: "#FFFFFF", sky2: "#FFFFFF", hill1: "#E5E7EB", hill2: "#D1D5DB", accent: "#111827" };
       }
 
+      const cx = isWide ? 320 : 100;
+      const cy = isWide ? 175 : 98;
       let motif = "";
-      if (theme === "sun") {
-        const cx = isWide ? 320 : 100;
-        const cy = isWide ? 145 : 88;
-        motif = `
-          <circle cx="${cx}" cy="${cy}" r="${isWide ? 56 : 36}" fill="#FBBF24" opacity="0.25"/>
-          <circle cx="${cx}" cy="${cy}" r="${isWide ? 40 : 25}" fill="#F59E0B"/>
-          <g fill="#FFFFFF" opacity="0.92">
-            <circle cx="${cx - (isWide ? 85 : 34)}" cy="${cy + 14}" r="${isWide ? 24 : 14}"/>
-            <circle cx="${cx - (isWide ? 62 : 20)}" cy="${cy + 8}" r="${isWide ? 28 : 16}"/>
-            <circle cx="${cx - (isWide ? 40 : 8)}" cy="${cy + 16}" r="${isWide ? 20 : 12}"/>
-            <circle cx="${cx + (isWide ? 68 : 26)}" cy="${cy - 10}" r="${isWide ? 20 : 11}"/>
-            <circle cx="${cx + (isWide ? 88 : 38)}" cy="${cy - 6}" r="${isWide ? 16 : 9}"/>
-          </g>`;
-      } else if (theme === "water") {
-        motif = isWide ? `
-          <circle cx="490" cy="82" r="28" fill="#FDE047" opacity="0.85"/>
-          <path d="M0 220 Q160 185 320 220 T640 220 L640 360 L0 360 Z" fill="#7DD3FC"/>
-          <path d="M0 265 Q160 235 320 265 T640 265 L640 360 L0 360 Z" fill="#38BDF8"/>
-          <path d="M180 235 Q215 215 250 235" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" fill="none"/>
-          <path d="M390 280 Q430 260 470 280" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" fill="none"/>` : `
-          <path d="M100 38 C100 38 142 88 142 120 C142 144 123 162 100 162 C77 162 58 144 58 120 C58 88 100 38 100 38 Z" fill="#38BDF8"/>
-          <path d="M84 114 C82 128 88 140 98 144" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" fill="none"/>`;
-      } else if (theme === "nature") {
-        motif = isWide ? `
-          <circle cx="140" cy="78" r="26" fill="#FDE047"/>
-          <rect x="235" y="175" width="22" height="85" rx="8" fill="#92400E"/>
-          <circle cx="246" cy="145" r="56" fill="#22C55E"/>
-          <circle cx="206" cy="162" r="38" fill="#16A34A"/>
-          <circle cx="286" cy="162" r="38" fill="#15803D"/>
-          <rect x="415" y="195" width="18" height="65" rx="7" fill="#92400E"/>
-          <circle cx="424" cy="170" r="44" fill="#4ADE80"/>
-          <circle cx="335" cy="245" r="10" fill="#F472B6"/><circle cx="335" cy="245" r="4" fill="#FEF08A"/>` : `
-          <rect x="91" y="102" width="18" height="56" rx="6" fill="#92400E"/>
-          <circle cx="100" cy="78" r="42" fill="#22C55E"/>
-          <circle cx="72" cy="92" r="28" fill="#16A34A"/>
-          <circle cx="128" cy="92" r="28" fill="#15803D"/>`;
-      } else if (theme === "mountain") {
-        motif = isWide ? `
-          <circle cx="485" cy="84" r="28" fill="#FBBF24"/>
-          <polygon points="110,275 230,115 350,275" fill="#10B981"/>
-          <polygon points="230,115 202,152 230,144 258,152" fill="#FFFFFF"/>
-          <polygon points="270,275 390,135 510,275" fill="#059669"/>
-          <polygon points="390,135 366,164 390,157 414,164" fill="#FFFFFF"/>` : `
-          <polygon points="26,158 76,72 126,158" fill="#10B981"/>
-          <polygon points="76,72 60,98 76,92 92,98" fill="#FFFFFF"/>
-          <polygon points="84,158 132,86 176,158" fill="#059669"/>`;
-      } else if (theme === "study") {
-        motif = isWide ? `
-          <rect x="210" y="110" width="220" height="145" rx="18" fill="#FFFFFF" stroke="#EAB308" stroke-width="5"/>
-          <line x1="320" y1="115" x2="320" y2="250" stroke="#FDE047" stroke-width="4"/>
-          <line x1="235" y1="148" x2="298" y2="148" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"/>
-          <line x1="235" y1="176" x2="292" y2="176" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"/>
-          <line x1="342" y1="148" x2="405" y2="148" stroke="#FDBA74" stroke-width="6" stroke-linecap="round"/>
-          <line x1="342" y1="176" x2="395" y2="176" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"/>` : `
-          <rect x="44" y="48" width="112" height="104" rx="16" fill="#FFFFFF" stroke="#EAB308" stroke-width="5"/>
-          <line x1="100" y1="52" x2="100" y2="148" stroke="#FDE047" stroke-width="4"/>
-          <line x1="60" y1="78" x2="88" y2="78" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>
-          <line x1="112" y1="78" x2="140" y2="78" stroke="#FDBA74" stroke-width="5" stroke-linecap="round"/>`;
-      } else if (theme === "food") {
-        motif = isWide ? `
-          <ellipse cx="320" cy="246" rx="135" ry="26" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="4"/>
-          <circle cx="285" cy="195" r="42" fill="#FB7185"/>
-          <path d="M285 153 Q295 135 312 140" stroke="#16A34A" stroke-width="6" stroke-linecap="round" fill="none"/>
-          <circle cx="355" cy="202" r="36" fill="#FBBF24"/>` : `
-          <circle cx="100" cy="108" r="46" fill="#FB7185"/>
-          <path d="M100 62 Q112 42 128 48" stroke="#16A34A" stroke-width="6" stroke-linecap="round" fill="none"/>
-          <circle cx="84" cy="94" r="8" fill="#FFE4E6" opacity="0.7"/>`;
-      } else {
-        motif = isWide ? `
-          <circle cx="245" cy="175" r="44" fill="#FDE68A" stroke="#F59E0B" stroke-width="4"/>
-          <circle cx="232" cy="168" r="5" fill="#78350F"/><circle cx="258" cy="168" r="5" fill="#78350F"/>
-          <path d="M233 185 Q245 197 257 185" stroke="#78350F" stroke-width="4" stroke-linecap="round" fill="none"/>
-          <circle cx="395" cy="175" r="44" fill="#FBCFE8" stroke="#EC4899" stroke-width="4"/>
-          <circle cx="382" cy="168" r="5" fill="#831843"/><circle cx="408" cy="168" r="5" fill="#831843"/>
-          <path d="M383 185 Q395 197 407 185" stroke="#831843" stroke-width="4" stroke-linecap="round" fill="none"/>
-          <path d="M320 132 C320 132 296 114 296 100 C296 91 303 85 311 85 C316 85 319 88 320 92 C321 88 324 85 329 85 C337 85 344 91 344 100 C344 114 320 132 320 132 Z" fill="#F43F5E"/>` : `
-          <path d="M100 152 C100 152 46 116 46 78 C46 57 62 42 80 42 C91 42 97 49 100 57 C103 49 109 42 120 42 C138 42 154 57 154 78 C154 116 100 152 100 152 Z" fill="#F472B6"/>`;
+
+      switch (theme) {
+        case "sun":
+          motif = `
+            <circle cx="${cx}" cy="${cy - 12}" r="${isWide ? 58 : 38}" fill="#FBBF24" opacity="0.28"/>
+            <circle cx="${cx}" cy="${cy - 12}" r="${isWide ? 40 : 26}" fill="#F59E0B"/>
+            <g stroke="#F59E0B" stroke-width="${isWide ? 6 : 4}" stroke-linecap="round">
+              <line x1="${cx}" y1="${cy - (isWide ? 72 : 50)}" x2="${cx}" y2="${cy - (isWide ? 60 : 42)}"/>
+              <line x1="${cx - (isWide ? 62 : 42)}" y1="${cy - 12}" x2="${cx - (isWide ? 50 : 34)}" y2="${cy - 12}"/>
+              <line x1="${cx + (isWide ? 50 : 34)}" y1="${cy - 12}" x2="${cx + (isWide ? 62 : 42)}" y2="${cy - 12}"/>
+            </g>
+            <g fill="#FFFFFF" opacity="0.92">
+              <circle cx="${cx - (isWide ? 82 : 32)}" cy="${cy + 12}" r="${isWide ? 24 : 14}"/>
+              <circle cx="${cx - (isWide ? 58 : 18)}" cy="${cy + 6}" r="${isWide ? 28 : 16}"/>
+              <circle cx="${cx - (isWide ? 36 : 6)}" cy="${cy + 14}" r="${isWide ? 20 : 12}"/>
+            </g>`;
+          break;
+
+        case "moon_star":
+          motif = `
+            <path d="M${cx + 18} ${cy - 48} C${cx - 22} ${cy - 42} ${cx - 38} ${cy - 6} ${cx - 24} ${cy + 28} C${cx - 14} ${cy + 52} ${cx + 14} ${cy + 60} ${cx + 38} ${cy + 50} C${cx + 12} ${cy + 46} ${cx - 4} ${cy + 24} ${cx - 2} ${cy - 2} C${cx} ${cy - 26} ${cx + 10} ${cy - 40} ${cx + 18} ${cy - 48} Z" fill="#FDE047"/>
+            <circle cx="${cx - 48}" cy="${cy - 34}" r="4" fill="#FEF08A"/>
+            <circle cx="${cx + 46}" cy="${cy - 22}" r="5" fill="#FEF08A"/>
+            <circle cx="${cx + 52}" cy="${cy + 18}" r="3.5" fill="#FFFFFF"/>`;
+          break;
+
+        case "rain_cloud":
+          motif = `
+            <g fill="#FFFFFF">
+              <circle cx="${cx - 28}" cy="${cy - 16}" r="24"/>
+              <circle cx="${cx}" cy="${cy - 24}" r="30"/>
+              <circle cx="${cx + 30}" cy="${cy - 16}" r="22"/>
+              <rect x="${cx - 30}" y="${cy - 16}" width="60" height="24" rx="12"/>
+            </g>
+            <g stroke="#0284C7" stroke-width="5" stroke-linecap="round">
+              <line x1="${cx - 22}" y1="${cy + 20}" x2="${cx - 28}" y2="${cy + 38}"/>
+              <line x1="${cx}" y1="${cy + 20}" x2="${cx - 6}" y2="${cy + 38}"/>
+              <line x1="${cx + 22}" y1="${cy + 20}" x2="${cx + 16}" y2="${cy + 38}"/>
+            </g>`;
+          break;
+
+        case "snow_winter":
+          motif = `
+            <circle cx="${cx}" cy="${cy + 24}" r="30" fill="#FFFFFF" stroke="#93C5FD" stroke-width="3"/>
+            <circle cx="${cx}" cy="${cy - 16}" r="21" fill="#FFFFFF" stroke="#93C5FD" stroke-width="3"/>
+            <circle cx="${cx - 7}" cy="${cy - 20}" r="2.8" fill="#1E293B"/>
+            <circle cx="${cx + 7}" cy="${cy - 20}" r="2.8" fill="#1E293B"/>
+            <polygon points="${cx},${cy - 15} ${cx + 14},${cy - 12} ${cx},${cy - 9}" fill="#F97316"/>
+            <path d="M${cx - 18} ${cy + 2} Q${cx} ${cy + 10} ${cx + 18} ${cy + 2}" stroke="#EF4444" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+          break;
+
+        case "rainbow_wind":
+          motif = `
+            <path d="M${cx - 56} ${cy + 26} A56 56 0 0 1 ${cx + 56} ${cy + 26}" fill="none" stroke="#EF4444" stroke-width="8" stroke-linecap="round"/>
+            <path d="M${cx - 46} ${cy + 26} A46 46 0 0 1 ${cx + 46} ${cy + 26}" fill="none" stroke="#F59E0B" stroke-width="8" stroke-linecap="round"/>
+            <path d="M${cx - 36} ${cy + 26} A36 36 0 0 1 ${cx + 36} ${cy + 26}" fill="none" stroke="#22C55E" stroke-width="8" stroke-linecap="round"/>
+            <path d="M${cx - 26} ${cy + 26} A26 26 0 0 1 ${cx + 26} ${cy + 26}" fill="none" stroke="#3B82F6" stroke-width="8" stroke-linecap="round"/>`;
+          break;
+
+        case "water_river":
+          motif = isWide ? `
+            <circle cx="490" cy="82" r="28" fill="#FDE047" opacity="0.85"/>
+            <path d="M0 220 Q160 185 320 220 T640 220 L640 360 L0 360 Z" fill="#7DD3FC"/>
+            <path d="M0 265 Q160 235 320 265 T640 265 L640 360 L0 360 Z" fill="#38BDF8"/>
+            <path d="M180 235 Q215 215 250 235" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" fill="none"/>` : `
+            <path d="M100 38 C100 38 142 88 142 120 C142 144 123 162 100 162 C77 162 58 144 58 120 C58 88 100 38 100 38 Z" fill="#38BDF8"/>
+            <path d="M84 114 C82 128 88 140 98 144" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+          break;
+
+        case "mountain":
+          motif = `
+            <polygon points="${cx - 68},${cy + 54} ${cx - 16},${cy - 34} ${cx + 36},${cy + 54}" fill="#10B981"/>
+            <polygon points="${cx - 16},${cy - 34} ${cx - 32},${cy - 8} ${cx - 16},${cy - 14} ${cx},${cy - 8}" fill="#FFFFFF"/>
+            <polygon points="${cx - 12},${cy + 54} ${cx + 34},${cy - 20} ${cx + 76},${cy + 54}" fill="#059669"/>`;
+          break;
+
+        case "fire":
+          motif = `
+            <path d="M${cx} ${cy - 54} C${cx + 26} ${cy - 20} ${cx + 42} ${cy + 4} ${cx + 42} ${cy + 32} C${cx + 42} ${cy + 56} ${cx + 24} ${cy + 72} ${cx} ${cy + 72} C${cx - 24} ${cy + 72} ${cx - 42} ${cy + 56} ${cx - 42} ${cy + 32} C${cx - 42} ${cy + 8} ${cx - 24} ${cy - 12} ${cx - 14} ${cy - 26} C${cx - 14} ${cy - 12} ${cx - 6} ${cy - 4} ${cx} ${cy - 14} Z" fill="#F97316"/>
+            <path d="M${cx} ${cy + 4} C${cx + 12} ${cy + 20} ${cx + 20} ${cy + 32} ${cx + 20} ${cy + 46} C${cx + 20} ${cy + 60} ${cx + 11} ${cy + 68} ${cx} ${cy + 68} C${cx - 11} ${cy + 68} ${cx - 20} ${cy + 60} ${cx - 20} ${cy + 46} C${cx - 20} ${cy + 32} ${cx - 11} ${cy + 20} ${cx} ${cy + 4} Z" fill="#FDE047"/>`;
+          break;
+
+        case "flower":
+          motif = `
+            <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + 64}" stroke="#16A34A" stroke-width="7" stroke-linecap="round"/>
+            <ellipse cx="${cx - 16}" cy="${cy + 36}" rx="14" ry="7" transform="rotate(-25 ${cx - 16} ${cy + 36})" fill="#22C55E"/>
+            <circle cx="${cx}" cy="${cy - 26}" r="16" fill="#F472B6"/>
+            <circle cx="${cx + 22}" cy="${cy - 8}" r="16" fill="#FB7185"/>
+            <circle cx="${cx + 14}" cy="${cy + 16}" r="16" fill="#F472B6"/>
+            <circle cx="${cx - 14}" cy="${cy + 16}" r="16" fill="#FB7185"/>
+            <circle cx="${cx - 22}" cy="${cy - 8}" r="16" fill="#F472B6"/>
+            <circle cx="${cx}" cy="${cy - 2}" r="13" fill="#FDE047"/>`;
+          break;
+
+        case "tree_forest":
+          motif = `
+            <rect x="${cx - 9}" y="${cy + 4}" width="18" height="56" rx="6" fill="#92400E"/>
+            <circle cx="${cx}" cy="${cy - 20}" r="42" fill="#22C55E"/>
+            <circle cx="${cx - 28}" cy="${cy - 6}" r="28" fill="#16A34A"/>
+            <circle cx="${cx + 28}" cy="${cy - 6}" r="28" fill="#15803D"/>`;
+          break;
+
+        case "fruit":
+          motif = `
+            <circle cx="${cx}" cy="${cy + 8}" r="44" fill="#FB7185"/>
+            <path d="M${cx} ${cy - 36} Q${cx + 12} ${cy - 56} ${cx + 28} ${cy - 50}" stroke="#16A34A" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <ellipse cx="${cx + 18}" cy="${cy - 42}" rx="14" ry="7" transform="rotate(-20 ${cx + 18} ${cy - 42})" fill="#22C55E"/>
+            <circle cx="${cx - 16}" cy="${cy - 6}" r="7" fill="#FFE4E6" opacity="0.75"/>`;
+          break;
+
+        case "drink_tea":
+          motif = `
+            <rect x="${cx - 32}" y="${cy - 14}" width="56" height="58" rx="12" fill="#FFFFFF" stroke="#0D9488" stroke-width="5"/>
+            <path d="M${cx + 24} ${cy - 2} Q${cx + 44} ${cy - 2} ${cx + 44} ${cy + 14} Q${cx + 44} ${cy + 30} ${cx + 24} ${cy + 30}" fill="none" stroke="#0D9488" stroke-width="5"/>
+            <path d="M${cx - 14} ${cy - 34} Q${cx - 18} ${cy - 24} ${cx - 12} ${cy - 20} M${cx + 4} ${cy - 36} Q${cx} ${cy - 26} ${cx + 6} ${cy - 20}" stroke="#99F6E4" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+          break;
+
+        case "cake_gift":
+          motif = `
+            <rect x="${cx - 42}" y="${cy + 6}" width="84" height="36" rx="10" fill="#FBBF24"/>
+            <rect x="${cx - 34}" y="${cy - 16}" width="68" height="24" rx="8" fill="#FFFBEB"/>
+            <rect x="${cx - 4}" y="${cy - 38}" width="8" height="22" rx="3" fill="#F43F5E"/>
+            <circle cx="${cx}" cy="${cy - 44}" r="6" fill="#F97316"/>`;
+          break;
+
+        case "food_meal":
+          motif = `
+            <path d="M${cx - 48} ${cy + 4} A48 42 0 0 0 ${cx + 48} ${cy + 4} Z" fill="#FFFFFF" stroke="#EA580C" stroke-width="5"/>
+            <path d="M${cx - 42} ${cy + 4} Q${cx} ${cy - 24} ${cx + 42} ${cy + 4}" fill="#FDE68A"/>
+            <line x1="${cx - 24}" y1="${cy - 34}" x2="${cx + 38}" y2="${cy - 14}" stroke="#92400E" stroke-width="5" stroke-linecap="round"/>
+            <line x1="${cx - 28}" y1="${cy - 22}" x2="${cx + 36}" y2="${cy - 8}" stroke="#B45309" stroke-width="5" stroke-linecap="round"/>`;
+          break;
+
+        case "cat_dog":
+          motif = `
+            <polygon points="${cx - 38},${cy - 12} ${cx - 30},${cy - 48} ${cx - 8},${cy - 26}" fill="#F59E0B"/>
+            <polygon points="${cx + 38},${cy - 12} ${cx + 30},${cy - 48} ${cx + 8},${cy - 26}" fill="#F59E0B"/>
+            <circle cx="${cx}" cy="${cy + 6}" r="42" fill="#FDE68A" stroke="#F59E0B" stroke-width="4"/>
+            <circle cx="${cx - 14}" cy="${cy}" r="4.5" fill="#451A03"/>
+            <circle cx="${cx + 14}" cy="${cy}" r="4.5" fill="#451A03"/>
+            <polygon points="${cx - 5},${cy + 10} ${cx + 5},${cy + 10} ${cx},${cy + 16}" fill="#FB7185"/>
+            <path d="M${cx - 10} ${cy + 20} Q${cx} ${cy + 27} ${cx + 10} ${cy + 20}" stroke="#78350F" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+          break;
+
+        case "bird_sky":
+          motif = `
+            <ellipse cx="${cx}" cy="${cy + 6}" rx="38" ry="28" fill="#38BDF8"/>
+            <circle cx="${cx - 22}" cy="${cy - 12}" r="20" fill="#0EA5E9"/>
+            <polygon points="${cx - 42},${cy - 12} ${cx - 56},${cy - 7} ${cx - 42},${cy - 2}" fill="#F59E0B"/>
+            <circle cx="${cx - 26}" cy="${cy - 15}" r="3.5" fill="#FFFFFF"/>
+            <path d="M${cx - 4} ${cy + 4} Q${cx + 18} ${cy - 14} ${cx + 28} ${cy + 8} Q${cx + 10} ${cy + 16} ${cx - 4} ${cy + 4} Z" fill="#BAE6FD"/>`;
+          break;
+
+        case "fish_sea":
+          motif = `
+            <ellipse cx="${cx - 8}" cy="${cy + 2}" rx="40" ry="26" fill="#FB923C"/>
+            <polygon points="${cx + 28},${cy + 2} ${cx + 54},${cy - 20} ${cx + 54},${cy + 24}" fill="#F97316"/>
+            <circle cx="${cx - 26}" cy="${cy - 4}" r="4.5" fill="#FFFFFF"/>
+            <circle cx="${cx - 27}" cy="${cy - 4}" r="2.2" fill="#1E293B"/>`;
+          break;
+
+        case "animal_farm":
+          motif = `
+            <circle cx="${cx - 32}" cy="${cy - 30}" r="15" fill="#1E293B"/>
+            <circle cx="${cx + 32}" cy="${cy - 30}" r="15" fill="#1E293B"/>
+            <circle cx="${cx}" cy="${cy + 4}" r="42" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+            <ellipse cx="${cx - 15}" cy="${cy - 2}" rx="10" ry="13" transform="rotate(-18 ${cx - 15} ${cy - 2})" fill="#1E293B"/>
+            <ellipse cx="${cx + 15}" cy="${cy - 2}" rx="10" ry="13" transform="rotate(18 ${cx + 15} ${cy - 2})" fill="#1E293B"/>
+            <circle cx="${cx - 14}" cy="${cy - 3}" r="3.2" fill="#FFFFFF"/>
+            <circle cx="${cx + 14}" cy="${cy - 3}" r="3.2" fill="#FFFFFF"/>
+            <ellipse cx="${cx}" cy="${cy + 13}" rx="6" ry="4" fill="#1E293B"/>`;
+          break;
+
+        case "car_road":
+          motif = `
+            <path d="M${cx - 36} ${cy + 6} L${cx - 24} ${cy - 22} L${cx + 24} ${cy - 22} L${cx + 36} ${cy + 6} Z" fill="#60A5FA"/>
+            <rect x="${cx - 50}" y="${cy + 2}" width="100" height="28" rx="10" fill="#EF4444"/>
+            <circle cx="${cx - 28}" cy="${cy + 32}" r="12" fill="#1E293B"/>
+            <circle cx="${cx - 28}" cy="${cy + 32}" r="5" fill="#CBD5E1"/>
+            <circle cx="${cx + 28}" cy="${cy + 32}" r="12" fill="#1E293B"/>
+            <circle cx="${cx + 28}" cy="${cy + 32}" r="5" fill="#CBD5E1"/>`;
+          break;
+
+        case "plane_train":
+          motif = `
+            <ellipse cx="${cx}" cy="${cy}" rx="54" ry="15" transform="rotate(-15 ${cx} ${cy})" fill="#3B82F6"/>
+            <polygon points="${cx - 10},${cy - 4} ${cx + 14},${cy - 36} ${cx + 22},${cy - 8}" fill="#60A5FA"/>
+            <polygon points="${cx - 12},${cy + 6} ${cx + 8},${cy + 34} ${cx + 18},${cy + 6}" fill="#2563EB"/>`;
+          break;
+
+        case "house_school":
+          motif = `
+            <polygon points="${cx - 52},${cy - 4} ${cx},${cy - 48} ${cx + 52},${cy - 4}" fill="#EF4444"/>
+            <rect x="${cx - 40}" y="${cy - 4}" width="80" height="56" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="4"/>
+            <rect x="${cx - 12}" y="${cy + 20}" width="24" height="32" rx="4" fill="#92400E"/>`;
+          break;
+
+        case "furniture_home":
+          motif = `
+            <rect x="${cx - 44}" y="${cy - 8}" width="88" height="12" rx="5" fill="#B45309"/>
+            <rect x="${cx - 34}" y="${cy + 4}" width="10" height="44" rx="3" fill="#92400E"/>
+            <rect x="${cx + 24}" y="${cy + 4}" width="10" height="44" rx="3" fill="#92400E"/>
+            <rect x="${cx - 22}" y="${cy - 36}" width="44" height="26" rx="5" fill="#38BDF8" stroke="#1E293B" stroke-width="3"/>`;
+          break;
+
+        case "book_study":
+          motif = `
+            <rect x="${cx - 48}" y="${cy - 32}" width="96" height="68" rx="12" fill="#FFFFFF" stroke="#EAB308" stroke-width="5"/>
+            <line x1="${cx}" y1="${cy - 28}" x2="${cx}" y2="${cy + 32}" stroke="#FDE047" stroke-width="4"/>
+            <line x1="${cx - 34}" y1="${cy - 12}" x2="${cx - 10}" y2="${cy - 12}" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>
+            <line x1="${cx + 10}" y1="${cy - 12}" x2="${cx + 34}" y2="${cy - 12}" stroke="#FDBA74" stroke-width="5" stroke-linecap="round"/>
+            <line x1="${cx - 34}" y1="${cy + 6}" x2="${cx - 12}" y2="${cy + 6}" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>`;
+          break;
+
+        case "clothes":
+          motif = `
+            <path d="M${cx - 22} ${cy - 34} L${cx - 52} ${cy - 14} L${cx - 40} ${cy + 4} L${cx - 26} ${cy - 6} L${cx - 26} ${cy + 42} L${cx + 26} ${cy + 42} L${cx + 26} ${cy - 6} L${cx + 40} ${cy + 4} L${cx + 52} ${cy - 14} L${cx + 22} ${cy - 34} Q${cx} ${cy - 22} ${cx - 22} ${cy - 34} Z" fill="#EC4899"/>`;
+          break;
+
+        case "sports_music":
+          motif = `
+            <circle cx="${cx - 14}" cy="${cy + 8}" r="32" fill="#F97316" stroke="#9A3412" stroke-width="4"/>
+            <path d="M${cx - 46} ${cy + 8} L${cx + 18} ${cy + 8} M${cx - 14} ${cy - 24} L${cx - 14} ${cy + 40}" stroke="#9A3412" stroke-width="3"/>
+            <circle cx="${cx + 32}" cy="${cy + 14}" r="11" fill="#7C3AED"/>
+            <path d="M${cx + 41} ${cy + 14} L${cx + 41} ${cy - 28} L${cx + 56} ${cy - 22}" fill="none" stroke="#7C3AED" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+          break;
+
+        case "people_family":
+          motif = `
+            <circle cx="${cx - 22}" cy="${cy - 16}" r="18" fill="#FDBA74"/>
+            <path d="M${cx - 48} ${cy + 42} Q${cx - 22} ${cy + 8} ${cx + 4} ${cy + 42}" fill="#3B82F6"/>
+            <circle cx="${cx + 22}" cy="${cy - 10}" r="15" fill="#FDE68A"/>
+            <path d="M${cx} ${cy + 42} Q${cx + 22} ${cy + 14} ${cx + 44} ${cy + 42}" fill="#F472B6"/>`;
+          break;
+
+        case "emotion_heart":
+          motif = `
+            <path d="M${cx} ${cy + 46} C${cx} ${cy + 46} ${cx - 48} ${cy + 12} ${cx - 48} ${cy - 20} C${cx - 48} ${cy - 40} ${cx - 32} ${cy - 52} ${cx - 16} ${cy - 52} C${cx - 6} ${cy - 52} ${cx} ${cy - 46} ${cx} ${cy - 38} C${cx} ${cy - 46} ${cx + 6} ${cy - 52} ${cx + 16} ${cy - 52} C${cx + 32} ${cy - 52} ${cx + 48} ${cy - 40} ${cx + 48} ${cy - 20} C${cx + 48} ${cy + 12} ${cx} ${cy + 46} ${cx} ${cy + 46} Z" fill="#F43F5E"/>`;
+          break;
+
+        default: {
+          // 抽象词/未命中具体实物时：绘制当前画风的汉字艺术印章/徽章兜底图，避免出现无关图案
+          const dispBadgeText = escapeHtml(toDisplayText(zhLabel || "字").slice(0, 4));
+          const txtLen = Array.from(dispBadgeText).length;
+          const badgeFontSize = isWide
+            ? (txtLen >= 4 ? 54 : txtLen === 3 ? 68 : 88)
+            : (txtLen >= 4 ? 34 : txtLen === 3 ? 42 : txtLen === 2 ? 54 : 76);
+          const sealBg = imageStyle === "ink"
+            ? "#DC2626"
+            : imageStyle === "papercut"
+              ? "#B91C1C"
+              : imageStyle === "sketch"
+                ? "#FFFFFF"
+                : "#FFFDF9";
+          const sealFg = (imageStyle === "ink" || imageStyle === "papercut")
+            ? "#FFFFFF"
+            : "#7C2D12";
+          const sealStroke = imageStyle === "sketch" ? "#111827" : p.accent;
+          const boxW = isWide ? 240 : 128;
+          const boxH = isWide ? 160 : 128;
+          motif = `
+            <rect x="${cx - boxW / 2}" y="${cy - boxH / 2}" width="${boxW}" height="${boxH}" rx="26" fill="${sealBg}" stroke="${sealStroke}" stroke-width="5"/>
+            <rect x="${cx - boxW / 2 + 8}" y="${cy - boxH / 2 + 8}" width="${boxW - 16}" height="${boxH - 16}" rx="20" fill="none" stroke="${sealStroke}" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.55"/>
+            <text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family="'KaiTi','STKaiti','DFKai-SB',serif" font-weight="bold" font-size="${badgeFontSize}" fill="${sealFg}">${dispBadgeText}</text>`;
+          break;
+        }
       }
 
       const groundSvg = isWide
-        ? `<path d="M0 265 Q210 238 420 262 T640 255 L640 360 L0 360 Z" fill="${p.hill1}" opacity="0.55"/>
-           <path d="M0 292 Q320 268 640 295 L640 360 L0 360 Z" fill="${p.hill2}" opacity="0.38"/>`
-        : `<ellipse cx="100" cy="168" rx="74" ry="18" fill="${p.hill1}" opacity="0.45"/>`;
+        ? `<path d="M0 265 Q210 238 420 262 T640 255 L640 360 L0 360 Z" fill="${p.hill1}" opacity="0.45"/>
+           <path d="M0 292 Q320 268 640 295 L640 360 L0 360 Z" fill="${p.hill2}" opacity="0.32"/>`
+        : `<ellipse cx="100" cy="172" rx="74" ry="15" fill="${p.hill1}" opacity="0.38"/>`;
 
       const svgCode = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -5562,6 +5880,209 @@
       </svg>`;
 
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgCode);
+    }
+
+    // =========================================================================
+    // 离线汉字组词与兜底字卡构建器（未配置 AI Key 时，输入任意汉字也能生成完整字卡+配图）
+    // =========================================================================
+    const OFFLINE_WORD_LEXICON = [
+      ["春天", "spring", "🌸"], ["夏天", "summer", "☀️"], ["秋天", "autumn", "🍂"], ["冬天", "winter", "⛄"],
+      ["天气", "weather", "🌤️"], ["下雨", "rain", "🌧️"], ["下雪", "snow", "❄️"], ["刮风", "windy", "🌬️"],
+      ["晴天", "sunny day", "☀️"], ["白云", "white cloud", "☁️"], ["彩虹", "rainbow", "🌈"], ["月亮", "moon", "🌙"],
+      ["星星", "star", "⭐"], ["太阳", "sun", "☀️"], ["天空", "sky", "🌤️"], ["大火", "big fire", "🔥"],
+      ["火山", "volcano", "🌋"], ["石头", "stone", "🪨"], ["泥土", "soil / earth", "🌱"], ["田野", "field", "🌾"],
+      ["花朵", "flower", "🌺"], ["花园", "garden", "🌷"], ["小草", "grass", "🌱"], ["草原", "grassland", "🌿"],
+      ["森林", "forest", "🌲"], ["大树", "big tree", "🌳"], ["树叶", "leaf", "🍃"], ["竹子", "bamboo", "🎋"],
+      ["苹果", "apple", "🍎"], ["香蕉", "banana", "🍌"], ["西瓜", "watermelon", "🍉"], ["草莓", "strawberry", "🍓"],
+      ["葡萄", "grape", "🍇"], ["桃子", "peach", "🍑"], ["水果", "fruit", "🍎"], ["蔬菜", "vegetables", "🥬"],
+      ["白菜", "cabbage", "🥬"], ["土豆", "potato", "🥔"], ["胡萝卜", "carrot", "🥕"], ["西红柿", "tomato", "🍅"],
+      ["米饭", "rice", "🍚"], ["面条", "noodles", "🍜"], ["饺子", "dumplings", "🥟"], ["包子", "steamed bun", "🥟"],
+      ["面包", "bread", "🍞"], ["鸡蛋", "egg", "🥚"], ["牛奶", "milk", "🥛"], ["果汁", "juice", "🧃"],
+      ["绿茶", "green tea", "🍵"], ["咖啡", "coffee", "☕"], ["蛋糕", "cake", "🎂"], ["巧克力", "chocolate", "🍫"],
+      ["糖果", "candy", "🍬"], ["吃饭", "eat a meal", "🍚"], ["喝水", "drink water", "🥤"], ["好吃", "delicious", "😋"],
+      ["小猫", "kitten / cat", "🐱"], ["小狗", "puppy / dog", "🐶"], ["小鸟", "little bird", "🐦"], ["金鱼", "goldfish", "🐠"],
+      ["熊猫", "giant panda", "🐼"], ["老虎", "tiger", "🐯"], ["大象", "elephant", "🐘"], ["兔子", "rabbit", "🐰"],
+      ["猴子", "monkey", "🐵"], ["山羊", "goat", "🐐"], ["小马", "horse", "🐴"], ["小牛", "cow / ox", "🐮"],
+      ["蝴蝶", "butterfly", "🦋"], ["蜜蜂", "bee", "🐝"], ["乌龟", "turtle", "🐢"], ["海豚", "dolphin", "🐬"],
+      ["汽车", "car", "🚗"], ["出租车", "taxi", "🚕"], ["公交车", "bus", "🚌"], ["自行车", "bicycle", "🚲"],
+      ["火车", "train", "🚂"], ["高铁", "high-speed train", "🚄"], ["地铁", "subway", "🚇"], ["飞机", "airplane", "✈️"],
+      ["机场", "airport", "🛫"], ["轮船", "ship", "🚢"], ["马路", "road / street", "🛣️"], ["红绿灯", "traffic lights", "🚦"],
+      ["学校", "school", "🏫"], ["教室", "classroom", "🏫"], ["图书馆", "library", "📚"], ["医院", "hospital", "🏥"],
+      ["超市", "supermarket", "🏪"], ["商店", "shop / store", "🏪"], ["酒店", "hotel", "🏨"], ["公园", "park", "🏞️"],
+      ["动物园", "zoo", "🦁"], ["房子", "house", "🏠"], ["房间", "room", "🏠"], ["客厅", "living room", "🛋️"],
+      ["厨房", "kitchen", "🍳"], ["大门", "big door", "🚪"], ["窗户", "window", "🪟"], ["大桥", "bridge", "🌉"],
+      ["桌子", "table / desk", "🪑"], ["椅子", "chair", "🪑"], ["沙发", "sofa", "🛋️"], ["电视", "television", "📺"],
+      ["电脑", "computer", "💻"], ["手机", "mobile phone", "📱"], ["电话", "telephone", "☎️"], ["手表", "watch", "⌚"],
+      ["闹钟", "alarm clock", "⏰"], ["书本", "book", "📖"], ["读书", "read books", "📚"], ["写字", "write characters", "✍️"],
+      ["学习", "study / learn", "📚"], ["作业", "homework", "📓"], ["考试", "exam", "📝"], ["铅笔", "pencil", "✏️"],
+      ["画画", "draw / paint", "🎨"], ["汉字", "Chinese character", "🀄"], ["汉语", "Chinese language", "🗣️"], ["中文", "Chinese", "🇨🇳"],
+      ["衣服", "clothes", "👕"], ["衬衫", "shirt", "👔"], ["毛衣", "sweater", "🧶"], ["裙子", "skirt / dress", "👗"],
+      ["裤子", "trousers / pants", "👖"], ["鞋子", "shoes", "👟"], ["帽子", "hat / cap", "🧢"], ["围巾", "scarf", "🧣"],
+      ["眼镜", "glasses", "👓"], ["书包", "schoolbag", "🎒"], ["礼物", "gift / present", "🎁"], ["生日", "birthday", "🎂"],
+      ["红色", "red", "🟥"], ["黄色", "yellow", "🟨"], ["蓝色", "blue", "🟦"], ["绿色", "green", "🟩"],
+      ["白色", "white", "⬜"], ["黑色", "black", "⬛"], ["颜色", "color", "🎨"], ["漂亮", "pretty", "🌸"],
+      ["美丽", "beautiful", "🌺"], ["大小", "size", "📏"], ["多少", "how many", "🔢"], ["高低", "height", "📐"],
+      ["长短", "length", "📏"], ["快慢", "speed", "⚡"], ["新旧", "new and old", "✨"], ["好坏", "good and bad", "👍"],
+      ["爸爸", "father / dad", "👨"], ["妈妈", "mother / mom", "👩"], ["哥哥", "older brother", "👦"], ["姐姐", "older sister", "👧"],
+      ["弟弟", "younger brother", "👦"], ["妹妹", "younger sister", "👧"], ["爷爷", "grandpa", "👴"], ["奶奶", "grandma", "👵"],
+      ["老师", "teacher", "🧑‍🏫"], ["学生", "student", "🧑‍🎓"], ["同学", "classmate", "🎒"], ["朋友", "friend", "🤝"],
+      ["医生", "doctor", "🧑‍⚕️"], ["护士", "nurse", "👩‍⚕️"], ["警察", "police officer", "👮"], ["家人", "family", "👨‍👩‍👧‍👦"],
+      ["眼睛", "eye", "👀"], ["耳朵", "ear", "👂"], ["鼻子", "nose", "👃"], ["嘴巴", "mouth", "👄"],
+      ["头发", "hair", "💇"], ["双手", "hands", "🙌"], ["双脚", "feet", "🦶"], ["身体", "body / health", "💪"],
+      ["运动", "sports / exercise", "⚽"], ["跑步", "run / jog", "🏃"], ["游泳", "swim", "🏊"], ["篮球", "basketball", "🏀"],
+      ["足球", "soccer / football", "⚽"], ["网球", "tennis", "🎾"], ["唱歌", "sing", "🎤"], ["跳舞", "dance", "💃"],
+      ["音乐", "music", "🎵"], ["钢琴", "piano", "🎹"], ["吉他", "guitar", "🎸"], ["游戏", "game", "🎮"],
+      ["开心", "happy", "😄"], ["高兴", "glad / happy", "😊"], ["快乐", "joyful", "🥳"], ["喜欢", "like", "❤️"],
+      ["爱护", "care for", "🤗"], ["微笑", "smile", "🙂"], ["眼泪", "tears", "💧"], ["生病", "be sick", "🤒"],
+      ["今天", "today", "📅"], ["明天", "tomorrow", "📅"], ["昨天", "yesterday", "📅"], ["现在", "now", "⌚"],
+      ["时间", "time", "⏰"], ["小时", "hour", "⏳"], ["分钟", "minute", "⏱️"], ["新年", "New Year", "🧧"],
+      ["中国", "China", "🇨🇳"], ["北京", "Beijing", "🏛️"], ["上海", "Shanghai", "🏙️"], ["世界", "world", "🌍"],
+      ["开门", "open the door", "🚪"], ["关灯", "turn off light", "💡"], ["买东西", "go shopping", "🛍️"], ["工作", "work / job", "💼"],
+      ["睡觉", "sleep", "😴"], ["起床", "get up", "🌅"], ["走路", "walk", "🚶"], ["说话", "speak / talk", "💬"],
+      ["听见", "hear", "👂"], ["看见", "see", "👀"], ["知道", "know", "💡"], ["明白", "understand", "✨"],
+      ["帮助", "help", "🤝"], ["谢谢", "thank you", "🙏"], ["你好", "hello", "👋"], ["再见", "goodbye", "👋"]
+    ];
+
+    function buildOfflineCharCard(rawChar) {
+      const ch = toSimplifiedText((rawChar || "").trim()).charAt(0) || "字";
+      const mainPy = autoChineseToPinyin(ch, false) || "";
+
+      // 1. 收集所有包含该汉字的已知词条
+      const candidates = [];
+      const seenWords = new Set();
+      const addCandidate = (word, en = "", emoji = "", sentence = "", sentenceEn = "") => {
+        const cleanW = toSimplifiedText(String(word || "").trim());
+        if (!cleanW || !cleanW.includes(ch) || cleanW === ch || seenWords.has(cleanW)) return;
+        seenWords.add(cleanW);
+        const vis = matchSemanticVisual(`${cleanW} ${en}`, emoji);
+        const resolvedEn = en || lookupOfflineTranslation(cleanW) || "";
+        const sent = sentence || `我们一起学习“${cleanW}”。`;
+        const sentEn = sentenceEn || (resolvedEn ? `Let's learn "${cleanW}" (${resolvedEn}) together.` : `Let's learn "${cleanW}" together.`);
+        candidates.push({
+          hanzi: cleanW,
+          pinyin: autoChineseToPinyin(cleanW, false),
+          en: resolvedEn,
+          img: vis.emoji,
+          _fallbackEmoji: vis.emoji,
+          sentence: sent,
+          sentencePinyin: autoChineseToPinyin(sent, true),
+          sentenceEn: sentEn,
+          sentenceImg: ""
+        });
+      };
+
+      // 从预设单字卡检索
+      Object.values(PRESET_CHAR_CARDS || {}).forEach((card) => {
+        (card.words || []).forEach((w) => addCandidate(w.hanzi, w.en, w.img, w.sentence, w.sentenceEn));
+      });
+      // 从预设部首卡检索
+      Object.values(PRESET_RADICAL_CARDS || {}).forEach((rc) => {
+        (rc.chars || []).forEach((c) => {
+          (c.words || []).forEach((w) => {
+            const d0 = w.dialogue?.[0];
+            addCandidate(w.word, w.en, c.img, d0?.text || "", d0?.en || "");
+          });
+        });
+      });
+      // 从内置 200+ 词库与板书词典检索
+      OFFLINE_WORD_LEXICON.forEach(([w, en, em]) => addCandidate(w, en, em));
+      Object.entries(BB_EXTRA_COMMON_DICT || {}).forEach(([w, trMap]) => addCandidate(w, trMap.en || ""));
+      Object.keys(OFFLINE_MULTI_DICT || {}).forEach((k) => {
+        if (!k.includes("_") && k.length >= 2 && k.length <= 4) {
+          addCandidate(k, OFFLINE_MULTI_DICT[k]?.en || "");
+        }
+      });
+
+      // 2. 若不足 5 个词，智能组合常用前后缀补足 5 个自然词组，并全部配备兜底图
+      const fallbackCombos = [
+        [`${ch}词`, `word with ${ch}`],
+        [`学${ch}`, `learn ${ch}`],
+        [`写${ch}`, `write ${ch}`],
+        [`读${ch}`, `read ${ch}`],
+        [`好${ch}`, `good ${ch}`],
+        [`大${ch}`, `big ${ch}`],
+        [`小${ch}`, `little ${ch}`],
+        [`新${ch}`, `new ${ch}`]
+      ];
+      for (const [comboW, comboEn] of fallbackCombos) {
+        if (candidates.length >= 5) break;
+        addCandidate(comboW, comboEn);
+      }
+
+      const finalWords = candidates.slice(0, 5);
+      // 为每张词卡生成匹配的兜底矢量插画（若开启了生图）
+      if (isGlobalImageGenEnabled) {
+        finalWords.forEach((w) => {
+          w.img = buildBuiltinPictureBookSvg(`${w.hanzi} ${w.en}`, "1:1", w._fallbackEmoji);
+        });
+      }
+
+      // 3. 查找偏旁部首提示注释
+      let noteCn = "";
+      let noteEn = "";
+      if (typeof RADICAL_CATALOG !== "undefined") {
+        const radMatch = RADICAL_CATALOG.find(
+          (r) => r.simp === ch || r.trad === ch || (r.samples || []).some((s) => s[0] === ch)
+        );
+        if (radMatch) {
+          noteCn = `${radMatch.name}（${radMatch.simp}）：${radMatch.meaningCn}`;
+          noteEn = `${radMatch.pinyin}: ${radMatch.meaningEn}`;
+        }
+      }
+
+      return {
+        title: "每日一字",
+        mainChar: ch,
+        mainPinyin: mainPy,
+        noteCn,
+        noteEn,
+        words: finalWords
+      };
+    }
+
+    function buildOfflineRadicalCard(rawRad) {
+      if (typeof RADICAL_CATALOG === "undefined") return null;
+      const q = (rawRad || "").trim();
+      const qSimp = toSimplifiedText(q);
+      const entry = RADICAL_CATALOG.find(
+        (r) => r.simp === q || r.trad === q || r.simp === qSimp || r.name.includes(q) || r.name.includes(qSimp)
+      );
+      if (!entry) return null;
+
+      const chars = (entry.samples || []).slice(0, 5).map(([hz, py, en, em]) => {
+        const vis = matchSemanticVisual(`${hz} ${en}`, em);
+        const imgVal = isGlobalImageGenEnabled
+          ? buildBuiltinPictureBookSvg(`${hz} ${en}`, "1:1", vis.emoji)
+          : vis.emoji;
+        const sampleWord = hz;
+        return {
+          hanzi: hz,
+          pinyin: py,
+          en,
+          img: imgVal,
+          words: [
+            {
+              word: sampleWord,
+              pinyin: py,
+              en,
+              dialogue: [
+                { speaker: "A", text: `这个字是“${hz}”，是什么偏旁？`, pinyin: `Zhè ge zì shì "${py}", shì shén me piān páng?`, en: `This character is "${hz}". What radical does it have?` },
+                { speaker: "B", text: `它是${entry.name}，${entry.meaningCn}。`, pinyin: `Tā shì ${entry.pinyin}.`, en: `It has the ${entry.pinyin} radical (${entry.meaningEn}).` }
+              ]
+            }
+          ]
+        };
+      });
+
+      return {
+        title: "每日一部",
+        radical: entry.simp,
+        name: entry.name,
+        pinyin: entry.pinyin,
+        meaningCn: entry.meaningCn,
+        meaningEn: entry.meaningEn,
+        chars
+      };
     }
 
     async function generateCuteSvgIllustration(concept, aspect = "1:1") {
@@ -5735,22 +6256,53 @@
       }
 
       const simpInput = toSimplifiedText(rawVal);
-      if (cardMode === "char" && PRESET_CHAR_CARDS[simpInput] && !isAiConfigured()) {
-        selectPreset(simpInput);
-        showToast(`已加载内置「${toDisplayText(simpInput)}」字卡`, "success");
-        return;
-      }
-      const radPresetKey = PRESET_RADICAL_CARDS[simpInput] ? simpInput : RADICAL_TO_SIMP_PRESET_KEY[rawVal];
-      if (cardMode === "radical" && radPresetKey && PRESET_RADICAL_CARDS[radPresetKey] && !isAiConfigured()) {
-        selectPreset(radPresetKey);
-        showToast(`已加载内置「${toDisplayRadical(radPresetKey)}」部首卡`, "success");
-        return;
-      }
-
       if (!isAiConfigured()) {
-        showToast("请先在左上角配置免费的 Google Key 或 Cloudflare 接口", "warn");
-        if (isSidebarCollapsed) toggleSidebar();
-        return;
+        if (cardMode === "char") {
+          if (PRESET_CHAR_CARDS[simpInput]) {
+            selectPreset(simpInput);
+            if (isGlobalImageGenEnabled && imageStyle !== "storybook") {
+              currentCard.words.forEach((w) => {
+                w.img = buildBuiltinPictureBookSvg(`${w.hanzi} ${w.en}`, "1:1", w.img);
+              });
+              renderFlashcard();
+            }
+            showToast(`已加载内置「${toDisplayText(simpInput)}」字卡`, "success");
+            return;
+          }
+          const targetChar = simpInput.charAt(0);
+          currentCard = buildOfflineCharCard(targetChar);
+          renderPresetButtons();
+          renderFlashcard();
+          if (isEditorOpen) renderEditorInputs();
+          showToast(`已为「${toDisplayText(targetChar)}」生成离线字卡与对应兜底配图！`, "success");
+          return;
+        } else {
+          const radPresetKey = PRESET_RADICAL_CARDS[simpInput] ? simpInput : RADICAL_TO_SIMP_PRESET_KEY[rawVal];
+          if (radPresetKey && PRESET_RADICAL_CARDS[radPresetKey]) {
+            selectPreset(radPresetKey);
+            if (isGlobalImageGenEnabled && imageStyle !== "storybook") {
+              currentRadicalCard.chars.forEach((c) => {
+                c.img = buildBuiltinPictureBookSvg(`${c.hanzi} ${c.en}`, "1:1", c.img);
+              });
+              renderFlashcard();
+            }
+            showToast(`已加载内置「${toDisplayRadical(radPresetKey)}」部首卡`, "success");
+            return;
+          }
+          const offlineRad = buildOfflineRadicalCard(rawVal);
+          if (offlineRad) {
+            currentRadicalCard = offlineRad;
+            document.getElementById("input-main-target").value = offlineRad.radical;
+            renderPresetButtons();
+            renderFlashcard();
+            if (isEditorOpen) renderEditorInputs();
+            showToast(`已为偏旁「${toDisplayRadical(offlineRad.radical)}」生成部首字卡与兜底配图！`, "success");
+            return;
+          }
+          showToast("未在 80 个常用部首中找到该符号，可配置 AI 生成任意偏旁", "warn");
+          if (isSidebarCollapsed) toggleSidebar();
+          return;
+        }
       }
 
       const btn = document.getElementById("btn-generate-main");
@@ -5796,16 +6348,19 @@
             mainPinyin: parsed.mainPinyin || "",
             noteCn: parsed.noteCn || "",
             noteEn: parsed.noteEn || "",
-            words: parsed.words.slice(0, 5).map((w) => ({
-              hanzi: w.hanzi || targetChar,
-              pinyin: w.pinyin || "",
-              en: w.en || "",
-              img: w.img || "📝",
-              sentence: w.sentence || "",
-              sentencePinyin: w.sentencePinyin || "",
-              sentenceEn: w.sentenceEn || "",
-              sentenceImg: ""
-            }))
+            words: parsed.words.slice(0, 5).map((w) => {
+              const vis = matchSemanticVisual(`${w.hanzi || targetChar} ${w.en || ""}`, w.img || "");
+              return {
+                hanzi: w.hanzi || targetChar,
+                pinyin: w.pinyin || "",
+                en: w.en || "",
+                img: vis.emoji,
+                sentence: w.sentence || "",
+                sentencePinyin: w.sentencePinyin || "",
+                sentenceEn: w.sentenceEn || "",
+                sentenceImg: ""
+              };
+            })
           };
 
           renderPresetButtons();
