@@ -6431,6 +6431,7 @@ ${scriptConstraint}
       });
 
       renderBbPinnedList();
+      notifyJwbRetainedBoard();
       speakText(bbCurrentLinesData.map((d) => d.hanzi).join("，"));
 
       // 清空当前输入准备写下一组
@@ -6451,6 +6452,7 @@ ${scriptConstraint}
     function removeBbPinnedLine(idx) {
       bbPinnedLines.splice(idx, 1);
       renderBbPinnedList();
+      notifyJwbRetainedBoard();
     }
 
     function renderBbPinnedList() {
@@ -6507,6 +6509,7 @@ ${scriptConstraint}
       if (trInp) trInp.value = "";
       renderBlackboardStage();
       renderBbPinnedList();
+      notifyJwbRetainedBoard();
       clearBbHandwritingCanvas();
     }
 
@@ -9430,6 +9433,30 @@ ${scriptConstraint}
         }
       }
     }
+
+  
+    const jwbBoardParentOrigins = new Set([
+      "https://chaulede.github.io", "https://jwb.zhoulidi4089.workers.dev",
+      "https://jwb-classroom.zhoulidi4089.workers.dev", "https://jwb-wiv4j1th.edgeone.cool"
+    ]);
+    let jwbBoardLessonPort = null;
+    function notifyJwbRetainedBoard() {
+      if (!jwbBoardLessonPort) return;
+      const entries = (Array.isArray(bbPinnedLines) ? bbPinnedLines : []).slice(0, 200).map(item => ({
+        hanzi: String(item?.hanzi || "").trim(), pinyin: String(item?.pinyin || "").trim(),
+        translation: String(item?.translation || "").trim()
+      })).filter(item => item.hanzi);
+      jwbBoardLessonPort.postMessage({ type: "retained-board", entries });
+    }
+    window.addEventListener("message", event => {
+      const data = event.data;
+      if (window.parent === window || event.source !== window.parent || data?.type !== "jwb-zika-board-v1" || !event.ports[0]) return;
+      if (!jwbBoardParentOrigins.has(event.origin)) return;
+      jwbBoardLessonPort?.close();
+      jwbBoardLessonPort = event.ports[0];
+      jwbBoardLessonPort.start?.();
+      notifyJwbRetainedBoard();
+    });
 
   </script>
 </body>
