@@ -241,145 +241,6 @@
       transition: filter 0.25s ease, opacity 0.25s ease;
     }
 
-/* 例句教学：宽屏图文并排，窄屏让例句先出现。 */
-    #sentence-modal {
-      --lesson-inset: clamp(8px, 2vw, 24px);
-      padding: var(--lesson-inset);
-    }
-    .sentence-lesson-panel {
-      width: min(1240px, 100%);
-      max-height: calc(100vh - var(--lesson-inset) - var(--lesson-inset));
-      max-height: calc(100dvh - var(--lesson-inset) - var(--lesson-inset));
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      border-radius: clamp(14px, 2vw, 26px);
-    }
-    .sentence-lesson-header {
-      padding: clamp(8px, 1.4vw, 16px) clamp(10px, 2vw, 24px);
-    }
-    #sentence-modal #modal-word-media {
-      width: clamp(34px, 5vw, 60px);
-      height: clamp(34px, 5vw, 60px);
-      font-size: clamp(20px, 3vw, 36px);
-    }
-    #sentence-modal #modal-word-pinyin { font-size: clamp(15px, 2vw, 24px); }
-    #sentence-modal #modal-word-hanzi { font-size: clamp(26px, 3.5vw, 44px); }
-    #sentence-modal #modal-word-en {
-      font-size: clamp(13px, 1.8vw, 21px);
-      overflow-wrap: anywhere;
-    }
-    .sentence-lesson-body {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-      grid-template-areas: "visual reading";
-      align-items: center;
-      align-content: start;
-      gap: clamp(12px, 2.2vw, 28px);
-      min-height: 0;
-      overflow: auto;
-      overscroll-behavior: contain;
-      padding: clamp(10px, 2.1vw, 26px);
-      background: #FAF8F5;
-    }
-    .sentence-lesson-visual {
-      grid-area: visual;
-      min-width: 0;
-      display: grid;
-      gap: 6px;
-      align-self: start;
-      position: sticky;
-      top: 0;
-    }
-    .sentence-lesson-stage {
-      position: relative;
-      display: grid;
-      place-items: center;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      max-height: min(42vh, 380px);
-      max-height: min(42dvh, 380px);
-      background: #F6F1E7;
-      border: 1.5px solid #EBE2D3;
-      border-radius: 14px;
-      overflow: auto;
-    }
-    #modal-sentence-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-    #modal-sentence-img-actions {
-      justify-content: flex-end;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    #modal-sentence-box {
-      grid-area: reading;
-      min-width: 0;
-      padding: clamp(12px, 2.4vw, 30px);
-      text-align: center;
-      overflow-wrap: anywhere;
-    }
-    #modal-sentence-text-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: clamp(5px, 1.3vh, 12px);
-    }
-    #modal-sentence-pinyin { font-size: clamp(17px, 2.1vw, 27px); }
-    #modal-sentence-hanzi { font-size: clamp(30px, 3.8vw, 50px); line-height: 1.42; }
-    #modal-sentence-en { font-size: clamp(16px, 1.8vw, 23px); line-height: 1.4; }
-    #modal-sentence-en:empty, #modal-sentence-pinyin:empty { display: none; }
-    .sentence-edit-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: #8C6D46; font-size: 12px; }
-    #modal-sentence-input { width: 100%; min-height: 92px; max-height: 24vh; resize: vertical; border: 1px solid #E5DEC9; border-radius: 12px; padding: 10px 12px; background: #FFFEFC; color: #1F1F1F; font: inherit; line-height: 1.45; text-align: center; outline: none; }
-    #modal-sentence-input:focus { border-color: #F59E0B; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12); }
-    #modal-sentence-live-status { color: #8C6D46; font-size: 12px; line-height: 1.4; }
-    #modal-sentence-live-status[data-state="busy"] { color: #B45309; }
-    #modal-sentence-live-status[data-state="error"] { color: #B91C1C; }
-    .sentence-lesson-footer {
-      gap: 6px 12px;
-      padding: 8px clamp(10px, 2vw, 24px);
-    }
-    @media (max-width: 740px), (max-width: 900px) and (orientation: portrait) {
-      .sentence-lesson-body {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "reading" "visual";
-      }
-      .sentence-lesson-visual { width: min(100%, 560px); justify-self: center; position: static; }
-      .sentence-lesson-stage {
-        max-height: min(32vh, 280px);
-        max-height: min(32dvh, 280px);
-      }
-      #modal-sentence-hanzi { font-size: clamp(28px, 7vw, 40px); }
-    }
-    @media (max-width: 460px) {
-      .sentence-lesson-header .sentence-lesson-word, .sentence-lesson-header .sentence-lesson-header-actions { gap: 5px; }
-      .sentence-lesson-header .sentence-lesson-header-actions button { padding-inline: 7px; }
-      #modal-sentence-box { padding: 10px; }
-      .sentence-lesson-stage {
-        max-height: min(28vh, 210px);
-        max-height: min(28dvh, 210px);
-      }
-      .sentence-lesson-footer .sentence-lesson-footer-group { flex: 1 1 auto; justify-content: center; gap: 5px; }
-      .sentence-lesson-footer button { padding-inline: 7px; }
-    }
-    @media (max-width: 350px) {
-      .sentence-lesson-body { gap: 8px; padding: 8px; }
-      .sentence-lesson-stage { max-height: 24vh; max-height: 24dvh; }
-    }
-    @media (min-width: 741px) and (max-height: 500px) and (orientation: landscape) {
-      #sentence-modal { --lesson-inset: 8px; }
-      .sentence-lesson-header { padding-block: 6px; }
-      .sentence-lesson-body { padding: 9px 14px; }
-      .sentence-lesson-stage { max-height: 38vh; max-height: 38dvh; }
-      #modal-sentence-box { padding: 10px 14px; }
-      .sentence-lesson-footer { padding-block: 5px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #sentence-modal .modal-animate { animation: none; }
-    }
     @keyframes scenePulse {
       0%, 100% { transform: scale(1); opacity: 0.9; }
       50% { transform: scale(1.08); opacity: 1; }
@@ -743,13 +604,25 @@
             <span id="global-speech-icon">🔔</span>
             <span id="global-speech-label">朗读：开</span>
           </button>
+
+          <button
+            type="button"
+            id="btn-global-image-toggle"
+            onclick="toggleGlobalImageGen()"
+            class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer"
+            title="一键开启或关闭全页自动生图（关闭后生成字卡与例句仅保留文字/Emoji，不消耗生图额度）"
+          >
+            <span id="global-image-icon">🖼️</span>
+            <span id="global-image-label">生图：开</span>
+          </button>
         </div>
 
-        <!-- AI 重绘全部配图 -->
+        <!-- AI 重绘全部配图（支持所有已配置 AI 引擎） -->
         <button
           type="button"
           id="btn-redraw-all"
           onclick="redrawAllImages()"
+          title="使用当前已配置的 AI 引擎重新生成全部配图"
           class="hidden md:flex px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] text-xs font-semibold items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer"
         >
           <span>🎨</span>
@@ -776,7 +649,7 @@
       <aside id="sidebar-wrapper" class="h-full bg-[#F7F4EE] border-r border-[#E5DEC9] shrink-0">
         <div class="w-[356px] h-full overflow-y-auto custom-scroll p-4 space-y-4">
 
-          <!-- 卡片 1：AI 引擎设置（Google / DeepSeek 通用 / Cloudflare） -->
+          <!-- 卡片 1：AI 引擎设置（三引擎全功能通用：字卡 · 翻译 · 配图 · 手写识别） -->
           <div class="bg-white rounded-2xl border border-[#E6DFD1] p-4 shadow-sm space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="text-xs font-bold text-[#2C2C2C] flex items-center gap-1.5">
@@ -799,19 +672,8 @@
               </div>
             </div>
 
-            <button type="button" id="tab-engine-board" onclick="selectBoardAi()" aria-pressed="false" aria-controls="board-ai-status"
-              class="w-full py-1.5 px-3 rounded-xl text-xs font-semibold border border-emerald-200 text-emerald-800 hover:bg-emerald-50 cursor-pointer" hidden>使用白板配置</button>
-
-            <!-- 字卡独立引擎切换 -->
+            <!-- 三引擎切换（默认 Google Key） -->
             <div class="grid grid-cols-3 gap-1 bg-[#F5F1E8] p-1 rounded-xl border border-[#E5DEC9]">
-              <button
-                type="button"
-                id="tab-engine-deepseek"
-                onclick="setAiEngine('deepseek')"
-                class="py-1.5 px-1.5 rounded-lg text-[11px] font-semibold text-[#6B655E] hover:text-[#1F1F1F] transition cursor-pointer whitespace-nowrap"
-              >
-                DeepSeek/通用
-              </button>
               <button
                 type="button"
                 id="tab-engine-google"
@@ -819,6 +681,14 @@
                 class="py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-white text-amber-800 shadow-sm transition cursor-pointer whitespace-nowrap"
               >
                 Google Key
+              </button>
+              <button
+                type="button"
+                id="tab-engine-deepseek"
+                onclick="setAiEngine('deepseek')"
+                class="py-1.5 px-1.5 rounded-lg text-[11px] font-semibold text-[#6B655E] hover:text-[#1F1F1F] transition cursor-pointer whitespace-nowrap"
+              >
+                DeepSeek/通用
               </button>
               <button
                 type="button"
@@ -830,10 +700,60 @@
               </button>
             </div>
 
-            <div id="board-ai-status" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900" tabindex="-1" hidden>
-              <p id="board-ai-description" role="status"></p>
-              <button type="button" id="btn-confirm-board-free-ai" onclick="confirmBoardFreeAi()"
-                class="mt-2 px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-semibold cursor-pointer" hidden>确认使用免费层 Key</button>
+            <!-- Google Gemini Key 配置面板（默认展开） -->
+            <div id="panel-engine-google" class="space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-[#6B655E] mb-1">
+                  Google Gemini API Key（支持 AQ. / AIza 开头，仅存本地）
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <input
+                    id="input-google-key"
+                    type="password"
+                    placeholder="粘贴 AQ. 或 AIza 开头的 AI Studio 密钥"
+                    oninput="saveGoogleKey(this.value)"
+                    class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] focus:border-amber-500 outline-none text-xs text-[#1F1F1F]"
+                  />
+                  <button
+                    type="button"
+                    onclick="toggleKeyVisibility()"
+                    id="btn-toggle-key-vis"
+                    class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] border border-[#E5DEC9] text-[11px] font-semibold text-[#5C554B] whitespace-nowrap cursor-pointer"
+                  >
+                    显示
+                  </button>
+                </div>
+                <div id="google-key-warn" class="hidden mt-1.5 text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 leading-snug">
+                  ⚠️ 检测到当前密钥格式异常，请前往 AI Studio 创建免费 Key，或切换到「DeepSeek/通用」接口。
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-[#6B655E] mb-1">配图生成模式</label>
+                <select
+                  id="select-google-img-mode"
+                  onchange="saveGoogleImgMode(this.value)"
+                  class="w-full px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] text-xs font-medium text-[#2C2C2C] outline-none cursor-pointer"
+                >
+                  <option value="svg">免费绘本风 SVG 插画（推荐，0 费用）</option>
+                  <option value="native">Gemini 原生水彩生图（限额自动降级 SVG）</option>
+                </select>
+              </div>
+
+              <div class="text-[11px] text-[#5C554B] bg-amber-50/70 rounded-xl border border-amber-200/80 px-3 py-2 leading-relaxed">
+                ✅ <strong>全功能通用</strong>：支持字卡生成、13 国翻译、AI 配图与随堂手写识别（与其余引擎完全通用）。
+              </div>
+
+              <details class="bg-[#FAF8F5] rounded-xl border border-[#EBE3D5] px-3 py-2 text-[11px] text-[#6B655E]">
+                <summary class="font-bold text-amber-800 cursor-pointer select-none">
+                  🔑 1 分钟免费获取 Key 指引
+                </summary>
+                <ol class="list-decimal list-inside space-y-1 mt-2 leading-relaxed">
+                  <li>打开 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-amber-700 underline font-semibold">Google AI Studio</a> 登录 Google 账号。</li>
+                  <li>点击 <strong>Create API key</strong> 复制生成的密钥（<code>AQ.</code> 或 <code>AIza</code> 开头均可正常使用）。</li>
+                  <li>下载本 HTML 文件后，用 Chrome / Edge 浏览器本地打开；文本自动支持 <code>gemini-3.5-flash-lite</code> → <code>gemini-3.8-flash</code> 稳定回退。</li>
+                </ol>
+              </details>
             </div>
 
             <!-- DeepSeek / OpenAI 兼容接口配置面板（国内直连免代理） -->
@@ -900,60 +820,8 @@
               </div>
 
               <div class="text-[11px] text-[#6B655E] bg-[#FAF8F5] rounded-xl border border-[#EBE3D5] px-3 py-2 leading-relaxed">
-                💡 无需代理即可直连；配图将自动用该模型绘制<strong>免费儿童绘本风 SVG 插画</strong>（离线或超时自动无缝兜底）。
+                💡 <strong>全能通用（全站功能可用）</strong>：字卡生成、13 国翻译、课堂板书、<strong>重新生成图片</strong>与<strong>AI 识别手写字</strong>均可用！其中硅基流动、智谱 GLM、通义千问及任意 OpenAI 视觉接口均可直接识别手写板书。
               </div>
-            </div>
-
-            <!-- Google Gemini Key 配置面板 -->
-            <div id="panel-engine-google" class="space-y-2.5">
-              <div>
-                <label class="block text-[11px] font-semibold text-[#6B655E] mb-1">
-                  Google Gemini API Key（支持 AQ. / AIza 开头，仅存本地）
-                </label>
-                <div class="flex items-center gap-1.5">
-                  <input
-                    id="input-google-key"
-                    type="password"
-                    placeholder="粘贴 AQ. 或 AIza 开头的 AI Studio 密钥"
-                    oninput="saveGoogleKey(this.value)"
-                    class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] focus:border-amber-500 outline-none text-xs text-[#1F1F1F]"
-                  />
-                  <button
-                    type="button"
-                    onclick="toggleKeyVisibility()"
-                    id="btn-toggle-key-vis"
-                    class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] border border-[#E5DEC9] text-[11px] font-semibold text-[#5C554B] whitespace-nowrap cursor-pointer"
-                  >
-                    显示
-                  </button>
-                </div>
-                <div id="google-key-warn" class="hidden mt-1.5 text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 leading-snug">
-                  ⚠️ 检测到当前密钥不是 <code>AIza...</code> 开头（可能是 Vertex AI 密钥）。请前往 AI Studio 创建标准免费 Key，或切换到「DeepSeek/通用」接口。
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-[11px] font-semibold text-[#6B655E] mb-1">配图生成模式</label>
-                <select
-                  id="select-google-img-mode"
-                  onchange="saveGoogleImgMode(this.value)"
-                  class="w-full px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] text-xs font-medium text-[#2C2C2C] outline-none cursor-pointer"
-                >
-                  <option value="svg">免费绘本风 SVG 插画（推荐，0 费用）</option>
-                  <option value="native">Gemini 原生水彩生图（限额自动降级 SVG）</option>
-                </select>
-              </div>
-
-              <details class="bg-[#FAF8F5] rounded-xl border border-[#EBE3D5] px-3 py-2 text-[11px] text-[#6B655E]">
-                <summary class="font-bold text-amber-800 cursor-pointer select-none">
-                  🔑 1 分钟免费获取 Key 指引
-                </summary>
-                <ol class="list-decimal list-inside space-y-1 mt-2 leading-relaxed">
-                  <li>打开 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-amber-700 underline font-semibold">Google AI Studio</a> 登录 Google 账号。</li>
-                  <li>点击 <strong>Create API key</strong> 复制生成的密钥（<code>AQ.</code> 或 <code>AIza</code> 开头均可正常使用）。</li>
-                  <li>下载本 HTML 文件后，用 Chrome / Edge 浏览器本地打开；文本自动支持 <code>gemini-3.5-flash-lite</code> → <code>gemini-3.8-flash</code> 稳定回退。</li>
-                </ol>
-              </details>
             </div>
 
             <!-- Cloudflare Workers AI 配置面板 -->
@@ -969,6 +837,10 @@
                   oninput="saveCfUrl(this.value)"
                   class="w-full px-3 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] focus:border-amber-500 outline-none text-xs text-[#1F1F1F]"
                 />
+              </div>
+
+              <div class="text-[11px] text-[#6B655E] bg-[#FAF8F5] rounded-xl border border-[#EBE3D5] px-3 py-2 leading-relaxed">
+                💡 <strong>全能通用（全站功能可用）</strong>：内置 Flux-1-Schnell 免费文生图、文本翻译与 Llama-3.2 视觉识别，支持字卡、配图与手写字识别。
               </div>
 
               <details class="bg-[#FAF8F5] rounded-xl border border-[#EBE3D5] px-3 py-2 text-[11px] text-[#6B655E]">
@@ -1214,30 +1086,42 @@
     </div>
   </div>
 
-  <!-- ==================== 弹窗 1：单字模式 · 例句教学与 16:9 场景配图弹窗 ==================== -->
+  <!-- ==================== 弹窗 1：单字模式 · 例句教学、16:9 场景配图与大空间老师课堂板书弹窗 ==================== -->
   <div
     id="sentence-modal"
     onclick="if(event.target === this) closeSentenceModal()"
-    class="modal-backdrop"
+    class="modal-backdrop !p-1.5 sm:!p-3"
   >
-
-    <div class="sentence-lesson-panel modal-animate bg-white border border-[#E5DEC9] shadow-2xl">
+    <div
+      id="sentence-modal-dialog"
+      class="modal-animate bg-white border border-[#E5DEC9] rounded-3xl shadow-2xl w-[min(1480px,98vw)] h-[96vh] max-h-[96vh] flex flex-col overflow-hidden transition-all duration-200"
+    >
       <!-- 1. 顶部栏 -->
-      <div class="sentence-lesson-header bg-white border-b border-[#F0EBE1] flex items-center justify-between gap-3 shrink-0">
-        <div class="sentence-lesson-word flex items-center gap-3.5 min-w-0">
-          <div id="modal-word-media" class="w-[60px] h-[60px] rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] flex items-center justify-center text-4xl shrink-0 overflow-hidden">
+      <div class="bg-white px-5 sm:px-6 py-3 border-b border-[#F0EBE1] flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div id="modal-word-media" class="w-[54px] h-[54px] rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] flex items-center justify-center text-4xl shrink-0 overflow-hidden">
             🌅
           </div>
           <div class="min-w-0">
-            <div id="modal-word-pinyin" class="pinyin-node text-[26px] text-[#524B44] font-semibold leading-tight">rì chū</div>
+            <div id="modal-word-pinyin" class="pinyin-node text-[22px] text-[#524B44] font-semibold leading-tight">rì chū</div>
             <div class="flex items-baseline gap-2.5 flex-wrap">
-              <h2 id="modal-word-hanzi" class="font-kaiti text-[44px] font-bold text-[#1F1F1F] leading-tight">日出</h2>
-              <span id="modal-word-en" class="text-[22px] text-[#635D56] font-medium">(sunrise)</span>
+              <h2 id="modal-word-hanzi" class="font-kaiti text-[38px] font-bold text-[#1F1F1F] leading-tight">日出</h2>
+              <span id="modal-word-en" class="text-[20px] text-[#635D56] font-medium">(sunrise)</span>
             </div>
           </div>
         </div>
 
-        <div class="sentence-lesson-header-actions flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+          <button
+            type="button"
+            onclick="focusModalBlackboard()"
+            class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer"
+            title="定位到老师课堂板书输入区，边打字边生成拼音与翻译"
+          >
+            <span>📝</span>
+            <span>写板书</span>
+          </button>
+
           <button
             type="button"
             onclick="toggleHideSentence()"
@@ -1251,10 +1135,20 @@
           <button
             type="button"
             onclick="speakModalWord()"
-            aria-label="朗读词语"
             class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer"
           >
             <span>🔊</span> <span class="hidden sm:inline">读词</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-modal-fullscreen-toggle"
+            onclick="toggleSentenceModalFullscreen()"
+            class="px-3 py-2 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer"
+            title="切换全屏窗口或还原"
+          >
+            <span id="modal-fs-icon">⛶</span>
+            <span id="modal-fs-label" class="hidden md:inline">全屏窗口</span>
           </button>
 
           <button
@@ -1268,11 +1162,13 @@
         </div>
       </div>
 
-      <!-- 2. 图文教学区 -->
-      <div class="sentence-lesson-body custom-scroll">
-        <div class="sentence-lesson-visual">
-          <div class="sentence-lesson-stage">
-            <img id="modal-sentence-img" src="" alt="例句场景图" class="hidden" />
+      <!-- 2. 中部双栏主体：左侧（16:9 场景图 + 例句卡） | 右侧（超大空间老师课堂板书） -->
+      <div id="sentence-modal-scroll-body" class="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden p-4 sm:p-5 flex flex-col lg:flex-row gap-4 sm:gap-5 bg-[#FAF8F5]">
+        <!-- 左栏：16:9 场景配图 + 教学例句卡（专注板书时可一键隐藏） -->
+        <div id="modal-media-sentence-row" class="w-full lg:w-[390px] xl:w-[440px] shrink-0 flex flex-col gap-3.5 lg:overflow-y-auto custom-scroll">
+          <!-- 子项 1：16:9 场景配图舞台 -->
+          <div class="relative w-full aspect-video shrink-0 rounded-2xl bg-[#F6F1E7] border-[1.5px] border-[#EBE2D3] overflow-hidden flex items-center justify-center">
+            <img id="modal-sentence-img" src="" alt="例句场景图" class="hidden w-full h-full object-cover block" />
 
             <div id="modal-sentence-img-loading" class="hidden flex-col items-center justify-center gap-2 text-center p-4">
               <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl scene-loading-pulse">🎨</div>
@@ -1280,11 +1176,20 @@
             </div>
 
             <div id="modal-sentence-img-empty" class="hidden flex-col items-center justify-center gap-2.5 text-center p-5">
-              <div class="text-3xl">🖼️</div>
-              <div class="text-xs font-bold text-[#5C554B]">配置免费 AI 后，可根据当前例句自动生成 16:9 场景配图</div>
+              <div id="modal-sentence-img-empty-icon" class="text-3xl">🖼️</div>
+              <div id="modal-sentence-img-empty-text" class="text-xs font-bold text-[#5C554B]">配置免费 AI 后，可根据当前例句自动生成 16:9 场景配图</div>
               <div class="flex items-center gap-2 flex-wrap justify-center">
                 <button
                   type="button"
+                  id="btn-modal-enable-img"
+                  onclick="enableImageGenAndDrawCurrentSentence()"
+                  class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap transition cursor-pointer"
+                >
+                  🖼️ 开启生图并配图
+                </button>
+                <button
+                  type="button"
+                  id="btn-modal-config-ai"
                   onclick="goToConfigureAi()"
                   class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold whitespace-nowrap transition cursor-pointer"
                 >
@@ -1297,48 +1202,214 @@
               </div>
             </div>
 
+            <!-- 右上角悬浮小工具栏 -->
+            <div id="modal-sentence-img-actions" class="hidden absolute top-2.5 right-2.5 z-[3] items-center gap-2">
+              <button
+                type="button"
+                onclick="redrawCurrentSentenceImage()"
+                title="使用当前配置的 AI 重新绘制 16:9 场景插画"
+                class="px-2.5 py-1.5 rounded-xl bg-white/95 hover:bg-white border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] shadow-sm whitespace-nowrap transition cursor-pointer"
+              >
+                🎨 重绘句图
+              </button>
+              <label class="px-2.5 py-1.5 rounded-xl bg-white/95 hover:bg-white border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] shadow-sm whitespace-nowrap transition cursor-pointer">
+                📁 换本地图
+                <input type="file" accept="image/*" class="hidden" onchange="handleUploadSentenceImage(this)" />
+              </label>
+            </div>
           </div>
 
-          <div id="modal-sentence-img-actions" class="hidden items-center">
-            <button
-              type="button"
-              onclick="redrawCurrentSentenceImage()"
-              class="px-2.5 py-1.5 rounded-xl bg-white/95 hover:bg-white border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] shadow-sm whitespace-nowrap transition cursor-pointer"
-            >
-              🎨 重绘句图
-            </button>
-            <label class="px-2.5 py-1.5 rounded-xl bg-white/95 hover:bg-white border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] shadow-sm whitespace-nowrap transition cursor-pointer">
-              📁 换本地图
-              <input type="file" accept="image/*" class="hidden" onchange="handleUploadSentenceImage(this)" />
-            </label>
+          <!-- 子项 2：独立例句卡片 -->
+          <div
+            id="modal-sentence-box"
+            onclick="speakModalSentence()"
+            class="w-full flex-1 min-h-[150px] relative bg-[#FFFDF9] rounded-2xl border-[1.5px] border-[#EFE6D6] hover:border-amber-300 px-5 py-4 flex flex-col items-center justify-center text-center cursor-pointer transition space-y-2"
+            title="点击朗读整句例句"
+          >
+            <div id="modal-sentence-hidden-hint" class="hidden text-center text-xs font-bold text-amber-700 bg-amber-50 py-1.5 px-3 rounded-lg border border-amber-200 mb-1">
+              🙈 句子已遮挡，试试看图说句子，或点击「显示句子」查看答案
+            </div>
+            <div id="modal-sentence-text-wrapper" class="sentence-text-clear space-y-2">
+              <div id="modal-sentence-pinyin" class="pinyin-node text-[20px] xl:text-[22px] text-[#524B44] leading-snug font-medium"></div>
+              <div id="modal-sentence-hanzi" class="font-kaiti text-[30px] xl:text-[34px] text-[#1F1F1F] leading-[1.4]"></div>
+              <div id="modal-sentence-en" class="text-[18px] xl:text-[20px] text-[#635D56] leading-relaxed pt-0.5"></div>
+            </div>
           </div>
         </div>
 
-        <!-- 子项 2：独立例句卡片 -->
-        <div
-          id="modal-sentence-box"
-          class="bg-[#FFFDF9] rounded-2xl border-[1.5px] border-[#EFE6D6] transition space-y-2"
-        >
-          <div class="sentence-edit-toolbar">
-            <span>课堂例句 · 可直接编辑</span>
-            <button id="btn-modal-edit-sentence" type="button" onclick="toggleModalSentenceEdit()" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-semibold whitespace-nowrap">✏️ <span id="modal-edit-sentence-label">编辑例句</span></button>
+        <!-- 右栏：超大空间老师实时课堂板书（支持多行打字 + 实时拼音 + 自动/手动翻译 + 手写板） -->
+        <div id="modal-blackboard-section" class="flex-1 min-w-0 min-h-0 rounded-2xl bg-[#FFFDF8] border-[1.5px] border-[#E3D7C1] shadow-2xs p-4 sm:p-5 flex flex-col gap-3.5 overflow-y-auto custom-scroll">
+          <!-- 板书标题与功能按钮栏 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-base font-extrabold text-[#2C2C2C] flex items-center gap-1.5">
+                <span>📝</span>
+                <span>老师课堂板书</span>
+              </span>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                支持多行打字 · 实时生成拼音与<span id="bb-target-lang-label">英语</span>翻译
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                id="btn-bb-handwriting-toggle"
+                onclick="toggleBlackboardHandwriting()"
+                class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-xs font-bold text-[#5C554B] transition cursor-pointer"
+                title="展开或收起鼠标/触控手写画板"
+              >
+                ✍️ 手写板
+              </button>
+              <button
+                type="button"
+                id="btn-bb-focus-toggle"
+                onclick="toggleBlackboardFocusMode()"
+                class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-xs font-bold text-[#5C554B] transition cursor-pointer"
+                title="收起左侧插画与例句，整屏专注写板书"
+              >
+                ◧ 专注板书
+              </button>
+              <button
+                type="button"
+                onclick="clearBlackboardAll()"
+                class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 border border-[#E5DEC9] hover:border-rose-200 text-xs font-semibold text-[#6B655E] hover:text-rose-700 transition cursor-pointer"
+                title="清空当前板书与已留存板书条"
+              >
+                🗑️ 清空
+              </button>
+            </div>
           </div>
-          <div id="modal-sentence-hidden-hint" class="hidden text-center text-xs font-bold text-amber-700 bg-amber-50 py-1.5 px-3 rounded-lg border border-amber-200 mb-2">
-            🙈 句子已遮挡，试试看图说句子，或点击「显示句子」查看答案
+
+          <!-- 老师多行打字输入区 + 操作按钮 -->
+          <div class="flex flex-col sm:flex-row items-stretch gap-2.5 shrink-0">
+            <div class="flex-1 min-w-0 space-y-2">
+              <textarea
+                id="bb-text-input"
+                rows="2"
+                placeholder="老师在此直接打字写板书（支持回车换行写多行，如第一行：日出，第二行：日落；按 Ctrl+Enter 留存到下方板书墙）…"
+                oninput="handleBlackboardInput(this.value)"
+                onkeydown="if((event.ctrlKey || event.metaKey) && event.key === 'Enter'){ event.preventDefault(); pinCurrentBlackboardLine(); }"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border-2 border-[#E5DEC9] focus:border-amber-500 outline-none text-base sm:text-lg font-medium text-[#1F1F1F] placeholder:text-[#A39B8F] resize-y min-h-[68px] leading-relaxed"
+              ></textarea>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-[#7A7267] shrink-0">🌐 译文：</span>
+                <input
+                  id="bb-manual-tr-input"
+                  type="text"
+                  placeholder="自动生成外语翻译，也可在此直接输入或修改译文…"
+                  oninput="handleBlackboardManualTrInput(this.value)"
+                  class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white border border-[#E5DEC9] focus:border-amber-500 outline-none text-xs sm:text-sm text-[#3F3A34] placeholder:text-[#B0A79A]"
+                />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-col items-stretch justify-between gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick="syncBlackboardToSentenceAndImage()"
+                class="flex-1 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-2xs transition cursor-pointer"
+                title="将当前板书内容同步为左侧教学例句，并立即生成 16:9 场景配图"
+              >
+                <span>🎨</span>
+                <span>同步例句并配图</span>
+              </button>
+              <button
+                type="button"
+                onclick="speakBlackboardCurrent()"
+                class="flex-1 px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap transition cursor-pointer"
+                title="慢速朗读当前板书内容"
+              >
+                <span>🔊</span>
+                <span>朗读板书</span>
+              </button>
+              <button
+                type="button"
+                onclick="pinCurrentBlackboardLine()"
+                class="flex-1 px-3.5 py-1.5 rounded-xl bg-[#262320] hover:bg-[#141210] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-2xs transition cursor-pointer"
+                title="将当前内容固定到下方板书墙（快捷键 Ctrl+Enter），继续写下一条对比"
+              >
+                <span>➕</span>
+                <span>留存板书</span>
+              </button>
+            </div>
           </div>
-          <div id="modal-sentence-text-wrapper" class="sentence-text-clear space-y-2">
-            <div id="modal-sentence-pinyin" class="pinyin-node text-[24px] text-[#524B44] leading-snug font-medium"></div>
-            <div id="modal-sentence-hanzi" class="font-kaiti text-[38px] text-[#1F1F1F] leading-[1.45]"></div>
-            <textarea id="modal-sentence-input" class="hidden" aria-label="编辑中文例句" placeholder="输入中文例句，拼音会即时生成，翻译会自动更新" oninput="handleModalSentenceInput(this)"></textarea>
-            <div id="modal-sentence-en" class="text-[22px] text-[#635D56] leading-relaxed pt-0.5"></div>
-            <div id="modal-sentence-live-status" aria-live="polite"></div>
+
+          <!-- 随堂手写画板抽屉（默认收起，点击「✍️ 手写板」展开） -->
+          <div id="bb-handwriting-drawer" class="hidden shrink-0 rounded-2xl bg-[#F6F1E7] border border-[#E5DEC9] p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold text-[#5C554B]">🖌️ 随堂手写区：</span>
+                <div class="flex items-center gap-1.5" id="bb-pen-colors">
+                  <button type="button" onclick="setBbPenColor('#1F1F1F', this)" class="bb-color-btn w-6 h-6 rounded-full bg-[#1F1F1F] ring-2 ring-offset-1 ring-amber-500 cursor-pointer" title="墨黑"></button>
+                  <button type="button" onclick="setBbPenColor('#DC2626', this)" class="bb-color-btn w-6 h-6 rounded-full bg-[#DC2626] opacity-80 hover:opacity-100 cursor-pointer" title="朱红（标注重点/偏旁）"></button>
+                  <button type="button" onclick="setBbPenColor('#D97706', this)" class="bb-color-btn w-6 h-6 rounded-full bg-[#D97706] opacity-80 hover:opacity-100 cursor-pointer" title="琥珀橙"></button>
+                  <button type="button" onclick="setBbPenColor('#0284C7', this)" class="bb-color-btn w-6 h-6 rounded-full bg-[#0284C7] opacity-80 hover:opacity-100 cursor-pointer" title="湖蓝"></button>
+                </div>
+                <select id="bb-pen-width" onchange="bbPenWidth = parseInt(this.value, 10) || 5" class="px-2 py-1 rounded-lg bg-white border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] cursor-pointer">
+                  <option value="3">细笔</option>
+                  <option value="5" selected>中笔</option>
+                  <option value="8">粗笔</option>
+                </select>
+              </div>
+
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  id="btn-bb-recognize-hw"
+                  onclick="recognizeBlackboardHandwriting()"
+                  class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-bold transition cursor-pointer"
+                  title="使用 AI 识别画板上的手写汉字并自动标注拼音与翻译"
+                >
+                  ✨ AI 识别手写字
+                </button>
+                <button
+                  type="button"
+                  onclick="undoBbHandwriting()"
+                  class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] transition cursor-pointer"
+                >
+                  ↩ 撤销
+                </button>
+                <button
+                  type="button"
+                  onclick="clearBbHandwritingCanvas()"
+                  class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-[#E5DEC9] text-xs font-semibold text-[#5C554B] hover:text-rose-700 transition cursor-pointer"
+                >
+                  🧹 清空画板
+                </button>
+              </div>
+            </div>
+
+            <div class="relative w-full h-[210px] rounded-xl bg-[#FFFDF9] border-2 border-dashed border-[#D9CBB3] overflow-hidden">
+              <canvas id="bb-hw-canvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
+              <div id="bb-hw-placeholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-[#B5AA99] select-none">
+                在此处用鼠标或触控笔手写演示汉字 / 标注偏旁结构…
+              </div>
+            </div>
           </div>
+
+          <!-- 实时板书大屏展示台（自动按行展示：拼音 + 楷体大字 + 翻译） -->
+          <div
+            id="bb-live-stage"
+            class="w-full flex-1 min-h-[190px] rounded-2xl bg-white border-[1.5px] border-[#EBE2D3] px-6 py-5 flex flex-col justify-center transition"
+          >
+            <div id="bb-live-empty-hint" class="py-6 text-center space-y-2 text-sm text-[#9A8F80]">
+              <div class="text-3xl">🧑‍🏫</div>
+              <div>老师在上方打字写板书时，这里会<strong>实时同步显示标准拼音、超大楷体汉字与外语翻译</strong></div>
+              <div class="text-xs text-[#B0A79A]">支持按回车换行同时展示多句；按 Ctrl+Enter 或点击「留存板书」可固定到下方对比墙</div>
+            </div>
+
+            <div id="bb-live-content" class="hidden w-full space-y-3"></div>
+          </div>
+
+          <!-- 已留存的板书记录墙（多条对比展示） -->
+          <div id="bb-pinned-list" class="hidden shrink-0 space-y-2 pt-1"></div>
         </div>
       </div>
 
       <!-- 3. 底部固定操作栏 -->
-      <div class="sentence-lesson-footer shrink-0 flex items-center justify-between flex-wrap bg-[#FAF8F5] border-t border-[#F0EBE1]">
-        <div class="sentence-lesson-footer-group flex items-center gap-2">
+      <div class="shrink-0 flex items-center justify-between flex-wrap gap-3 px-5 sm:px-6 py-3 bg-[#FAF8F5] border-t border-[#F0EBE1]">
+        <div class="flex items-center gap-2">
           <button
             type="button"
             onclick="switchModalWord(-1)"
@@ -1355,7 +1426,7 @@
           </button>
         </div>
 
-        <div class="sentence-lesson-footer-group flex items-center gap-2">
+        <div class="flex items-center gap-2">
           <button
             type="button"
             onclick="speakModalSentence()"
@@ -2964,9 +3035,8 @@
     let isSidebarCollapsed = false;
     let isEditorOpen = false;
 
-    const aiEngineNames = { deepseek: "DeepSeek/通用", google: "Google Key", cloudflare: "Cloudflare" };
-    let aiEngine = localStorage.getItem("hanzi_ai_engine") || "deepseek";
-    if (!["google", "deepseek", "cloudflare"].includes(aiEngine)) aiEngine = "deepseek";
+    let aiEngine = localStorage.getItem("hanzi_ai_engine") || "google";
+    if (!["google", "deepseek", "cloudflare"].includes(aiEngine)) aiEngine = "google";
     let googleApiKey = localStorage.getItem("hanzi_google_key") || "";
     let googleImgMode = localStorage.getItem("hanzi_google_img_mode") || "svg";
     let cfWorkerUrl = localStorage.getItem("hanzi_cf_url") || "";
@@ -2977,7 +3047,6 @@
 
     let currentCard = JSON.parse(JSON.stringify(PRESET_CHAR_CARDS["日"]));
     let currentRadicalCard = JSON.parse(JSON.stringify(PRESET_RADICAL_CARDS["氵"]));
-    let isModalSentenceEditing = false;
 
     // Hanzi Writer 实例与描红测验状态
     let hanziWriterInstance = null;
@@ -3092,6 +3161,9 @@
       if (langSel) langSel.value = targetLang;
       syncTargetLangUI();
 
+      // 恢复全局生图开关状态
+      syncGlobalImageGenUI();
+
       // 恢复本地 AI 配置
       document.getElementById("input-google-key").value = googleApiKey;
       document.getElementById("select-google-img-mode").value = googleImgMode;
@@ -3102,7 +3174,7 @@
       const dsPresetSel = document.getElementById("select-ds-preset");
       if (dsPresetSel) dsPresetSel.value = dsPreset;
       checkGoogleKeyWarning(googleApiKey);
-      renderAiEngineSettings();
+      setAiEngine(aiEngine, true);
 
       // 渲染初始预设与画布
       renderPresetButtons();
@@ -3220,7 +3292,7 @@
         btnHide.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-amber-800 shadow-sm whitespace-nowrap transition cursor-pointer";
         btnShow.className = "px-2.5 py-1 rounded-lg text-xs font-semibold text-[#6B655E] hover:text-[#1F1F1F] whitespace-nowrap transition cursor-pointer";
       }
-      if (activeModalWordIndex !== null) renderSentenceModalContent(activeModalWordIndex);
+      if (activeModalWordIndex !== null) { renderSentenceModalContent(activeModalWordIndex); renderBlackboardStage(); renderBbPinnedList(); }
       if (activeRadicalHanziIndex !== null) renderRadicalDetailModal();
     }
 
@@ -3248,7 +3320,11 @@
 
       renderPresetButtons();
       renderFlashcard();
-      if (activeModalWordIndex !== null) renderSentenceModalContent(activeModalWordIndex);
+      if (activeModalWordIndex !== null) {
+        renderSentenceModalContent(activeModalWordIndex);
+        updateBlackboardLangBadge();
+        if (bbCurrentText.trim()) handleBlackboardInput(bbCurrentText);
+      }
       if (activeRadicalHanziIndex !== null) renderRadicalDetailModal();
       if (isEtymologyModalOpen) renderEtymologyTextFields();
       if (isPinyinModalOpen) {
@@ -3320,31 +3396,30 @@
       warnEl.classList.add("hidden");
     }
 
-    function setAiEngine(engine) {
-      aiEngine = Object.hasOwn(aiEngineNames, engine) ? engine : "deepseek";
-      boardAiSelected = false;
+    function setAiEngine(engine, silent = false) {
+      aiEngine = ["google", "deepseek", "cloudflare"].includes(engine) ? engine : "google";
       localStorage.setItem("hanzi_ai_engine", aiEngine);
-      renderAiEngineSettings();
-      showToast("已切换至 " + aiEngineNames[aiEngine] + " 引擎");
-    }
 
-    function renderAiEngineSettings() {
-      const shared = usingBoardAi();
       const tabs = {
-        deepseek: document.getElementById("tab-engine-deepseek"),
         google: document.getElementById("tab-engine-google"),
+        deepseek: document.getElementById("tab-engine-deepseek"),
         cloudflare: document.getElementById("tab-engine-cf")
       };
       const panels = {
-        deepseek: document.getElementById("panel-engine-deepseek"),
         google: document.getElementById("panel-engine-google"),
+        deepseek: document.getElementById("panel-engine-deepseek"),
         cloudflare: document.getElementById("panel-engine-cf")
       };
       const badge = document.getElementById("ai-engine-badge");
+      const names = {
+        google: "Google Key",
+        deepseek: "DeepSeek/通用",
+        cloudflare: "Cloudflare"
+      };
+
       Object.keys(tabs).forEach((k) => {
-        const isAct = !shared && k === aiEngine;
+        const isAct = k === aiEngine;
         if (tabs[k]) {
-          tabs[k].setAttribute("aria-pressed", String(isAct));
           tabs[k].className = isAct
             ? "py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-white text-amber-800 shadow-sm transition cursor-pointer whitespace-nowrap"
             : "py-1.5 px-1.5 rounded-lg text-[11px] font-semibold text-[#6B655E] hover:text-[#1F1F1F] transition cursor-pointer whitespace-nowrap";
@@ -3352,29 +3427,44 @@
         if (panels[k]) panels[k].classList.toggle("hidden", !isAct);
       });
 
-      if (badge) badge.textContent = shared ? "白板配置" : aiEngineNames[aiEngine];
-      const sharedTab = document.getElementById("tab-engine-board");
-      sharedTab.hidden = !boardAi;
-      sharedTab.classList.toggle("bg-emerald-100", shared);
-      sharedTab.setAttribute("aria-pressed", String(shared));
+      if (badge) badge.textContent = names[aiEngine];
+      if (!silent) showToast(`已切换至 ${names[aiEngine]} 引擎（字卡、翻译、配图、手写识别全功能通用）`);
+    }
 
-      const status = document.getElementById("board-ai-status");
-      status.hidden = !shared;
-      if (shared) {
-        const model = boardAi.model ? boardAi.model + "。 " : "";
-        document.getElementById("board-ai-description").textContent = model + boardAiMessages[boardAi.state];
-        document.getElementById("btn-confirm-board-free-ai").hidden = boardAi.state !== "confirm-free";
-      }
+    function hasGoogleKey() {
+      return googleApiKey.trim().length > 10;
+    }
 
-      const testButton = document.getElementById("btn-test-ai");
-      testButton.disabled = testButton.hasAttribute("aria-busy") || (shared && boardAi.state !== "ready");
+    function hasDeepSeekKey() {
+      return dsApiKey.trim().length > 6 && dsApiUrl.trim().startsWith("http");
+    }
+
+    function hasCloudflareUrl() {
+      return cfWorkerUrl.trim().startsWith("http");
     }
 
     function isAiConfigured() {
-      if (usingBoardAi()) return boardAi.state === "ready";
-      if (aiEngine === "google") return googleApiKey.trim().length > 10;
-      if (aiEngine === "deepseek") return dsApiKey.trim().length > 6 && dsApiUrl.trim().startsWith("http");
-      return cfWorkerUrl.trim().startsWith("http");
+      return hasGoogleKey() || hasDeepSeekKey() || hasCloudflareUrl();
+    }
+
+    function getEffectiveTextEngine() {
+      if (aiEngine === "google" && hasGoogleKey()) return "google";
+      if (aiEngine === "deepseek" && hasDeepSeekKey()) return "deepseek";
+      if (aiEngine === "cloudflare" && hasCloudflareUrl()) return "cloudflare";
+      if (hasGoogleKey()) return "google";
+      if (hasDeepSeekKey()) return "deepseek";
+      if (hasCloudflareUrl()) return "cloudflare";
+      return aiEngine;
+    }
+
+    function promptRequireGoogleKey(featureName = "重新生成图片") {
+      showToast(`⚠️ ${featureName}需要配置 Google Key，请先在左侧「Google Key」栏填写免费 API Key`, "warn");
+      if (isSidebarCollapsed) toggleSidebar();
+      setAiEngine("google", true);
+      setTimeout(() => {
+        const inp = document.getElementById("input-google-key");
+        if (inp) inp.focus();
+      }, 180);
     }
 
     function saveGoogleKey(val) {
@@ -3407,12 +3497,11 @@
 
     async function testAiConnection() {
       if (!isAiConfigured()) {
-        showToast(usingBoardAi() ? boardAiMessages[boardAi.state] : "请先填写当前引擎的 API Key 或接口地址", "warn");
+        showToast("请先填写当前引擎的 API Key 或接口地址", "warn");
         return;
       }
       const btn = document.getElementById("btn-test-ai");
       if (btn) {
-        btn.setAttribute("aria-busy", "true");
         btn.disabled = true;
         btn.textContent = "测试中…";
       }
@@ -3427,9 +3516,8 @@
         showToast(`连接失败：${e.message}`, "error");
       } finally {
         if (btn) {
-          btn.removeAttribute("aria-busy");
+          btn.disabled = false;
           btn.textContent = "🔌 测试连接";
-          renderAiEngineSettings();
         }
       }
     }
@@ -3444,10 +3532,24 @@
     };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
     try {
-      const { action, prompt } = await request.json();
+      const { action, prompt, image } = await request.json();
       if (action === "image") {
         const res = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt });
         return new Response(JSON.stringify({ image: "data:image/jpeg;base64," + res.image }), {
+          headers: { ...cors, "Content-Type": "application/json" }
+        });
+      }
+      if (action === "vision") {
+        const vis = await env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", {
+          messages: [{
+            role: "user",
+            content: [
+              { type: "text", text: prompt },
+              { type: "image_url", image_url: { url: image } }
+            ]
+          }]
+        });
+        return new Response(JSON.stringify({ text: vis.response }), {
           headers: { ...cors, "Content-Type": "application/json" }
         });
       }
@@ -4296,9 +4398,7 @@
           }
           curW._pendingWordTranslate = false;
           renderFlashcard();
-          if (activeModalWordIndex === idx && document.activeElement !== document.getElementById("modal-sentence-input")) {
-            renderSentenceModalContent(idx);
-          }
+          if (activeModalWordIndex === idx) renderSentenceModalContent(idx);
         } catch (e) {
           if (currentCard.words?.[idx]) currentCard.words[idx]._pendingWordTranslate = false;
           syncEditorInputValue(`ed-word-en-${idx}`, currentCard.words?.[idx]?.en || "", `${getTargetLangCnName()}释义`);
@@ -4349,19 +4449,9 @@
             syncEditorInputValue(`ed-word-sent-en-${idx}`, curW.sentenceEn, `例句${langName}翻译`);
           }
           curW._pendingSentenceTranslate = false;
-          delete curW._sentenceTranslateError;
-          if (activeModalWordIndex === idx) {
-            if (document.activeElement === document.getElementById("modal-sentence-input")) updateModalSentenceAnnotations(curW);
-            else renderSentenceModalContent(idx);
-          }
+          if (activeModalWordIndex === idx) renderSentenceModalContent(idx);
         } catch (e) {
-          if (currentCard.words?.[idx]) {
-            currentCard.words[idx]._pendingSentenceTranslate = false;
-            currentCard.words[idx]._sentenceTranslateError = e?.message || "翻译失败，请检查 AI 配置和网络";
-            if (activeModalWordIndex === idx && document.activeElement === document.getElementById("modal-sentence-input")) {
-              updateModalSentenceAnnotations(currentCard.words[idx]);
-            }
-          }
+          if (currentCard.words?.[idx]) currentCard.words[idx]._pendingSentenceTranslate = false;
           syncEditorInputValue(`ed-word-sent-en-${idx}`, currentCard.words?.[idx]?.sentenceEn || "", `例句${getTargetLangCnName()}翻译`);
         }
       };
@@ -4470,7 +4560,7 @@
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold text-amber-800">词组 ${idx + 1}</span>
                 <div class="flex items-center gap-1">
-                  <button type="button" onclick="redrawSingleImage(${idx})" class="px-2 py-0.5 rounded-lg bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[10px] font-semibold cursor-pointer">🎨 重绘</button>
+                  <button type="button" onclick="redrawSingleImage(${idx})" title="重新生成配图" class="px-2 py-0.5 rounded-lg bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[10px] font-semibold cursor-pointer">🎨 重绘</button>
                   <label class="px-2 py-0.5 rounded-lg bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[10px] font-semibold cursor-pointer">
                     📁 上传图
                     <input type="file" accept="image/*" class="hidden" onchange="handleUploadImage(${idx}, this)" />
@@ -4520,7 +4610,7 @@
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold text-amber-800">汉字 ${idx + 1}</span>
                 <div class="flex items-center gap-1">
-                  <button type="button" onclick="redrawSingleImage(${idx})" class="px-2 py-0.5 rounded-lg bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[10px] font-semibold cursor-pointer">🎨 重绘</button>
+                  <button type="button" onclick="redrawSingleImage(${idx})" title="重新生成配图" class="px-2 py-0.5 rounded-lg bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[10px] font-semibold cursor-pointer">🎨 重绘</button>
                   <label class="px-2 py-0.5 rounded-lg bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[10px] font-semibold cursor-pointer">
                     📁 上传图
                     <input type="file" accept="image/*" class="hidden" onchange="handleUploadImage(${idx}, this)" />
@@ -4613,7 +4703,6 @@
         w._pendingWordTranslate = false;
       } else if (field === "sentence") {
         const cleanSent = val.trim();
-        delete w._sentenceTranslateError;
         w.sentenceImg = "";
         w.sentencePinyin = autoChineseToPinyin(cleanSent, true);
         syncEditorInputValue(`ed-word-sent-pinyin-${idx}`, w.sentencePinyin);
@@ -4645,11 +4734,7 @@
 
       renderFlashcard();
       if (activeModalWordIndex === idx) {
-        if (field === "sentence" && document.activeElement === document.getElementById("modal-sentence-input")) {
-          updateModalSentenceAnnotations(w);
-        } else {
-          renderSentenceModalContent(idx);
-        }
+        renderSentenceModalContent(idx);
       }
     }
 
@@ -4762,6 +4847,60 @@
       }
     }
 
+    // 全局生图开关（默认开启，关闭后跳过字卡与例句自动生图）
+    let isGlobalImageGenEnabled = localStorage.getItem("hanzi_image_gen_enabled") !== "false";
+
+    function syncGlobalImageGenUI() {
+      const btn = document.getElementById("btn-global-image-toggle");
+      const icon = document.getElementById("global-image-icon");
+      const label = document.getElementById("global-image-label");
+      const redrawBtn = document.getElementById("btn-redraw-all");
+
+      if (isGlobalImageGenEnabled) {
+        if (btn) btn.className = "px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer";
+        if (icon) icon.textContent = "🖼️";
+        if (label) label.textContent = "生图：开";
+        if (redrawBtn) redrawBtn.classList.remove("opacity-50");
+      } else {
+        if (btn) btn.className = "px-2.5 py-1.5 rounded-xl bg-[#F5F1E8] hover:bg-[#EAE4D7] border border-[#E5DEC9] text-[#6B655E] text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer";
+        if (icon) icon.textContent = "🚫";
+        if (label) label.textContent = "生图：关";
+        if (redrawBtn) redrawBtn.classList.add("opacity-50");
+      }
+    }
+
+    function toggleGlobalImageGen() {
+      isGlobalImageGenEnabled = !isGlobalImageGenEnabled;
+      localStorage.setItem("hanzi_image_gen_enabled", String(isGlobalImageGenEnabled));
+      syncGlobalImageGenUI();
+
+      if (isGlobalImageGenEnabled) {
+        showToast("已开启全页生图功能", "success");
+        if (activeModalWordIndex !== null) {
+          ensureSentenceImage(activeModalWordIndex, false);
+        }
+      } else {
+        sentenceImgRequestToken++;
+        showToast("已关闭全页生图（生成字卡与例句将跳过自动配图）", "info");
+        if (activeModalWordIndex !== null) {
+          const w = currentCard.words?.[activeModalWordIndex];
+          if (w && !w.sentenceImg) {
+            setSentenceImageStage("empty", "", "disabled");
+          }
+        }
+      }
+    }
+
+    function enableImageGenAndDrawCurrentSentence() {
+      isGlobalImageGenEnabled = true;
+      localStorage.setItem("hanzi_image_gen_enabled", "true");
+      syncGlobalImageGenUI();
+      showToast("已开启生图功能，正在为当前例句生成配图…", "success");
+      if (activeModalWordIndex !== null) {
+        ensureSentenceImage(activeModalWordIndex, true);
+      }
+    }
+
     function speakText(text, onEndCallback = null) {
       if (!isGlobalSpeechEnabled || !text || !("speechSynthesis" in window)) {
         if (onEndCallback) onEndCallback();
@@ -4851,90 +4990,6 @@
     // =========================================================================
     // 9. AI 接口封装（DeepSeek 通用 + Google Gemini + Cloudflare）
     // =========================================================================
-    // 仅接受白板在字卡窗口打开时建立的连接，Key 由白板持有。
-    const jwbParentOrigins = new Set([
-      "https://chaulede.github.io",
-      "https://jwb.zhoulidi4089.workers.dev",
-      "https://jwb-classroom.zhoulidi4089.workers.dev",
-      "https://jwb-wiv4j1th.edgeone.cool"
-    ]);
-    const boardAiMessages = {
-      disconnected: "请返回白板，重新打开字卡。",
-      "select-model": "请在白板的 AI 设置里选择一个模型。",
-      "select-google": "当前白板版本仅支持 Gemini 联动，请刷新白板以使用全部模型。",
-      "missing-key": "请在白板的 AI 设置里填写所选模型的 API Key。",
-      "confirm-free": "仅使用免费层项目。请在 Google AI Studio 核对该 Key 所属项目显示 Free Tier。",
-      ready: "字卡和 SVG 配图使用白板当前的模型。额度和费用由服务商和 Key 决定。"
-    };
-    let boardAi = window.parent !== window && new URLSearchParams(location.search).has("jwb-ai")
-      ? { state: "disconnected", port: null }
-      : null;
-    let boardAiSelected = true;
-    let boardAiRequestId = 0;
-    const boardAiPending = new Map();
-
-    function usingBoardAi() {
-      return boardAi !== null && boardAiSelected;
-    }
-
-    function selectBoardAi() {
-      if (!boardAi) return;
-      boardAiSelected = true;
-      renderAiEngineSettings();
-    }
-
-    function disconnectBoardAi() {
-      for (const request of boardAiPending.values()) {
-        clearTimeout(request.timer);
-        request.reject(new Error("白板字卡窗口已关闭或重新连接，请重试。"));
-      }
-      boardAiPending.clear();
-      boardAi?.port?.close();
-    }
-
-    window.addEventListener("message", event => {
-      const data = event.data;
-      if (window.parent === window || event.source !== window.parent || !jwbParentOrigins.has(event.origin)) return;
-      if (data?.type !== "jwb-zika-ai-v1" || !event.ports[0] || !Object.hasOwn(boardAiMessages, data.state)) return;
-      disconnectBoardAi();
-      const port = event.ports[0];
-      boardAi = { port, state: data.state, model: data.model };
-      port.onmessage = ({ data: message }) => {
-        if (boardAi.port !== port || !message) return;
-        if (message.type === "status" && Object.hasOwn(boardAiMessages, message.state)) {
-          boardAi.state = message.state;
-          boardAi.model = message.model;
-          if (message.state === "disconnected") disconnectBoardAi();
-          renderAiEngineSettings();
-        } else if (message.type === "result") {
-          const request = boardAiPending.get(message.id);
-          if (!request) return;
-          boardAiPending.delete(message.id);
-          clearTimeout(request.timer);
-          if (typeof message.text === "string") request.resolve(message.text);
-          else request.reject(new Error(message.error || "白板未返回 AI 内容。"));
-        }
-      };
-      renderAiEngineSettings();
-    });
-
-    function confirmBoardFreeAi() {
-      if (usingBoardAi() && boardAi.state === "confirm-free") boardAi.port.postMessage({ type: "confirm-free" });
-    }
-
-    function requestBoardAiText(prompt) {
-      if (boardAi.state !== "ready") return Promise.reject(new Error(boardAiMessages[boardAi.state]));
-      return new Promise((resolve, reject) => {
-        const id = ++boardAiRequestId;
-        const timer = setTimeout(() => {
-          boardAiPending.delete(id);
-          reject(new Error("白板 AI 响应超时，请稍后重试。"));
-        }, 120000);
-        boardAiPending.set(id, { resolve, reject, timer });
-        boardAi.port.postMessage({ type: "generate", id, prompt });
-      });
-    }
-
     function formatFetchError(err, engineName) {
       const msg = (err && err.message) ? err.message : String(err || "网络请求失败");
       if (/failed to fetch|networkerror|load failed/i.test(msg)) {
@@ -4947,8 +5002,8 @@
     }
 
     async function callAiText(prompt) {
-      if (usingBoardAi()) return requestBoardAiText(prompt);
-      if (aiEngine === "deepseek") {
+      const activeEngine = getEffectiveTextEngine();
+      if (activeEngine === "deepseek") {
         if (!dsApiKey) throw new Error("请先在左侧输入 DeepSeek / 通用 API Key");
         if (!dsApiUrl || !dsApiUrl.startsWith("http")) throw new Error("请填写有效的接口地址 (Endpoint URL)");
         try {
@@ -4974,7 +5029,7 @@
         } catch (e) {
           throw formatFetchError(e, "deepseek");
         }
-      } else if (aiEngine === "google") {
+      } else if (activeEngine === "google") {
         if (!googleApiKey) throw new Error("请先在左侧输入免费的 Google Gemini API Key");
 
         const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
@@ -5017,6 +5072,146 @@
           throw formatFetchError(e, "cloudflare");
         }
       }
+    }
+
+    async function callAiVisionWithSingleEngine(engine, prompt, dataUrl) {
+      const base64Data = (dataUrl.split(",")[1] || "").trim();
+
+      if (engine === "google") {
+        if (!hasGoogleKey()) throw new Error("未配置 Google Key");
+        const models = ["gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash"];
+        let lastErr = null;
+        for (const model of models) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(googleApiKey)}`;
+            const resp = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: prompt },
+                    { inlineData: { mimeType: "image/png", data: base64Data } }
+                  ]
+                }]
+              })
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error?.message || `HTTP ${resp.status}`);
+            const text = (data.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+            if (text) return text;
+          } catch (e) {
+            lastErr = e;
+            if (/failed to fetch|networkerror|load failed/i.test(e?.message || "")) break;
+          }
+        }
+        throw formatFetchError(lastErr || new Error("Google 视觉识别失败"), "google");
+      }
+
+      if (engine === "deepseek") {
+        if (!hasDeepSeekKey()) throw new Error("未配置 DeepSeek/通用 API Key");
+        const urlLower = (dsApiUrl || "").toLowerCase();
+        const candidateModels = [];
+        const addModel = (m) => { if (m && !candidateModels.includes(m)) candidateModels.push(m); };
+
+        if (/vl|vision|4o|4v|gemini|claude|llava|pixtral|internvl/i.test(dsModel || "")) {
+          addModel(dsModel);
+        }
+        if (urlLower.includes("siliconflow")) {
+          addModel("Qwen/Qwen2.5-VL-72B-Instruct");
+          addModel("Pro/Qwen/Qwen2.5-VL-7B-Instruct");
+          addModel("deepseek-ai/deepseek-vl2");
+        } else if (urlLower.includes("bigmodel.cn")) {
+          addModel("glm-4v-flash");
+        } else if (urlLower.includes("dashscope")) {
+          addModel("qwen-vl-plus");
+          addModel("qwen-vl-max");
+        }
+        addModel(dsModel || "gpt-4o-mini");
+
+        let lastErr = null;
+        for (const modelName of candidateModels) {
+          try {
+            const resp = await fetch(dsApiUrl, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${dsApiKey}`
+              },
+              body: JSON.stringify({
+                model: modelName,
+                messages: [{
+                  role: "user",
+                  content: [
+                    { type: "text", text: prompt },
+                    { type: "image_url", image_url: { url: dataUrl } }
+                  ]
+                }],
+                temperature: 0.2
+              })
+            });
+            const data = await resp.json();
+            if (!resp.ok) {
+              const errMsg = data.error?.message || data.message || `HTTP ${resp.status}`;
+              if (urlLower.includes("api.deepseek.com") && /image_url|unknown variant|multimodal/i.test(errMsg)) {
+                throw new Error("DeepSeek 官方接口暂不支持图片输入，请在「DeepSeek/通用」下拉框改选硅基流动、智谱 GLM 或通义千问（均免费支持手写识别）");
+              }
+              throw new Error(errMsg);
+            }
+            const text = (data.choices?.[0]?.message?.content || "").trim();
+            if (text) return text;
+          } catch (e) {
+            lastErr = e;
+            if (/failed to fetch|networkerror|load failed|暂不支持图片输入/i.test(e?.message || "")) break;
+          }
+        }
+        throw formatFetchError(lastErr || new Error("视觉模型识别失败"), "deepseek");
+      }
+
+      if (engine === "cloudflare") {
+        if (!hasCloudflareUrl()) throw new Error("未配置 Cloudflare Worker 地址");
+        try {
+          const resp = await fetch(cfWorkerUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "vision", prompt, image: dataUrl })
+          });
+          const data = await resp.json();
+          if (!resp.ok || data.error) throw new Error(data.error || `HTTP ${resp.status}`);
+          const text = (data.text || "").trim();
+          if (!text) throw new Error("Cloudflare 视觉模型未返回识别结果");
+          return text;
+        } catch (e) {
+          throw formatFetchError(e, "cloudflare");
+        }
+      }
+
+      throw new Error("请先配置任意一个 AI 引擎");
+    }
+
+    async function callAiVision(prompt, dataUrl) {
+      const primary = getEffectiveTextEngine();
+      const order = [primary, "google", "deepseek", "cloudflare"].filter((v, i, arr) => {
+        if (arr.indexOf(v) !== i) return false;
+        if (v === "google") return hasGoogleKey();
+        if (v === "deepseek") return hasDeepSeekKey();
+        if (v === "cloudflare") return hasCloudflareUrl();
+        return false;
+      });
+
+      if (!order.length) {
+        throw new Error("请先在左侧「AI 引擎设置」中配置任意一个 API Key 或接口地址");
+      }
+
+      let lastErr = null;
+      for (const eng of order) {
+        try {
+          return await callAiVisionWithSingleEngine(eng, prompt, dataUrl);
+        } catch (e) {
+          lastErr = e;
+        }
+      }
+      throw lastErr || new Error("AI 手写识别失败");
     }
 
     function extractJsonObject(rawText) {
@@ -5174,25 +5369,94 @@
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgCode);
     }
 
-    // 三级免费生图总入口：内存缓存 → AI 引擎（Google/Cloudflare）→ 内置 0 费用绘本 SVG 兜底（永不失败）
+    // 全引擎免费/多模态生图总入口：支持 Google、硅基流动 Kolors、智谱 CogView-3-Flash、通义千问、Cloudflare Flux 及 DeepSeek SVG
+    async function generateOpenAiCompatibleImage(concept, aspect = "1:1") {
+      const urlLower = (dsApiUrl || "").toLowerCase();
+      const promptEn = `Children's picture book warm pastel watercolor illustration of ${concept}, clean simple background, no text, cute storybook style`;
+
+      // 1. 硅基流动 SiliconFlow（支持免费 Kwai-Kolors/Kolors 文生图）
+      if (urlLower.includes("siliconflow")) {
+        const imgEndpoint = dsApiUrl.replace(/\/chat\/completions\/?$/i, "/images/generations");
+        const resp = await fetch(imgEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${dsApiKey}`
+          },
+          body: JSON.stringify({
+            model: "Kwai-Kolors/Kolors",
+            prompt: promptEn,
+            image_size: aspect === "16:9" ? "1024x576" : "1024x1024",
+            batch_size: 1,
+            num_inference_steps: 20
+          })
+        });
+        const data = await resp.json();
+        const imgUrl = data.images?.[0]?.url || data.data?.[0]?.url;
+        if (resp.ok && imgUrl) return imgUrl;
+      }
+
+      // 2. 智谱清言 Zhipu GLM（支持免费 cogview-3-flash 文生图）
+      if (urlLower.includes("bigmodel.cn")) {
+        const imgEndpoint = dsApiUrl.replace(/\/chat\/completions\/?$/i, "/images/generations");
+        const resp = await fetch(imgEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${dsApiKey}`
+          },
+          body: JSON.stringify({
+            model: "cogview-3-flash",
+            prompt: promptEn,
+            size: aspect === "16:9" ? "1344x768" : "1024x1024"
+          })
+        });
+        const data = await resp.json();
+        const imgUrl = data.data?.[0]?.url;
+        if (resp.ok && imgUrl) return imgUrl;
+      }
+
+      // 3. 通义千问 DashScope（尝试 OpenAI 兼容图像生成接口，失败自动回退 SVG）
+      if (urlLower.includes("dashscope")) {
+        const imgEndpoint = dsApiUrl.replace(/\/chat\/completions\/?$/i, "/images/generations");
+        const resp = await fetch(imgEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${dsApiKey}`
+          },
+          body: JSON.stringify({
+            model: "wanx2.1-t2i-turbo",
+            prompt: promptEn,
+            size: aspect === "16:9" ? "1280*720" : "1024*1024"
+          })
+        });
+        const data = await resp.json();
+        const imgUrl = data.data?.[0]?.url || data.output?.results?.[0]?.url;
+        if (resp.ok && imgUrl) return imgUrl;
+      }
+
+      // 4. DeepSeek 官方或其他纯文本模型：生成儿童绘本风 SVG 矢量插画
+      return await generateCuteSvgIllustration(concept, aspect);
+    }
+
     async function generateAiIllustration(concept, aspect = "1:1", forceFresh = false) {
+      if (!isGlobalImageGenEnabled) return "";
       const cacheKey = `${aspect}::${concept}`;
       if (!forceFresh && illustrationMemoryCache[cacheKey]) {
         return illustrationMemoryCache[cacheKey];
       }
 
-      // 未配置 AI 引擎时，直接使用内置 0 费用绘本 SVG 兜底，保证任何环境都能出图
       if (!isAiConfigured()) {
         const fallbackUrl = buildBuiltinPictureBookSvg(concept, aspect);
         illustrationMemoryCache[cacheKey] = fallbackUrl;
         return fallbackUrl;
       }
 
+      const activeEngine = getEffectiveTextEngine();
       try {
         let resultUrl = "";
-        if (usingBoardAi() || aiEngine === "deepseek") {
-          resultUrl = await generateCuteSvgIllustration(concept, aspect);
-        } else if (aiEngine === "google") {
+        if (activeEngine === "google") {
           if (googleImgMode === "native") {
             try {
               const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(googleApiKey)}`;
@@ -5209,13 +5473,19 @@
                 resultUrl = `data:${part.inlineData.mimeType || "image/png"};base64,${part.inlineData.data}`;
               }
             } catch (e) {
-              // 限额或异常时自动降级为 AI 绘本 SVG
+              // 限额或异常时自动降级为 Google AI 绘本 SVG
             }
           }
           if (!resultUrl) {
             resultUrl = await generateCuteSvgIllustration(concept, aspect);
           }
-        } else {
+        } else if (activeEngine === "deepseek") {
+          try {
+            resultUrl = await generateOpenAiCompatibleImage(concept, aspect);
+          } catch (e) {
+            resultUrl = await generateCuteSvgIllustration(concept, aspect);
+          }
+        } else if (activeEngine === "cloudflare") {
           const resp = await fetch(cfWorkerUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -5238,7 +5508,6 @@
         console.warn("AI 生图已自动切换至内置免费绘本 SVG 兜底:", e);
       }
 
-      // 终极兜底：任何网络波动、Key 限额或超时，都无缝生成内置绘本插画，绝不让课堂开天窗
       const safeFallback = buildBuiltinPictureBookSvg(concept, aspect);
       illustrationMemoryCache[cacheKey] = safeFallback;
       return safeFallback;
@@ -5268,7 +5537,7 @@
       }
 
       if (!isAiConfigured()) {
-        showToast(usingBoardAi() ? boardAiMessages[boardAi.state] : "请先在左上角配置免费的 Google Key 或 Cloudflare 接口", "warn");
+        showToast("请先在左上角配置免费的 Google Key 或 Cloudflare 接口", "warn");
         if (isSidebarCollapsed) toggleSidebar();
         return;
       }
@@ -5331,17 +5600,23 @@
           renderPresetButtons();
           renderFlashcard();
           if (isEditorOpen) renderEditorInputs();
-          showToast("词组生成成功，正在并发绘制 5 张绘本插画…", "success");
 
-          // 并发绘制 5 张插画，画完一张更新一张
-          await Promise.allSettled(
-            currentCard.words.map(async (w, idx) => {
-              const imgUrl = await generateAiIllustration(`${w.hanzi} (${w.en})`, "1:1");
-              currentCard.words[idx].img = imgUrl;
-              renderFlashcard();
-            })
-          );
-          showToast(`「${toDisplayText(targetChar)}」字卡及配图已全部完成！`, "success");
+          if (!isGlobalImageGenEnabled) {
+            showToast(`「${toDisplayText(targetChar)}」字卡已生成（生图已关，仅保留图标与文字）`, "success");
+          } else {
+            showToast("词组生成成功，正在并发绘制 5 张场景插画…", "success");
+            // 并发绘制 5 张插画，画完一张更新一张
+            await Promise.allSettled(
+              currentCard.words.map(async (w, idx) => {
+                const imgUrl = await generateAiIllustration(`${w.hanzi} (${w.en})`, "1:1");
+                if (imgUrl) {
+                  currentCard.words[idx].img = imgUrl;
+                  renderFlashcard();
+                }
+              })
+            );
+            showToast(`「${toDisplayText(targetChar)}」字卡及配图已全部完成！`, "success");
+          }
         } else {
           // 部首模式生成（按当前简/繁模式严格校验部首一致性）
           const targetRadQuery = isTraditional ? rawVal : simpInput;
@@ -5406,16 +5681,22 @@ ${scriptConstraint}
           renderPresetButtons();
           renderFlashcard();
           if (isEditorOpen) renderEditorInputs();
-          showToast("部首字卡生成成功，正在绘制 5 张配图…", "success");
 
-          await Promise.allSettled(
-            currentRadicalCard.chars.map(async (c, idx) => {
-              const imgUrl = await generateAiIllustration(`${c.hanzi} (${c.en})`, "1:1");
-              currentRadicalCard.chars[idx].img = imgUrl;
-              renderFlashcard();
-            })
-          );
-          showToast(`「${currentRadicalCard.radical}」部首字卡全部完成！`, "success");
+          if (!isGlobalImageGenEnabled) {
+            showToast(`「${toDisplayRadical(currentRadicalCard.radical)}」部首字卡已生成（生图已关，仅保留图标与文字）`, "success");
+          } else {
+            showToast("部首字卡生成成功，正在绘制 5 张配图…", "success");
+            await Promise.allSettled(
+              currentRadicalCard.chars.map(async (c, idx) => {
+                const imgUrl = await generateAiIllustration(`${c.hanzi} (${c.en})`, "1:1");
+                if (imgUrl) {
+                  currentRadicalCard.chars[idx].img = imgUrl;
+                  renderFlashcard();
+                }
+              })
+            );
+            showToast(`「${toDisplayRadical(currentRadicalCard.radical)}」部首字卡全部完成！`, "success");
+          }
         }
       } catch (err) {
         showToast(`生成失败：${err.message}`, "error");
@@ -5427,6 +5708,10 @@ ${scriptConstraint}
     }
 
     async function redrawSingleImage(idx) {
+      if (!isGlobalImageGenEnabled) {
+        showToast("当前生图已关闭，请先点击顶部「生图：关」开启", "warn");
+        return;
+      }
       const usingBuiltin = !isAiConfigured();
       try {
         if (cardMode === "char") {
@@ -5448,6 +5733,10 @@ ${scriptConstraint}
     }
 
     async function redrawAllImages() {
+      if (!isGlobalImageGenEnabled) {
+        showToast("当前生图已关闭，请先点击顶部「生图：关」开启", "warn");
+        return;
+      }
       const usingBuiltin = !isAiConfigured();
       showToast(usingBuiltin ? "未配置 AI Key，已自动使用内置免费绘本插画引擎生成 5 张配图…" : "正在并发重绘全部 5 张卡片插画…", "info");
       if (cardMode === "char") {
@@ -5475,10 +5764,12 @@ ${scriptConstraint}
       const w = currentCard.words[index];
       if (!w) return;
       activeModalWordIndex = index;
-      isModalSentenceEditing = false;
       document.getElementById("sentence-modal").classList.add("open");
       applyHideSentenceUI();
       renderSentenceModalContent(index);
+      updateBlackboardLangBadge();
+      renderBlackboardStage();
+      renderBbPinnedList();
       if (w._pendingWordTranslate && isAiConfigured()) {
         autoTranslateEditedWord(index, w.hanzi, true);
       }
@@ -5491,7 +5782,6 @@ ${scriptConstraint}
 
     function closeSentenceModal() {
       activeModalWordIndex = null;
-      isModalSentenceEditing = false;
       sentenceImgRequestToken++;
       document.getElementById("sentence-modal").classList.remove("open");
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -5551,64 +5841,21 @@ ${scriptConstraint}
       const modalWordEnText = w._customEn ? (w.en || (w._pendingWordTranslate ? "翻译中…" : "")) : getLocalizedText(w.en || "", w.hanzi);
       document.getElementById("modal-word-en").textContent = modalWordEnText ? `(${modalWordEnText})` : "";
 
-      const sentenceDisplay = document.getElementById("modal-sentence-hanzi");
-      const sentenceInput = document.getElementById("modal-sentence-input");
-      sentenceDisplay.innerHTML = highlightTargetWord(w.sentence, w.hanzi);
-      sentenceInput.value = w.sentence || "";
-      sentenceDisplay.classList.toggle("hidden", isModalSentenceEditing);
-      sentenceInput.classList.toggle("hidden", !isModalSentenceEditing);
-      document.getElementById("modal-edit-sentence-label").textContent = isModalSentenceEditing ? "完成编辑" : "编辑例句";
-      updateModalSentenceAnnotations(w);
-    }
-
-    function updateModalSentenceAnnotations(w) {
-      if (!w) return;
       document.getElementById("modal-sentence-pinyin").textContent = w.sentencePinyin || "";
+      document.getElementById("modal-sentence-hanzi").innerHTML = highlightTargetWord(w.sentence, w.hanzi);
       const sentEnEl = document.getElementById("modal-sentence-en");
-      const liveStatus = document.getElementById("modal-sentence-live-status");
       if (w.sentenceEn) {
         sentEnEl.textContent = w.sentenceEn;
         sentEnEl.className = "text-[22px] text-[#635D56] leading-relaxed pt-0.5";
-        liveStatus.textContent = `拼音即时生成 · ${getTargetLangCnName()}翻译已更新`;
-        liveStatus.dataset.state = "ready";
       } else if (w._pendingSentenceTranslate && isAiConfigured()) {
         sentEnEl.textContent = `✨ 正在自动翻译为${getTargetLangCnName()}…`;
         sentEnEl.className = "text-[18px] text-amber-700/80 italic leading-relaxed pt-0.5";
-        liveStatus.textContent = "拼音已即时更新，翻译完成后会自动显示";
-        liveStatus.dataset.state = "busy";
       } else {
         sentEnEl.textContent = "";
-        sentEnEl.className = "text-[22px] text-[#635D56] leading-relaxed pt-0.5";
-        if (w._sentenceTranslateError) {
-          liveStatus.textContent = `翻译失败：${w._sentenceTranslateError}`;
-          liveStatus.dataset.state = "error";
-        } else if ((w.sentence || "").trim() && !isAiConfigured()) {
-          liveStatus.textContent = `拼音即时生成 · 在 AI 设置中配置模型后，可自动翻译为${getTargetLangCnName()}`;
-          liveStatus.dataset.state = "idle";
-        } else {
-          liveStatus.textContent = "输入中文例句，拼音即时生成，翻译自动更新";
-          liveStatus.dataset.state = "idle";
-        }
       }
     }
 
-    function handleModalSentenceInput(input) {
-      if (activeModalWordIndex === null || !input) return;
-      updateWordField(activeModalWordIndex, "sentence", input.value);
-    }
-
-    function toggleModalSentenceEdit() {
-      if (activeModalWordIndex === null) return;
-      isModalSentenceEditing = !isModalSentenceEditing;
-      renderSentenceModalContent(activeModalWordIndex);
-      if (isModalSentenceEditing) {
-        const input = document.getElementById("modal-sentence-input");
-        input.focus();
-        input.setSelectionRange(input.value.length, input.value.length);
-      }
-    }
-
-    function setSentenceImageStage(state, imgUrl = "") {
+    function setSentenceImageStage(state, imgUrl = "", emptyReason = "no_ai") {
       const imgEl = document.getElementById("modal-sentence-img");
       const loadEl = document.getElementById("modal-sentence-img-loading");
       const emptyEl = document.getElementById("modal-sentence-img-empty");
@@ -5631,6 +5878,23 @@ ${scriptConstraint}
         loadEl.classList.remove("hidden");
         loadEl.classList.add("flex");
       } else {
+        const iconEl = document.getElementById("modal-sentence-img-empty-icon");
+        const textEl = document.getElementById("modal-sentence-img-empty-text");
+        const btnEnable = document.getElementById("btn-modal-enable-img");
+        const btnConfig = document.getElementById("btn-modal-config-ai");
+
+        if (emptyReason === "disabled") {
+          if (iconEl) iconEl.textContent = "🚫";
+          if (textEl) textEl.textContent = "自动生图已关闭（仅展示例句文字，也可手动上传本地图）";
+          if (btnEnable) btnEnable.classList.remove("hidden");
+          if (btnConfig) btnConfig.classList.add("hidden");
+        } else {
+          if (iconEl) iconEl.textContent = "🖼️";
+          if (textEl) textEl.textContent = "配置免费 AI 后，可根据当前例句自动生成 16:9 场景配图";
+          if (btnEnable) btnEnable.classList.add("hidden");
+          if (btnConfig) btnConfig.classList.remove("hidden");
+        }
+
         emptyEl.classList.remove("hidden");
         emptyEl.classList.add("flex");
       }
@@ -5641,6 +5905,11 @@ ${scriptConstraint}
       if (!w) return;
       if (!forceRegen && w.sentenceImg) {
         setSentenceImageStage("image", w.sentenceImg);
+        return;
+      }
+
+      if (!isGlobalImageGenEnabled) {
+        setSentenceImageStage("empty", "", "disabled");
         return;
       }
 
@@ -5658,8 +5927,12 @@ ${scriptConstraint}
       try {
         const url = await generateAiIllustration(sceneDesc, "16:9", forceRegen);
         if (token !== sentenceImgRequestToken || activeModalWordIndex !== index) return;
-        w.sentenceImg = url;
-        setSentenceImageStage("image", url);
+        if (url) {
+          w.sentenceImg = url;
+          setSentenceImageStage("image", url);
+        } else {
+          setSentenceImageStage("empty", "", "disabled");
+        }
       } catch (e) {
         if (token === sentenceImgRequestToken && activeModalWordIndex === index) {
           const fallbackScene = buildBuiltinPictureBookSvg(sceneDesc, "16:9", w.img);
@@ -5671,6 +5944,10 @@ ${scriptConstraint}
 
     function redrawCurrentSentenceImage() {
       if (activeModalWordIndex === null) return;
+      if (!isGlobalImageGenEnabled) {
+        showToast("当前生图已关闭，请先点击顶部「生图：关」开启", "warn");
+        return;
+      }
       ensureSentenceImage(activeModalWordIndex, true);
     }
 
@@ -5691,7 +5968,7 @@ ${scriptConstraint}
       closeSentenceModal();
       if (isSidebarCollapsed) toggleSidebar();
       setTimeout(() => {
-        const inp = usingBoardAi() ? document.getElementById("board-ai-status") : aiEngine === "google"
+        const inp = aiEngine === "google"
           ? document.getElementById("input-google-key")
           : aiEngine === "deepseek"
             ? document.getElementById("input-ds-key")
@@ -5713,7 +5990,7 @@ ${scriptConstraint}
     async function regenerateModalSentence() {
       if (activeModalWordIndex === null) return;
       if (!isAiConfigured()) {
-        showToast(usingBoardAi() ? boardAiMessages[boardAi.state] : "请先配置免费的 Google Key 或 Cloudflare 接口", "warn");
+        showToast("请先配置免费的 Google Key 或 Cloudflare 接口", "warn");
         return;
       }
       const idx = activeModalWordIndex;
@@ -5750,6 +6027,676 @@ ${scriptConstraint}
       } finally {
         btn.disabled = false;
         label.textContent = "AI 换一句";
+      }
+    }
+
+        // =========================================================================
+    // 11.5 老师课堂板书引擎（大空间多行打字 + 实时拼音 + 实时多语翻译 + 对比板书墙）
+    // =========================================================================
+    const BB_EXTRA_COMMON_DICT = {
+      "日落": { en: "sunset", es: "puesta de sol", fr: "coucher de soleil", de: "Sonnenuntergang", it: "tramonto", ru: "закат", ja: "日の入り", ko: "일몰", vi: "hoàng hôn", th: "พระอาทิตย์ตก" },
+      "太阳": { en: "sun", es: "sol", fr: "soleil", de: "Sonne", it: "sole", ru: "солнце", ja: "太陽", ko: "태양", vi: "mặt trời", th: "ดวงอาทิตย์" },
+      "月亮": { en: "moon", es: "luna", fr: "lune", de: "Mond", it: "luna", ru: "луна", ja: "月", ko: "달", vi: "mặt trăng", th: "ดวงจันทร์" },
+      "星星": { en: "star", es: "estrella", fr: "étoile", de: "Stern", it: "stella", ru: "звезда", ja: "星", ko: "별", vi: "ngôi sao", th: "ดาว" },
+      "天空": { en: "sky", es: "cielo", fr: "ciel", de: "Himmel", it: "cielo", ru: "небо", ja: "空", ko: "하늘", vi: "bầu trời", th: "ท้องฟ้า" },
+      "白云": { en: "white cloud", es: "nube blanca", fr: "nuage blanc", de: "weiße Wolke", it: "nuvola bianca", ru: "белое облако", ja: "白い雲", ko: "흰 구름", vi: "mây trắng", th: "เมฆขาว" },
+      "下雨": { en: "rain", es: "llover", fr: "pleuvoir", de: "regnen", it: "piovere", ru: "идёт дождь", ja: "雨が降る", ko: "비가 오다", vi: "trời mưa", th: "ฝนตก" },
+      "下雪": { en: "snow", es: "nevar", fr: "neiger", de: "schneien", it: "nevicare", ru: "идёт снег", ja: "雪が降る", ko: "눈이 오다", vi: "tuyết rơi", th: "หิมะตก" },
+      "今天": { en: "today", es: "hoy", fr: "aujourd'hui", de: "heute", it: "oggi", ru: "сегодня", ja: "今日", ko: "오늘", vi: "hôm nay", th: "วันนี้" },
+      "明天": { en: "tomorrow", es: "mañana", fr: "demain", de: "morgen", it: "domani", ru: "завтра", ja: "明日", ko: "내일", vi: "ngày mai", th: "พรุ่งนี้" },
+      "昨天": { en: "yesterday", es: "ayer", fr: "hier", de: "gestern", it: "ieri", ru: "вчера", ja: "昨日", ko: "어제", vi: "hôm qua", th: "เมื่อวาน" },
+      "早上": { en: "morning", es: "mañana", fr: "matin", de: "Morgen", it: "mattina", ru: "утро", ja: "朝", ko: "아침", vi: "buổi sáng", th: "ตอนเช้า" },
+      "晚上": { en: "evening / night", es: "noche", fr: "soir", de: "Abend", it: "sera", ru: "вечер", ja: "夜", ko: "저녁", vi: "buổi tối", th: "ตอนเย็น" },
+      "你好": { en: "hello", es: "hola", fr: "bonjour", de: "hallo", it: "ciao", ru: "привет", ja: "こんにちは", ko: "안녕하세요", vi: "xin chào", th: "สวัสดี" },
+      "谢谢": { en: "thank you", es: "gracias", fr: "merci", de: "danke", it: "grazie", ru: "спасибо", ja: "ありがとう", ko: "감사합니다", vi: "cảm ơn", th: "ขอบคุณ" },
+      "再见": { en: "goodbye", es: "adiós", fr: "au revoir", de: "auf Wiedersehen", it: "arrivederci", ru: "до свидания", ja: "さようなら", ko: "안녕히 가세요", vi: "tạm biệt", th: "ลาก่อน" },
+      "老师": { en: "teacher", es: "profesor / maestra", fr: "professeur", de: "Lehrer", it: "insegnante", ru: "учитель", ja: "先生", ko: "선생님", vi: "giáo viên", th: "คุณครู" },
+      "学生": { en: "student", es: "estudiante", fr: "étudiant", de: "Schüler", it: "studente", ru: "ученик", ja: "学生", ko: "학생", vi: "học sinh", th: "นักเรียน" },
+      "朋友": { en: "friend", es: "amigo", fr: "ami", de: "Freund", it: "amico", ru: "друг", ja: "友達", ko: "친구", vi: "bạn bè", th: "เพื่อน" },
+      "学校": { en: "school", es: "escuela", fr: "école", de: "Schule", it: "scuola", ru: "школа", ja: "学校", ko: "학교", vi: "trường học", th: "โรงเรียน" },
+      "中国": { en: "China", es: "China", fr: "Chine", de: "China", it: "Cina", ru: "Китай", ja: "中国", ko: "중국", vi: "Trung Quốc", th: "ประเทศจีน" },
+      "汉语": { en: "Chinese language", es: "idioma chino", fr: "langue chinoise", de: "Chinesisch", it: "lingua cinese", ru: "китайский язык", ja: "中国語", ko: "중국어", vi: "tiếng Trung", th: "ภาษาจีน" },
+      "汉字": { en: "Chinese character", es: "carácter chino", fr: "caractère chinois", de: "chinesisches Schriftzeichen", it: "carattere cinese", ru: "китайский иероглиф", ja: "漢字", ko: "한자", vi: "chữ Hán", th: "ตัวอักษรจีน" },
+      "学习": { en: "study / learn", es: "estudiar / aprender", fr: "étudier / apprendre", de: "lernen", it: "studiare / imparare", ru: "учиться", ja: "勉強する", ko: "공부하다", vi: "học tập", th: "เรียน" },
+      "写字": { en: "write characters", es: "escribir caracteres", fr: "écrire des caractères", de: "Schriftzeichen schreiben", it: "scrivere caratteri", ru: "писать иероглифы", ja: "字を書く", ko: "글씨를 쓰다", vi: "viết chữ", th: "เขียนตัวอักษร" },
+      "看书": { en: "read a book", es: "leer un libro", fr: "lire un livre", de: "ein Buch lesen", it: "leggere un libro", ru: "читать книгу", ja: "本を読む", ko: "책을 읽다", vi: "đọc sách", th: "อ่านหนังสือ" },
+      "吃饭": { en: "eat a meal", es: "comer", fr: "manger", de: "essen", it: "mangiare", ru: "есть / кушать", ja: "ご飯を食べる", ko: "밥을 먹다", vi: "ăn cơm", th: "กินข้าว" },
+      "喝水": { en: "drink water", es: "beber agua", fr: "boire de l'eau", de: "Wasser trinken", it: "bere acqua", ru: "пить воду", ja: "水を飲む", ko: "물을 마시다", vi: "uống nước", th: "ดื่มน้ำ" },
+      "开心": { en: "happy", es: "feliz / contento", fr: "heureux / content", de: "glücklich", it: "felice", ru: "радостный", ja: "嬉しい", ko: "기쁘다", vi: "vui vẻ", th: "ดีใจ" },
+      "漂亮": { en: "beautiful / pretty", es: "bonito / hermoso", fr: "joli / beau", de: "schön", it: "bello", ru: "красивый", ja: "きれい", ko: "예쁘다", vi: "đẹp", th: "สวย" },
+      "好吃": { en: "delicious", es: "delicioso", fr: "délicieux", de: "lecker", it: "delizioso", ru: "вкусный", ja: "美味しい", ko: "맛있다", vi: "ngon", th: "อร่อย" },
+      "喜欢": { en: "like", es: "gustar", fr: "aimer", de: "mögen", it: "piacere", ru: "нравиться", ja: "好き", ko: "좋아하다", vi: "thích", th: "ชอบ" },
+      "海边": { en: "seaside / beach", es: "orilla del mar / playa", fr: "bord de la mer", de: "Meeresufer / Strand", it: "riva al mare", ru: "берег моря", ja: "海辺", ko: "바닷가", vi: "bờ biển", th: "ชายทะเล" },
+      "看日出": { en: "watch the sunrise", es: "ver el amanecer", fr: "regarder le lever du soleil", de: "den Sonnenaufgang sehen", it: "guardare l'alba", ru: "смотреть рассвет", ja: "日の出を見る", ko: "일출을 보다", vi: "ngắm bình minh", th: "ดูพระอาทิตย์ขึ้น" }
+    };
+
+    let bbCurrentText = "";
+    let bbCurrentLinesData = []; // [{ hanzi, pinyin, translation }]
+    let bbManualTranslationOverride = "";
+    let bbIsManualTrEdited = false;
+    let bbPinnedLines = [];
+    let bbTranslateTimer = null;
+    let bbTranslateReqToken = 0;
+    const bbTranslationCache = {};
+
+    let isModalFullscreen = false;
+    let isBbFocusMode = false;
+    let isBbHandwritingOpen = false;
+    let bbPenColor = "#1F1F1F";
+    let bbPenWidth = 5;
+    let bbHwStrokes = [];
+    let bbHwCurrentStroke = null;
+    let bbHwInitialized = false;
+
+    function toggleSentenceModalFullscreen() {
+      isModalFullscreen = !isModalFullscreen;
+      const backdrop = document.getElementById("sentence-modal");
+      const dialog = document.getElementById("sentence-modal-dialog");
+      const icon = document.getElementById("modal-fs-icon");
+      const label = document.getElementById("modal-fs-label");
+      if (!backdrop || !dialog) return;
+
+      if (isModalFullscreen) {
+        backdrop.className = "modal-backdrop open !p-0";
+        dialog.className = "modal-animate bg-white border-0 rounded-none shadow-2xl w-screen h-screen max-w-none max-h-none flex flex-col overflow-hidden transition-all duration-200";
+        if (icon) icon.textContent = "🗗";
+        if (label) label.textContent = "还原窗口";
+      } else {
+        backdrop.className = "modal-backdrop open !p-1.5 sm:!p-3";
+        dialog.className = "modal-animate bg-white border border-[#E5DEC9] rounded-3xl shadow-2xl w-[min(1480px,98vw)] h-[96vh] max-h-[96vh] flex flex-col overflow-hidden transition-all duration-200";
+        if (icon) icon.textContent = "⛶";
+        if (label) label.textContent = "全屏窗口";
+      }
+      if (isBbHandwritingOpen) {
+        setTimeout(redrawBbHandwriting, 40);
+      }
+    }
+
+    function lookupBlackboardOfflineTranslation(zhText) {
+      const clean = (zhText || "").trim();
+      if (!clean) return "";
+      const simp = toSimplifiedText(clean);
+      const lang = targetLang || "en";
+
+      // 1. 查主词库（单字卡、部首卡、多国语言词典）
+      const mainRes = lookupOfflineTranslation(clean) || lookupOfflineSentenceTranslation(clean);
+      if (mainRes) return mainRes;
+
+      // 2. 查板书高频词补充库
+      const extraEntry = BB_EXTRA_COMMON_DICT[clean] || BB_EXTRA_COMMON_DICT[simp];
+      if (extraEntry) {
+        return extraEntry[lang] || extraEntry.en || "";
+      }
+
+      // 3. 单字查单字卡主字释义
+      if (Array.from(simp).length === 1 && PRESET_CHAR_CARDS[simp]) {
+        const card = PRESET_CHAR_CARDS[simp];
+        if (lang === "en") return (card.noteEn || "").replace(/^.*?:\s*/, "");
+      }
+      return "";
+    }
+
+    function focusModalBlackboard() {
+      const inp = document.getElementById("bb-text-input");
+      if (inp) {
+        inp.scrollIntoView({ behavior: "smooth", block: "center" });
+        inp.focus();
+      }
+    }
+
+    function toggleBlackboardFocusMode() {
+      isBbFocusMode = !isBbFocusMode;
+      const topRow = document.getElementById("modal-media-sentence-row");
+      const btn = document.getElementById("btn-bb-focus-toggle");
+      if (topRow) topRow.classList.toggle("hidden", isBbFocusMode);
+      if (btn) {
+        btn.textContent = isBbFocusMode ? "🪟 显示左侧图句" : "◧ 专注板书";
+        btn.className = isBbFocusMode
+          ? "px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-400 text-xs font-bold text-amber-900 transition cursor-pointer"
+          : "px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-xs font-bold text-[#5C554B] transition cursor-pointer";
+      }
+      focusModalBlackboard();
+    }
+
+    function updateBlackboardLangBadge() {
+      const lbl = document.getElementById("bb-target-lang-label");
+      if (lbl) lbl.textContent = getTargetLangCnName();
+    }
+
+    function handleBlackboardManualTrInput(val) {
+      bbManualTranslationOverride = val || "";
+      bbIsManualTrEdited = bbManualTranslationOverride.trim().length > 0;
+      if (bbCurrentLinesData.length === 1) {
+        bbCurrentLinesData[0].translation = bbManualTranslationOverride.trim();
+        const key = `${targetLang}::${bbCurrentLinesData[0].hanzi}`;
+        if (bbManualTranslationOverride.trim()) {
+          bbTranslationCache[key] = bbManualTranslationOverride.trim();
+        }
+      }
+      renderBlackboardStage();
+    }
+
+    function handleBlackboardInput(rawVal) {
+      bbCurrentText = rawVal || "";
+      updateBlackboardLangBadge();
+
+      if (bbTranslateTimer) {
+        clearTimeout(bbTranslateTimer);
+        bbTranslateTimer = null;
+      }
+
+      const rawLines = bbCurrentText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (!rawLines.length) {
+        bbCurrentLinesData = [];
+        bbManualTranslationOverride = "";
+        bbIsManualTrEdited = false;
+        const trInp = document.getElementById("bb-manual-tr-input");
+        if (trInp && document.activeElement !== trInp) trInp.value = "";
+        renderBlackboardStage();
+        return;
+      }
+
+      // 逐行即时生成拼音 + 离线词典翻译
+      const pendingLines = [];
+      bbCurrentLinesData = rawLines.map((lineText, idx) => {
+        const isSent = lineText.length >= 5 || /[，。？！,?!]/.test(lineText);
+        const py = autoChineseToPinyin(lineText, isSent);
+        const cacheKey = `${targetLang}::${lineText}`;
+
+        let tr = "";
+        if (rawLines.length === 1 && bbIsManualTrEdited) {
+          tr = bbManualTranslationOverride.trim();
+        } else if (bbTranslationCache[cacheKey]) {
+          tr = bbTranslationCache[cacheKey];
+        } else {
+          const offlineTr = lookupBlackboardOfflineTranslation(lineText);
+          if (offlineTr) {
+            tr = offlineTr;
+            bbTranslationCache[cacheKey] = offlineTr;
+          } else {
+            tr = isAiConfigured() ? `✨ 正在翻译为${getTargetLangCnName()}…` : "";
+            if (isAiConfigured()) pendingLines.push({ idx, lineText, cacheKey });
+          }
+        }
+        return { hanzi: lineText, pinyin: py, translation: tr };
+      });
+
+      // 同步译文输入框预览
+      const trInp = document.getElementById("bb-manual-tr-input");
+      if (trInp && document.activeElement !== trInp && !bbIsManualTrEdited) {
+        const resolvedTrs = bbCurrentLinesData
+          .map((d) => (d.translation && !d.translation.startsWith("✨") ? d.translation : ""))
+          .filter(Boolean);
+        trInp.value = resolvedTrs.join(" | ");
+      }
+
+      renderBlackboardStage();
+
+      // 若有未命中离线词典的行且已配置 AI，异步批量标注准确拼音与翻译
+      if (pendingLines.length > 0 && isAiConfigured()) {
+        const snapshotText = bbCurrentText;
+        const token = ++bbTranslateReqToken;
+        bbTranslateTimer = setTimeout(async () => {
+          if (bbCurrentText !== snapshotText) return;
+          const langName = getTargetLangCnName();
+          const langPrompt = getTargetLangPromptName();
+          try {
+            const payload = pendingLines.map((p) => p.lineText);
+            const prompt = `你是对外汉语课堂助手。请为以下老师板书的中文条目逐条标注准确带声调拼音（词语按词空格，句子按词连写且句首大写），并翻译为简洁地道的${langName} (${langPrompt})。
+待处理条目 JSON：${JSON.stringify(payload)}
+严格输出纯 JSON（不要 markdown）：
+{"items": [{"pinyin": "带声调拼音", "translation": "${langName}翻译"}]}`;
+            const raw = await callAiText(prompt);
+            if (token !== bbTranslateReqToken || bbCurrentText !== snapshotText) return;
+            const parsed = extractJsonObject(raw);
+            if (Array.isArray(parsed.items)) {
+              parsed.items.forEach((resItem, i) => {
+                const targetPending = pendingLines[i];
+                if (!targetPending || !bbCurrentLinesData[targetPending.idx]) return;
+                if (resItem.pinyin) {
+                  bbCurrentLinesData[targetPending.idx].pinyin = resItem.pinyin.trim();
+                }
+                if (resItem.translation) {
+                  const cleanTr = resItem.translation.trim();
+                  bbCurrentLinesData[targetPending.idx].translation = cleanTr;
+                  bbTranslationCache[targetPending.cacheKey] = cleanTr;
+                } else {
+                  bbCurrentLinesData[targetPending.idx].translation = "";
+                }
+              });
+              const trInputEl = document.getElementById("bb-manual-tr-input");
+              if (trInputEl && document.activeElement !== trInputEl && !bbIsManualTrEdited) {
+                trInputEl.value = bbCurrentLinesData
+                  .map((d) => (d.translation && !d.translation.startsWith("✨") ? d.translation : ""))
+                  .filter(Boolean)
+                  .join(" | ");
+              }
+              renderBlackboardStage();
+            }
+          } catch (e) {
+            if (token === bbTranslateReqToken && bbCurrentText === snapshotText) {
+              pendingLines.forEach((p) => {
+                if (bbCurrentLinesData[p.idx]?.translation?.startsWith("✨")) {
+                  bbCurrentLinesData[p.idx].translation = "";
+                }
+              });
+              renderBlackboardStage();
+            }
+          }
+        }, 420);
+      }
+    }
+
+    function renderBlackboardStage() {
+      const emptyEl = document.getElementById("bb-live-empty-hint");
+      const contentEl = document.getElementById("bb-live-content");
+      if (!emptyEl || !contentEl) return;
+
+      if (!bbCurrentLinesData.length) {
+        emptyEl.classList.remove("hidden");
+        contentEl.classList.add("hidden");
+        contentEl.innerHTML = "";
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      contentEl.classList.remove("hidden");
+      contentEl.innerHTML = "";
+
+      const totalLines = bbCurrentLinesData.length;
+      bbCurrentLinesData.forEach((item, idx) => {
+        const dispHanzi = toDisplayText(item.hanzi);
+        const len = dispHanzi.length;
+        const hzSizeClass = totalLines >= 3
+          ? (len > 14 ? "text-[26px] sm:text-[30px]" : "text-[32px] sm:text-[38px]")
+          : totalLines === 2
+            ? (len > 14 ? "text-[30px] sm:text-[34px]" : "text-[38px] sm:text-[44px]")
+            : (len > 14 ? "text-[34px] sm:text-[40px]" : len > 7 ? "text-[42px] sm:text-[48px]" : "text-[50px] sm:text-[58px]");
+
+        const pySizeClass = totalLines >= 2
+          ? "text-[20px] sm:text-[22px]"
+          : "text-[26px] sm:text-[30px]";
+
+        const row = document.createElement("div");
+        row.onclick = () => speakText(item.hanzi);
+        row.title = "点击慢速朗读这一行板书";
+        row.className = totalLines > 1
+          ? "rounded-2xl bg-[#FFFDF9] hover:bg-amber-50/70 border border-[#EFE6D6] hover:border-amber-300 px-5 py-3 text-center cursor-pointer transition space-y-0.5"
+          : "px-3 py-2 text-center cursor-pointer space-y-1";
+
+        let trHtml = "";
+        if (item.translation) {
+          if (item.translation.startsWith("✨")) {
+            trHtml = `<div class="text-[15px] text-amber-700/80 italic pt-0.5">${escapeHtml(item.translation)}</div>`;
+          } else {
+            trHtml = `<div class="text-[20px] sm:text-[23px] text-[#5C554B] font-medium leading-snug pt-0.5">(${escapeHtml(item.translation)})</div>`;
+          }
+        } else if (!isAiConfigured()) {
+          trHtml = `<div class="text-xs text-[#A39B8F] pt-0.5">可在上方「🌐 译文」栏直接输入${escapeHtml(getTargetLangCnName())}翻译</div>`;
+        }
+
+        row.innerHTML = `
+          <div class="flex items-center justify-center gap-2">
+            <div class="pinyin-node ${pySizeClass} text-[#D97706] font-bold leading-snug tracking-wide">${escapeHtml(item.pinyin || "")}</div>
+            <button
+              type="button"
+              onclick="event.stopPropagation(); syncBlackboardToSentenceAndImage(${idx})"
+              class="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] font-bold transition cursor-pointer"
+              title="将这一行同步到左侧例句卡并重新生成 16:9 场景图"
+            >🎨 配此句图</button>
+          </div>
+          <div class="font-kaiti ${hzSizeClass} font-bold text-[#1F1F1F] leading-[1.28] tracking-[0.04em]">${escapeHtml(dispHanzi)}</div>
+          ${trHtml}
+        `;
+        contentEl.appendChild(row);
+      });
+    }
+
+    function syncBlackboardToSentenceAndImage(lineIdx = null) {
+      if (activeModalWordIndex === null) return;
+      if (!bbCurrentLinesData.length) {
+        showToast("请先在板书输入框中输入句子或词语", "warn");
+        return;
+      }
+
+      const targetIdx = (lineIdx !== null && bbCurrentLinesData[lineIdx]) ? lineIdx : 0;
+      const lineObj = bbCurrentLinesData[targetIdx];
+      if (!lineObj || !lineObj.hanzi) return;
+
+      const w = currentCard.words[activeModalWordIndex];
+      if (!w) return;
+
+      const isSent = lineObj.hanzi.length >= 5 || /[，。？！,?!]/.test(lineObj.hanzi);
+      w.sentence = lineObj.hanzi;
+      w.sentencePinyin = lineObj.pinyin || autoChineseToPinyin(lineObj.hanzi, isSent);
+
+      let resolvedTr = "";
+      if (bbCurrentLinesData.length === 1 && bbIsManualTrEdited) {
+        resolvedTr = bbManualTranslationOverride.trim();
+      } else if (lineObj.translation && !lineObj.translation.startsWith("✨")) {
+        resolvedTr = lineObj.translation;
+      }
+      w.sentenceEn = resolvedTr;
+      w._pendingSentenceTranslate = !resolvedTr && isAiConfigured();
+      w.sentenceImg = "";
+
+      // 若当前处于专注板书隐藏了左侧图句，自动展开左侧以查看新例句与 16:9 场景配图
+      if (isBbFocusMode) {
+        toggleBlackboardFocusMode();
+      }
+
+      renderSentenceModalContent(activeModalWordIndex);
+      if (isEditorOpen) renderEditorInputs();
+
+      if (w._pendingSentenceTranslate) {
+        autoTranslateEditedSentence(activeModalWordIndex, w.sentence, true);
+      }
+
+      if (!isGlobalImageGenEnabled) {
+        showToast(`已将「${toDisplayText(w.sentence)}」同步为教学例句（生图已关，跳过配图）`, "success");
+        setSentenceImageStage("empty", "", "disabled");
+      } else {
+        showToast(`已将「${toDisplayText(w.sentence)}」同步为教学例句并生成 16:9 场景图…`, "info");
+        ensureSentenceImage(activeModalWordIndex, true);
+      }
+    }
+
+    function speakBlackboardCurrent() {
+      const clean = bbCurrentText.trim();
+      if (!clean) {
+        showToast("请先在板书输入框中输入汉字或词语", "info");
+        return;
+      }
+      speakText(clean.replace(/\r?\n+/g, "，"));
+    }
+
+    function pinCurrentBlackboardLine() {
+      if (!bbCurrentLinesData.length) {
+        showToast("请先输入板书内容再留存", "warn");
+        return;
+      }
+      const manualSingleTr = bbCurrentLinesData.length === 1 && bbIsManualTrEdited
+        ? bbManualTranslationOverride.trim()
+        : "";
+
+      bbCurrentLinesData.forEach((item, idx) => {
+        const tr = (idx === 0 && manualSingleTr)
+          ? manualSingleTr
+          : (item.translation && !item.translation.startsWith("✨") ? item.translation : "");
+        bbPinnedLines.push({
+          hanzi: item.hanzi,
+          pinyin: item.pinyin || autoChineseToPinyin(item.hanzi, false),
+          translation: tr
+        });
+      });
+
+      renderBbPinnedList();
+      speakText(bbCurrentLinesData.map((d) => d.hanzi).join("，"));
+
+      // 清空当前输入准备写下一组
+      bbCurrentText = "";
+      bbCurrentLinesData = [];
+      bbManualTranslationOverride = "";
+      bbIsManualTrEdited = false;
+      const inp = document.getElementById("bb-text-input");
+      const trInp = document.getElementById("bb-manual-tr-input");
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
+      if (trInp) trInp.value = "";
+      renderBlackboardStage();
+    }
+
+    function removeBbPinnedLine(idx) {
+      bbPinnedLines.splice(idx, 1);
+      renderBbPinnedList();
+    }
+
+    function renderBbPinnedList() {
+      const listEl = document.getElementById("bb-pinned-list");
+      if (!listEl) return;
+      if (!bbPinnedLines.length) {
+        listEl.classList.add("hidden");
+        listEl.innerHTML = "";
+        return;
+      }
+      listEl.classList.remove("hidden");
+      listEl.innerHTML = `<div class="text-xs font-bold text-[#7A7267] px-1">📌 已留存板书墙（点击任意一条可慢速朗读）：</div>`;
+
+      const grid = document.createElement("div");
+      grid.className = "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5";
+
+      bbPinnedLines.forEach((item, idx) => {
+        const dispHz = toDisplayText(item.hanzi);
+        const card = document.createElement("div");
+        card.onclick = () => speakText(item.hanzi);
+        card.className = "rounded-xl bg-white hover:bg-amber-50/70 border border-[#E5DEC9] hover:border-amber-400 px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer transition shadow-2xs";
+        card.innerHTML = `
+          <div class="min-w-0">
+            <div class="pinyin-node text-sm font-bold text-[#D97706] leading-tight truncate">${escapeHtml(item.pinyin)}</div>
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <span class="font-kaiti text-2xl font-bold text-[#1F1F1F] leading-snug">${escapeHtml(dispHz)}</span>
+              ${item.translation ? `<span class="text-sm text-[#635D56] truncate">(${escapeHtml(item.translation)})</span>` : ""}
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <span class="text-xs text-amber-700">🔊</span>
+            <button
+              type="button"
+              onclick="event.stopPropagation(); removeBbPinnedLine(${idx})"
+              class="w-6 h-6 rounded-lg hover:bg-rose-100 text-[#9A8F80] hover:text-rose-700 text-xs font-bold flex items-center justify-center cursor-pointer"
+              title="删除此条板书"
+            >✕</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      listEl.appendChild(grid);
+    }
+
+    function clearBlackboardAll() {
+      bbCurrentText = "";
+      bbCurrentLinesData = [];
+      bbManualTranslationOverride = "";
+      bbIsManualTrEdited = false;
+      bbPinnedLines = [];
+      const inp = document.getElementById("bb-text-input");
+      const trInp = document.getElementById("bb-manual-tr-input");
+      if (inp) inp.value = "";
+      if (trInp) trInp.value = "";
+      renderBlackboardStage();
+      renderBbPinnedList();
+      clearBbHandwritingCanvas();
+    }
+
+    // ==================== 随堂手写画板（支持鼠标/触控笔写字 + AI 识别） ====================
+    function toggleBlackboardHandwriting() {
+      isBbHandwritingOpen = !isBbHandwritingOpen;
+      const drawer = document.getElementById("bb-handwriting-drawer");
+      const btn = document.getElementById("btn-bb-handwriting-toggle");
+      if (drawer) drawer.classList.toggle("hidden", !isBbHandwritingOpen);
+      if (btn) {
+        btn.className = isBbHandwritingOpen
+          ? "px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-400 text-xs font-bold text-amber-900 transition cursor-pointer"
+          : "px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-xs font-bold text-[#5C554B] transition cursor-pointer";
+      }
+      if (isBbHandwritingOpen) {
+        setTimeout(() => {
+          initBbHandwritingCanvas();
+          redrawBbHandwriting();
+        }, 30);
+      }
+    }
+
+    function setBbPenColor(color, btnEl) {
+      bbPenColor = color;
+      document.querySelectorAll(".bb-color-btn").forEach((b) => {
+        b.classList.remove("ring-2", "ring-offset-1", "ring-amber-500");
+        b.classList.add("opacity-80");
+      });
+      if (btnEl) {
+        btnEl.classList.add("ring-2", "ring-offset-1", "ring-amber-500");
+        btnEl.classList.remove("opacity-80");
+      }
+    }
+
+    function initBbHandwritingCanvas() {
+      const canvas = document.getElementById("bb-hw-canvas");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      if (bbHwInitialized) return;
+      bbHwInitialized = true;
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - r.left) / Math.max(1, r.width),
+          y: (clientY - r.top) / Math.max(1, r.height)
+        };
+      };
+
+      const startDraw = (e) => {
+        e.preventDefault();
+        const ph = document.getElementById("bb-hw-placeholder");
+        if (ph) ph.classList.add("hidden");
+        const pt = getPos(e);
+        bbHwCurrentStroke = { color: bbPenColor, width: bbPenWidth, points: [pt] };
+        bbHwStrokes.push(bbHwCurrentStroke);
+        redrawBbHandwriting();
+      };
+
+      const moveDraw = (e) => {
+        if (!bbHwCurrentStroke) return;
+        e.preventDefault();
+        bbHwCurrentStroke.points.push(getPos(e));
+        redrawBbHandwriting();
+      };
+
+      const endDraw = () => {
+        bbHwCurrentStroke = null;
+      };
+
+      canvas.addEventListener("mousedown", startDraw);
+      canvas.addEventListener("mousemove", moveDraw);
+      window.addEventListener("mouseup", endDraw);
+
+      canvas.addEventListener("touchstart", startDraw, { passive: false });
+      canvas.addEventListener("touchmove", moveDraw, { passive: false });
+      window.addEventListener("touchend", endDraw);
+    }
+
+    function redrawBbHandwriting() {
+      const canvas = document.getElementById("bb-hw-canvas");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      if (rect.width > 0 && (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr))) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // 绘制田字格辅助虚线
+      ctx.save();
+      ctx.strokeStyle = "rgba(217, 119, 6, 0.16)";
+      ctx.lineWidth = Math.max(1, dpr);
+      ctx.setLineDash([6 * dpr, 6 * dpr]);
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      for (let i = 1; i <= 3; i++) {
+        ctx.moveTo((w * i) / 4, 0);
+        ctx.lineTo((w * i) / 4, h);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      const ph = document.getElementById("bb-hw-placeholder");
+      if (ph) ph.classList.toggle("hidden", bbHwStrokes.length > 0);
+
+      bbHwStrokes.forEach((stroke) => {
+        if (!stroke.points.length) return;
+        ctx.save();
+        ctx.strokeStyle = stroke.color;
+        ctx.lineWidth = stroke.width * dpr;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        stroke.points.forEach((pt, idx) => {
+          const px = pt.x * w;
+          const py = pt.y * h;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        if (stroke.points.length === 1) {
+          ctx.arc(stroke.points[0].x * w, stroke.points[0].y * h, (stroke.width * dpr) / 2, 0, Math.PI * 2);
+          ctx.fillStyle = stroke.color;
+          ctx.fill();
+        } else {
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+    }
+
+    function undoBbHandwriting() {
+      bbHwStrokes.pop();
+      redrawBbHandwriting();
+    }
+
+    function clearBbHandwritingCanvas() {
+      bbHwStrokes = [];
+      bbHwCurrentStroke = null;
+      redrawBbHandwriting();
+    }
+
+    async function recognizeBlackboardHandwriting() {
+      if (!bbHwStrokes.length) {
+        showToast("请先在手写画板上写出汉字", "warn");
+        return;
+      }
+      if (!isAiConfigured()) {
+        showToast("⚠️ 请先在左侧「AI 引擎设置」中配置任意一个 API Key 或接口地址", "warn");
+        focusModalBlackboard();
+        return;
+      }
+      const canvas = document.getElementById("bb-hw-canvas");
+      const btn = document.getElementById("btn-bb-recognize-hw");
+      if (!canvas) return;
+
+      const dataUrl = canvas.toDataURL("image/png");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "识别中…";
+      }
+
+      try {
+        const prompt = "请识别这张手写白板图片中的中文汉字或词语，只输出识别出的简体中文文本，不要任何解释、标点或拼音。";
+        const recognized = await callAiVision(prompt, dataUrl);
+        if (!recognized) throw new Error("未能识别出清晰汉字");
+
+        const inp = document.getElementById("bb-text-input");
+        if (inp) inp.value = recognized;
+        handleBlackboardInput(recognized);
+        showToast(`已识别手写板书：「${toDisplayText(recognized)}」`, "success");
+      } catch (e) {
+        showToast(`手写识别失败：${e.message}`, "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "✨ AI 识别手写字";
+        }
       }
     }
 
@@ -5793,7 +6740,7 @@ ${scriptConstraint}
       closeEtymologyModal();
       if (isSidebarCollapsed) toggleSidebar();
       setTimeout(() => {
-        const inp = usingBoardAi() ? document.getElementById("board-ai-status") : aiEngine === "google"
+        const inp = aiEngine === "google"
           ? document.getElementById("input-google-key")
           : aiEngine === "deepseek"
             ? document.getElementById("input-ds-key")
@@ -6185,7 +7132,7 @@ ${scriptConstraint}
     async function regenerateRadicalDialogue() {
       if (activeRadicalHanziIndex === null) return;
       if (!isAiConfigured()) {
-        showToast(usingBoardAi() ? boardAiMessages[boardAi.state] : "请先配置免费的 Google Key 或 Cloudflare 接口", "warn");
+        showToast("请先配置免费的 Google Key 或 Cloudflare 接口", "warn");
         return;
       }
       const item = currentRadicalCard.chars[activeRadicalHanziIndex];
@@ -8381,7 +9328,7 @@ ${scriptConstraint}
         return;
       }
       if (!isAiConfigured()) {
-        showToast(usingBoardAi() ? boardAiMessages[boardAi.state] : "请先在左上角配置免费的 Google Key 或 Cloudflare 接口", "warn");
+        showToast("请先在左上角配置免费的 Google Key 或 Cloudflare 接口", "warn");
         if (isSidebarCollapsed) toggleSidebar();
         return;
       }
