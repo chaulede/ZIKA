@@ -718,9 +718,17 @@
                     type="button"
                     onclick="toggleKeyVisibility()"
                     id="btn-toggle-key-vis"
-                    class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] border border-[#E5DEC9] text-[11px] font-semibold text-[#5C554B] whitespace-nowrap cursor-pointer"
+                    class="px-2 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] border border-[#E5DEC9] text-[11px] font-semibold text-[#5C554B] whitespace-nowrap cursor-pointer"
                   >
                     显示
+                  </button>
+                  <button
+                    type="button"
+                    onclick="clearGoogleKey()"
+                    title="清除已保存的 Google Key（切换为纯离线兜底模式）"
+                    class="px-2 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-rose-50 border border-[#E5DEC9] hover:border-rose-200 text-[11px] font-semibold text-[#6B655E] hover:text-rose-700 whitespace-nowrap cursor-pointer"
+                  >
+                    清除
                   </button>
                 </div>
                 <div id="google-key-warn" class="hidden mt-1.5 text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 leading-snug">
@@ -789,9 +797,17 @@
                     type="button"
                     onclick="toggleDsKeyVisibility()"
                     id="btn-toggle-ds-key-vis"
-                    class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] border border-[#E5DEC9] text-[11px] font-semibold text-[#5C554B] whitespace-nowrap cursor-pointer"
+                    class="px-2 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] border border-[#E5DEC9] text-[11px] font-semibold text-[#5C554B] whitespace-nowrap cursor-pointer"
                   >
                     显示
+                  </button>
+                  <button
+                    type="button"
+                    onclick="clearDsKey()"
+                    title="清除已保存的 API Key"
+                    class="px-2 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-rose-50 border border-[#E5DEC9] hover:border-rose-200 text-[11px] font-semibold text-[#6B655E] hover:text-rose-700 whitespace-nowrap cursor-pointer"
+                  >
+                    清除
                   </button>
                 </div>
               </div>
@@ -3597,6 +3613,23 @@
       checkGoogleKeyWarning(googleApiKey);
     }
 
+    function clearGoogleKey() {
+      googleApiKey = "";
+      localStorage.removeItem("hanzi_google_key");
+      const inp = document.getElementById("input-google-key");
+      if (inp) inp.value = "";
+      checkGoogleKeyWarning("");
+      showToast("已清除 Google Key，当前将直接秒出离线兜底字卡与配图", "info");
+    }
+
+    function clearDsKey() {
+      dsApiKey = "";
+      localStorage.removeItem("hanzi_ds_key");
+      const inp = document.getElementById("input-ds-key");
+      if (inp) inp.value = "";
+      showToast("已清除当前 API Key", "info");
+    }
+
     function saveGoogleImgMode(val) {
       googleImgMode = val;
       localStorage.setItem("hanzi_google_img_mode", googleImgMode);
@@ -6256,7 +6289,7 @@
       }
 
       const simpInput = toSimplifiedText(rawVal);
-      if (!isAiConfigured()) {
+      const tryOfflineFallbackGenerate = (isAiErrorFallback = false) => {
         if (cardMode === "char") {
           if (PRESET_CHAR_CARDS[simpInput]) {
             selectPreset(simpInput);
@@ -6266,16 +6299,26 @@
               });
               renderFlashcard();
             }
-            showToast(`已加载内置「${toDisplayText(simpInput)}」字卡`, "success");
-            return;
+            showToast(
+              isAiErrorFallback
+                ? `⚠️ AI 接口连接超时，已自动加载内置「${toDisplayText(simpInput)}」字卡`
+                : `已加载内置「${toDisplayText(simpInput)}」字卡`,
+              isAiErrorFallback ? "warn" : "success"
+            );
+            return true;
           }
           const targetChar = simpInput.charAt(0);
           currentCard = buildOfflineCharCard(targetChar);
           renderPresetButtons();
           renderFlashcard();
           if (isEditorOpen) renderEditorInputs();
-          showToast(`已为「${toDisplayText(targetChar)}」生成离线字卡与对应兜底配图！`, "success");
-          return;
+          showToast(
+            isAiErrorFallback
+              ? `⚠️ 无法连接当前 AI 接口，已自动用本地词库生成「${toDisplayText(targetChar)}」字卡与兜底配图`
+              : `已为「${toDisplayText(targetChar)}」生成离线字卡与对应兜底配图！`,
+            isAiErrorFallback ? "warn" : "success"
+          );
+          return true;
         } else {
           const radPresetKey = PRESET_RADICAL_CARDS[simpInput] ? simpInput : RADICAL_TO_SIMP_PRESET_KEY[rawVal];
           if (radPresetKey && PRESET_RADICAL_CARDS[radPresetKey]) {
@@ -6286,8 +6329,13 @@
               });
               renderFlashcard();
             }
-            showToast(`已加载内置「${toDisplayRadical(radPresetKey)}」部首卡`, "success");
-            return;
+            showToast(
+              isAiErrorFallback
+                ? `⚠️ AI 接口连接失败，已自动加载内置「${toDisplayRadical(radPresetKey)}」部首卡`
+                : `已加载内置「${toDisplayRadical(radPresetKey)}」部首卡`,
+              isAiErrorFallback ? "warn" : "success"
+            );
+            return true;
           }
           const offlineRad = buildOfflineRadicalCard(rawVal);
           if (offlineRad) {
@@ -6296,13 +6344,24 @@
             renderPresetButtons();
             renderFlashcard();
             if (isEditorOpen) renderEditorInputs();
-            showToast(`已为偏旁「${toDisplayRadical(offlineRad.radical)}」生成部首字卡与兜底配图！`, "success");
-            return;
+            showToast(
+              isAiErrorFallback
+                ? `⚠️ 无法连接当前 AI 接口，已自动生成「${toDisplayRadical(offlineRad.radical)}」兜底部首卡`
+                : `已为偏旁「${toDisplayRadical(offlineRad.radical)}」生成部首字卡与兜底配图！`,
+              isAiErrorFallback ? "warn" : "success"
+            );
+            return true;
           }
+          return false;
+        }
+      };
+
+      if (!isAiConfigured()) {
+        if (!tryOfflineFallbackGenerate(false)) {
           showToast("未在 80 个常用部首中找到该符号，可配置 AI 生成任意偏旁", "warn");
           if (isSidebarCollapsed) toggleSidebar();
-          return;
         }
+        return;
       }
 
       const btn = document.getElementById("btn-generate-main");
@@ -6465,7 +6524,10 @@ ${scriptConstraint}
           }
         }
       } catch (err) {
-        showToast(`生成失败：${err.message}`, "error");
+        console.warn("AI 生成异常，自动切换至本地兜底词库与插画引擎:", err);
+        if (!tryOfflineFallbackGenerate(true)) {
+          showToast(`生成失败：${err.message}`, "error");
+        }
       } finally {
         btn.disabled = false;
         btn.classList.remove("opacity-70");
