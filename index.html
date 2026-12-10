@@ -332,6 +332,12 @@
     #modal-sentence-hanzi { font-size: clamp(30px, 3.8vw, 50px); line-height: 1.42; }
     #modal-sentence-en { font-size: clamp(16px, 1.8vw, 23px); line-height: 1.4; }
     #modal-sentence-en:empty, #modal-sentence-pinyin:empty { display: none; }
+    .sentence-edit-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: #8C6D46; font-size: 12px; }
+    #modal-sentence-input { width: 100%; min-height: 92px; max-height: 24vh; resize: vertical; border: 1px solid #E5DEC9; border-radius: 12px; padding: 10px 12px; background: #FFFEFC; color: #1F1F1F; font: inherit; line-height: 1.45; text-align: center; outline: none; }
+    #modal-sentence-input:focus { border-color: #F59E0B; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12); }
+    #modal-sentence-live-status { color: #8C6D46; font-size: 12px; line-height: 1.4; }
+    #modal-sentence-live-status[data-state="busy"] { color: #B45309; }
+    #modal-sentence-live-status[data-state="error"] { color: #B91C1C; }
     .sentence-lesson-footer {
       gap: 6px 12px;
       padding: 8px clamp(10px, 2vw, 24px);
@@ -1311,17 +1317,21 @@
         <!-- 子项 2：独立例句卡片 -->
         <div
           id="modal-sentence-box"
-          onclick="speakModalSentence()"
-          class="bg-[#FFFDF9] rounded-2xl border-[1.5px] border-[#EFE6D6] hover:border-amber-300 cursor-pointer transition space-y-2"
-          title="点击朗读整句例句"
+          class="bg-[#FFFDF9] rounded-2xl border-[1.5px] border-[#EFE6D6] transition space-y-2"
         >
+          <div class="sentence-edit-toolbar">
+            <span>课堂例句 · 可直接编辑</span>
+            <button id="btn-modal-edit-sentence" type="button" onclick="toggleModalSentenceEdit()" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-semibold whitespace-nowrap">✏️ <span id="modal-edit-sentence-label">编辑例句</span></button>
+          </div>
           <div id="modal-sentence-hidden-hint" class="hidden text-center text-xs font-bold text-amber-700 bg-amber-50 py-1.5 px-3 rounded-lg border border-amber-200 mb-2">
             🙈 句子已遮挡，试试看图说句子，或点击「显示句子」查看答案
           </div>
           <div id="modal-sentence-text-wrapper" class="sentence-text-clear space-y-2">
             <div id="modal-sentence-pinyin" class="pinyin-node text-[24px] text-[#524B44] leading-snug font-medium"></div>
             <div id="modal-sentence-hanzi" class="font-kaiti text-[38px] text-[#1F1F1F] leading-[1.45]"></div>
+            <textarea id="modal-sentence-input" class="hidden" aria-label="编辑中文例句" placeholder="输入中文例句，拼音会即时生成，翻译会自动更新" oninput="handleModalSentenceInput(this)"></textarea>
             <div id="modal-sentence-en" class="text-[22px] text-[#635D56] leading-relaxed pt-0.5"></div>
+            <div id="modal-sentence-live-status" aria-live="polite"></div>
           </div>
         </div>
       </div>
@@ -2967,6 +2977,7 @@
 
     let currentCard = JSON.parse(JSON.stringify(PRESET_CHAR_CARDS["日"]));
     let currentRadicalCard = JSON.parse(JSON.stringify(PRESET_RADICAL_CARDS["氵"]));
+    let isModalSentenceEditing = false;
 
     // Hanzi Writer 实例与描红测验状态
     let hanziWriterInstance = null;
@@ -4285,7 +4296,9 @@
           }
           curW._pendingWordTranslate = false;
           renderFlashcard();
-          if (activeModalWordIndex === idx) renderSentenceModalContent(idx);
+          if (activeModalWordIndex === idx && document.activeElement !== document.getElementById("modal-sentence-input")) {
+            renderSentenceModalContent(idx);
+          }
         } catch (e) {
           if (currentCard.words?.[idx]) currentCard.words[idx]._pendingWordTranslate = false;
           syncEditorInputValue(`ed-word-en-${idx}`, currentCard.words?.[idx]?.en || "", `${getTargetLangCnName()}释义`);
@@ -4336,9 +4349,19 @@
             syncEditorInputValue(`ed-word-sent-en-${idx}`, curW.sentenceEn, `例句${langName}翻译`);
           }
           curW._pendingSentenceTranslate = false;
-          if (activeModalWordIndex === idx) renderSentenceModalContent(idx);
+          delete curW._sentenceTranslateError;
+          if (activeModalWordIndex === idx) {
+            if (document.activeElement === document.getElementById("modal-sentence-input")) updateModalSentenceAnnotations(curW);
+            else renderSentenceModalContent(idx);
+          }
         } catch (e) {
-          if (currentCard.words?.[idx]) currentCard.words[idx]._pendingSentenceTranslate = false;
+          if (currentCard.words?.[idx]) {
+            currentCard.words[idx]._pendingSentenceTranslate = false;
+            currentCard.words[idx]._sentenceTranslateError = e?.message || "翻译失败，请检查 AI 配置和网络";
+            if (activeModalWordIndex === idx && document.activeElement === document.getElementById("modal-sentence-input")) {
+              updateModalSentenceAnnotations(currentCard.words[idx]);
+            }
+          }
           syncEditorInputValue(`ed-word-sent-en-${idx}`, currentCard.words?.[idx]?.sentenceEn || "", `例句${getTargetLangCnName()}翻译`);
         }
       };
@@ -4590,6 +4613,7 @@
         w._pendingWordTranslate = false;
       } else if (field === "sentence") {
         const cleanSent = val.trim();
+        delete w._sentenceTranslateError;
         w.sentenceImg = "";
         w.sentencePinyin = autoChineseToPinyin(cleanSent, true);
         syncEditorInputValue(`ed-word-sent-pinyin-${idx}`, w.sentencePinyin);
@@ -4621,7 +4645,11 @@
 
       renderFlashcard();
       if (activeModalWordIndex === idx) {
-        renderSentenceModalContent(idx);
+        if (field === "sentence" && document.activeElement === document.getElementById("modal-sentence-input")) {
+          updateModalSentenceAnnotations(w);
+        } else {
+          renderSentenceModalContent(idx);
+        }
       }
     }
 
@@ -5447,6 +5475,7 @@ ${scriptConstraint}
       const w = currentCard.words[index];
       if (!w) return;
       activeModalWordIndex = index;
+      isModalSentenceEditing = false;
       document.getElementById("sentence-modal").classList.add("open");
       applyHideSentenceUI();
       renderSentenceModalContent(index);
@@ -5462,6 +5491,7 @@ ${scriptConstraint}
 
     function closeSentenceModal() {
       activeModalWordIndex = null;
+      isModalSentenceEditing = false;
       sentenceImgRequestToken++;
       document.getElementById("sentence-modal").classList.remove("open");
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -5521,17 +5551,60 @@ ${scriptConstraint}
       const modalWordEnText = w._customEn ? (w.en || (w._pendingWordTranslate ? "翻译中…" : "")) : getLocalizedText(w.en || "", w.hanzi);
       document.getElementById("modal-word-en").textContent = modalWordEnText ? `(${modalWordEnText})` : "";
 
+      const sentenceDisplay = document.getElementById("modal-sentence-hanzi");
+      const sentenceInput = document.getElementById("modal-sentence-input");
+      sentenceDisplay.innerHTML = highlightTargetWord(w.sentence, w.hanzi);
+      sentenceInput.value = w.sentence || "";
+      sentenceDisplay.classList.toggle("hidden", isModalSentenceEditing);
+      sentenceInput.classList.toggle("hidden", !isModalSentenceEditing);
+      document.getElementById("modal-edit-sentence-label").textContent = isModalSentenceEditing ? "完成编辑" : "编辑例句";
+      updateModalSentenceAnnotations(w);
+    }
+
+    function updateModalSentenceAnnotations(w) {
+      if (!w) return;
       document.getElementById("modal-sentence-pinyin").textContent = w.sentencePinyin || "";
-      document.getElementById("modal-sentence-hanzi").innerHTML = highlightTargetWord(w.sentence, w.hanzi);
       const sentEnEl = document.getElementById("modal-sentence-en");
+      const liveStatus = document.getElementById("modal-sentence-live-status");
       if (w.sentenceEn) {
         sentEnEl.textContent = w.sentenceEn;
         sentEnEl.className = "text-[22px] text-[#635D56] leading-relaxed pt-0.5";
+        liveStatus.textContent = `拼音即时生成 · ${getTargetLangCnName()}翻译已更新`;
+        liveStatus.dataset.state = "ready";
       } else if (w._pendingSentenceTranslate && isAiConfigured()) {
         sentEnEl.textContent = `✨ 正在自动翻译为${getTargetLangCnName()}…`;
         sentEnEl.className = "text-[18px] text-amber-700/80 italic leading-relaxed pt-0.5";
+        liveStatus.textContent = "拼音已即时更新，翻译完成后会自动显示";
+        liveStatus.dataset.state = "busy";
       } else {
         sentEnEl.textContent = "";
+        sentEnEl.className = "text-[22px] text-[#635D56] leading-relaxed pt-0.5";
+        if (w._sentenceTranslateError) {
+          liveStatus.textContent = `翻译失败：${w._sentenceTranslateError}`;
+          liveStatus.dataset.state = "error";
+        } else if ((w.sentence || "").trim() && !isAiConfigured()) {
+          liveStatus.textContent = `拼音即时生成 · 在 AI 设置中配置模型后，可自动翻译为${getTargetLangCnName()}`;
+          liveStatus.dataset.state = "idle";
+        } else {
+          liveStatus.textContent = "输入中文例句，拼音即时生成，翻译自动更新";
+          liveStatus.dataset.state = "idle";
+        }
+      }
+    }
+
+    function handleModalSentenceInput(input) {
+      if (activeModalWordIndex === null || !input) return;
+      updateWordField(activeModalWordIndex, "sentence", input.value);
+    }
+
+    function toggleModalSentenceEdit() {
+      if (activeModalWordIndex === null) return;
+      isModalSentenceEditing = !isModalSentenceEditing;
+      renderSentenceModalContent(activeModalWordIndex);
+      if (isModalSentenceEditing) {
+        const input = document.getElementById("modal-sentence-input");
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
       }
     }
 
