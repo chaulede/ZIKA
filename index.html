@@ -1889,79 +1889,80 @@
       <div class="flex-1 overflow-y-auto custom-scroll p-5 sm:p-6 space-y-5">
 
         <!-- ==================== 玩法一：拼读积木 + 四声调值滑梯 ==================== -->
-        <div id="py-panel-blocks" class="space-y-5">
+        <div id="py-panel-blocks" class="space-y-4">
           <!-- 当前字卡联动快捷条 -->
-          <div class="bg-white rounded-2xl border border-[#EBE2D3] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="bg-white rounded-2xl border border-[#EBE2D3] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold text-[#5C554B]">📌 从当前字卡取词拆解 <span class="font-normal text-[#8C7B65]">(Words from Card)</span>：</span>
             <div id="py-card-word-chips" class="flex flex-wrap gap-1.5"></div>
           </div>
 
           <!-- 三块积木拼接舞台 -->
           <div class="bg-white rounded-3xl border-[1.5px] border-[#EFE6D6] p-5 sm:p-6 shadow-sm space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch">
+            <!-- 上半部分：三块拼读积木（加大空间与高度） -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-stretch">
               <!-- 积木 1：声母 -->
               <div
                 onclick="speakPinyinPart('initial')"
-                class="rounded-2xl bg-[#FFF7ED] hover:bg-[#FFEDD5] border-2 border-[#FDBA74] p-4 text-center cursor-pointer transition flex flex-col items-center justify-center"
+                class="rounded-2xl bg-[#FFF7ED] hover:bg-[#FFEDD5] border-2 border-[#FDBA74] px-5 py-6 sm:py-7 min-h-[168px] text-center cursor-pointer transition flex flex-col items-center justify-center"
                 title="点击慢速朗读声母 (Click to hear initial)"
               >
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-200/70 text-orange-900 mb-1">1. 声母积木 · Initial</span>
-                <div id="py-block-initial" class="text-[52px] font-extrabold text-[#C2410C] leading-tight tracking-wide">sh</div>
-                <div id="py-block-initial-tip" class="text-xs text-[#9A3412] mt-1 font-medium">翘舌音 · curl tongue up, like 'sh'</div>
+                <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-orange-200/70 text-orange-900 mb-1.5">1. 声母积木 · Initial</span>
+                <div id="py-block-initial" class="text-[60px] font-extrabold text-[#C2410C] leading-tight tracking-wide">sh</div>
+                <div id="py-block-initial-tip" class="text-xs sm:text-sm text-[#9A3412] mt-1.5 font-medium">翘舌音 · curl tongue up, like 'sh'</div>
               </div>
 
               <!-- 积木 2：韵母 -->
               <div
                 onclick="speakPinyinPart('final')"
-                class="rounded-2xl bg-[#F0F9FF] hover:bg-[#E0F2FE] border-2 border-[#7DD3FC] p-4 text-center cursor-pointer transition flex flex-col items-center justify-center"
+                class="rounded-2xl bg-[#F0F9FF] hover:bg-[#E0F2FE] border-2 border-[#7DD3FC] px-5 py-6 sm:py-7 min-h-[168px] text-center cursor-pointer transition flex flex-col items-center justify-center"
                 title="点击慢速朗读韵母 (Click to hear final)"
               >
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-200/70 text-sky-900 mb-1">2. 韵母积木 · Final</span>
-                <div id="py-block-final" class="text-[52px] font-extrabold text-[#0369A1] leading-tight tracking-wide">ui</div>
-                <div id="py-block-final-tip" class="text-xs text-[#075985] mt-1 font-medium">复韵母 · u + ei ('way')</div>
+                <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-sky-200/70 text-sky-900 mb-1.5">2. 韵母积木 · Final</span>
+                <div id="py-block-final" class="text-[60px] font-extrabold text-[#0369A1] leading-tight tracking-wide">ui</div>
+                <div id="py-block-final-tip" class="text-xs sm:text-sm text-[#075985] mt-1.5 font-medium">复韵母 · u + ei ('way')</div>
               </div>
 
               <!-- 积木 3：声调小帽 -->
               <div
                 onclick="cyclePinyinTone()"
-                class="rounded-2xl bg-[#F0FDF4] hover:bg-[#DCFCE7] border-2 border-[#86EFAC] p-4 text-center cursor-pointer transition flex flex-col items-center justify-center"
+                class="rounded-2xl bg-[#F0FDF4] hover:bg-[#DCFCE7] border-2 border-[#86EFAC] px-5 py-6 sm:py-7 min-h-[168px] text-center cursor-pointer transition flex flex-col items-center justify-center"
                 title="点击切换一至四声 (Click to switch tone)"
               >
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-200/70 text-emerald-900 mb-1">3. 声调小帽 · Tone (Click)</span>
-                <div id="py-block-tone-mark" class="text-[48px] font-extrabold text-[#15803D] leading-tight">ˇ</div>
-                <div id="py-block-tone-name" class="text-xs text-[#166534] mt-1 font-bold">第三声 · 3rd Tone (214)</div>
+                <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-emerald-200/70 text-emerald-900 mb-1.5">3. 声调小帽 · Tone (Click)</span>
+                <div id="py-block-tone-mark" class="text-[56px] font-extrabold text-[#15803D] leading-tight">ˇ</div>
+                <div id="py-block-tone-name" class="text-xs sm:text-sm text-[#166534] mt-1.5 font-bold">第三声 · 3rd Tone (214)</div>
               </div>
             </div>
 
-            <!-- 拼合结果展示区 + 四声调值小滑梯 -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-[#FAF8F5] rounded-2xl border border-[#EBE2D3] p-4 sm:p-5">
+            <!-- 拼合结果展示区 + 四声调值小滑梯（同步加大内部空间） -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-[#FAF8F5] rounded-2xl border border-[#EBE2D3] p-5 sm:p-6">
               <!-- 左侧：拼合音节大卡 -->
-              <div class="flex flex-col items-center justify-center text-center space-y-2">
+              <div class="flex flex-col items-center justify-center text-center space-y-2.5">
                 <div id="py-merged-title" class="text-xs font-bold text-[#7A7267]">✨ 拼合完整音节 · Blended Syllable (Click to hear)</div>
                 <div
                   id="py-merged-box"
                   onclick="triggerPinyinMergeAnimation(true)"
-                  class="px-7 py-3 rounded-2xl bg-white border-2 border-amber-400 shadow-xs cursor-pointer hover:scale-105 transition flex items-center justify-center gap-1"
+                  class="px-8 py-3.5 rounded-2xl bg-white border-2 border-amber-400 shadow-xs cursor-pointer hover:scale-105 transition flex items-center justify-center gap-1"
                 >
-                  <span id="py-merged-initial" class="text-[56px] font-extrabold text-[#C2410C] leading-none">sh</span>
-                  <span id="py-merged-final" class="text-[56px] font-extrabold text-[#0369A1] leading-none">uǐ</span>
+                  <span id="py-merged-initial" class="text-[60px] font-extrabold text-[#C2410C] leading-none">sh</span>
+                  <span id="py-merged-final" class="text-[60px] font-extrabold text-[#0369A1] leading-none">uǐ</span>
                 </div>
                 <div class="flex items-center gap-2 pt-1">
-                  <span id="py-sample-hanzi" class="font-kaiti text-[38px] font-bold text-[#1F1F1F] leading-none">水</span>
+                  <span id="py-sample-hanzi" class="font-kaiti text-[42px] font-bold text-[#1F1F1F] leading-none">水</span>
                   <span id="py-sample-word" class="text-base font-semibold text-[#5C554B]">（喝水 · water）</span>
                 </div>
                 <button
                   type="button"
                   id="py-merge-speak-btn"
                   onclick="triggerPinyinMergeAnimation(true)"
-                  class="mt-1 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5 cursor-pointer transition"
+                  class="mt-1 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5 cursor-pointer transition"
                 >
                   <span id="py-merge-speak-icon">🚂</span> <span id="py-merge-speak-label">拼一拼并慢速朗读 · Blend &amp; Listen</span>
                 </button>
               </div>
 
               <!-- 右侧：四声调值小滑梯 SVG + 四声切换胶囊 -->
-              <div class="bg-white rounded-2xl border border-[#EBE2D3] p-4 space-y-3">
+              <div class="bg-white rounded-2xl border border-[#EBE2D3] p-4 sm:p-5 space-y-3">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <span class="text-xs font-bold text-[#2C2C2C]">🎢 四声调值滑梯 <span class="font-semibold text-[#8C7B65]">Tone Slide</span></span>
                   <span id="py-tone-pitch-desc" class="text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
@@ -1970,26 +1971,64 @@
                 </div>
 
                 <!-- 五度标记法可视化滑梯 -->
-                <div class="w-full h-[116px] bg-[#FFFDF9] rounded-xl border border-[#F0E6D6] p-2 flex items-center justify-center">
+                <div class="w-full h-[132px] bg-[#FFFDF9] rounded-xl border border-[#F0E6D6] p-2 flex items-center justify-center">
                   <svg id="py-tone-slide-svg" viewBox="0 0 280 100" class="w-full h-full"></svg>
                 </div>
 
                 <!-- 1~4 声一键点选 -->
-                <div class="grid grid-cols-4 gap-1.5" id="py-tone-buttons"></div>
+                <div class="grid grid-cols-4 gap-2" id="py-tone-buttons"></div>
               </div>
             </div>
 
-            <!-- 底部常用声母/韵母速选积木架 -->
-            <div class="space-y-2 pt-1">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold text-[#5C554B]">🧩 课堂常用拼读示例 <span class="font-normal text-[#8C7B65]">(Quick Examples)</span>：</span>
-                <div class="flex items-center gap-1.5">
-                  <select id="py-select-initial" onchange="updateCustomPinyinBlock()" class="px-2.5 py-1 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] text-xs font-bold text-[#C2410C] cursor-pointer"></select>
+            <!-- 底部单行工具栏：声母/韵母下拉选框 + 自由输入拼音 + 拼读练习 + 清空全部放在同一行 -->
+            <div class="space-y-2 pt-3 border-t border-[#F0EBE1]">
+              <div class="flex flex-wrap lg:flex-nowrap items-center gap-2">
+                <label for="py-free-input" class="text-xs font-bold text-[#5C554B] flex items-center gap-1 whitespace-nowrap shrink-0">
+                  <span>🧩</span>
+                  <span>自由拼读：</span>
+                </label>
+
+                <!-- 声母 + 韵母下拉选框 -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <select id="py-select-initial" onchange="updateCustomPinyinBlock()" class="px-2.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] text-xs font-bold text-[#C2410C] cursor-pointer"></select>
                   <span class="text-xs font-bold text-[#888888]">+</span>
-                  <select id="py-select-final" onchange="updateCustomPinyinBlock()" class="px-2.5 py-1 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] text-xs font-bold text-[#0369A1] cursor-pointer"></select>
+                  <select id="py-select-final" onchange="updateCustomPinyinBlock()" class="px-2.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] text-xs font-bold text-[#0369A1] cursor-pointer"></select>
+                </div>
+
+                <!-- 自由输入拼音框 -->
+                <div class="relative flex-1 min-w-[200px]">
+                  <input
+                    id="py-free-input"
+                    type="text"
+                    placeholder="直接输入任意拼音或词组，如：pin3 / pǐn / shui3 / nv3 / lve4 / ni3 hao3…"
+                    onkeydown="if(event.key === 'Enter'){ event.preventDefault(); applyFreePinyinInput(); }"
+                    class="w-full px-3.5 py-2 rounded-xl bg-[#FAF8F5] border-2 border-[#E5DEC9] focus:border-amber-500 outline-none text-sm font-bold text-[#1F1F1F] placeholder:font-normal placeholder:text-[#A39B8F]"
+                  />
+                </div>
+
+                <!-- 拼读练习 + 清空按钮 -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onclick="applyFreePinyinInput()"
+                    class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-xs sm:text-sm font-bold shadow-xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition"
+                  >
+                    <span>▶</span>
+                    <span>拼读练习 · Practice</span>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="clearFreePinyinInput()"
+                    class="px-3 py-2 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] border border-[#E5DEC9] text-xs font-semibold text-[#6B655E] whitespace-nowrap cursor-pointer transition"
+                    title="清空输入框"
+                  >
+                    清空
+                  </button>
                 </div>
               </div>
-              <div id="py-preset-syllables" class="flex flex-wrap gap-1.5"></div>
+
+              <!-- 多音节词组拆解快速切换条（输入多个拼音如 ni3 hao3 时自动显示） -->
+              <div id="py-free-syllable-chips" class="hidden flex flex-wrap items-center gap-1.5 pt-0.5"></div>
             </div>
           </div>
         </div>
@@ -2842,7 +2881,7 @@
               { speaker: "B", text: "好的，我去喝点水。", pinyin: "Hǎo de, wǒ qù hē diǎn shuǐ.", en: "Okay, I'll go drink some water." }
             ]},
             { word: "午休", pinyin: "wǔ xiū", en: "lunch break / nap", dialogue: [
-              { speaker: "A", text: "中午吃完饭要午休一会儿。", pinyin: "Zhōng wǔ chī wán fàn yào wǔ xiū yí huìr.", en: "Take a short nap after lunch at noon." },
+              { speaker: "A", text: "中午吃完饭要午休一会儿。", pinyin: "Zhōng wǔ chī wán fàn yào wǔ xiū yí huì r.", en: "Take a short nap after lunch at noon." },
               { speaker: "B", text: "午休后下午上课更有精神。", pinyin: "Wǔ xiū hòu xià wǔ shàng kè gèng yǒu jīng shen.", en: "After a nap, we have more energy for afternoon classes." }
             ]},
             { word: "退休", pinyin: "tuì xiū", en: "retire", dialogue: [
@@ -8217,28 +8256,28 @@ ${scriptConstraint}
     // 常见声母与韵母合法组合规则（标准现代汉语拼音配合表）
     const LEGAL_FINALS_BY_INITIAL = {
       "": new Set(Object.keys(FINALS_INFO)),
-      "b": new Set(["a", "o", "ai", "ei", "ao", "an", "en", "ang", "eng", "i", "ie", "iao", "ian", "ing", "u"]),
-      "p": new Set(["a", "o", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "i", "ie", "iao", "ian", "ing", "u"]),
+      "b": new Set(["a", "o", "ai", "ei", "ao", "an", "en", "ang", "eng", "i", "ie", "iao", "ian", "in", "ing", "u"]),
+      "p": new Set(["a", "o", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "i", "ie", "iao", "ian", "in", "ing", "u"]),
       "m": new Set(["a", "o", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "i", "ie", "iao", "iu", "ian", "in", "ing", "u"]),
       "f": new Set(["a", "o", "ei", "ou", "an", "en", "ang", "eng", "u"]),
-      "d": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "ie", "iao", "iu", "ian", "ing", "u", "uo", "ui", "uan", "un"]),
-      "t": new Set(["a", "e", "ai", "ao", "ou", "an", "ang", "eng", "ong", "i", "ie", "iao", "iu", "ian", "ing", "u", "uo", "ui", "uan", "un"]),
-      "n": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "ie", "iao", "iu", "ian", "in", "iang", "ing", "u", "uo", "uan", "un", "ü", "üe"]),
-      "l": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "ang", "eng", "ong", "i", "ia", "ie", "iao", "iu", "ian", "in", "iang", "ing", "u", "uo", "uan", "un", "ü", "üe"]),
-      "g": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "ong", "u", "ua", "uo", "uai", "uan", "un", "uang"]),
-      "k": new Set(["a", "e", "ai", "ao", "ou", "an", "en", "ang", "eng", "ong", "u", "ua", "uo", "uai", "uan", "un", "uang"]),
-      "h": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "ong", "u", "ua", "uo", "uai", "uan", "un", "uang"]),
+      "d": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "ia", "ie", "iao", "iu", "ian", "ing", "u", "uo", "ui", "uan", "un"]),
+      "t": new Set(["a", "e", "ai", "ao", "ou", "an", "ang", "eng", "ong", "i", "ie", "iao", "ian", "ing", "u", "uo", "ui", "uan", "un"]),
+      "n": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "ie", "iao", "iu", "ian", "in", "iang", "ing", "u", "uo", "uan", "ü", "üe"]),
+      "l": new Set(["a", "o", "e", "ai", "ei", "ao", "ou", "an", "ang", "eng", "ong", "i", "ia", "ie", "iao", "iu", "ian", "in", "iang", "ing", "u", "uo", "uan", "un", "ü", "üe"]),
+      "g": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "ong", "u", "ua", "uo", "uai", "ui", "uan", "un", "uang"]),
+      "k": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "ong", "u", "ua", "uo", "uai", "ui", "uan", "un", "uang"]),
+      "h": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "ong", "u", "ua", "uo", "uai", "ui", "uan", "un", "uang"]),
       "j": new Set(["i", "ia", "ie", "iao", "iu", "ian", "in", "iang", "ing", "iong", "ü", "üe", "üan", "ün"]),
       "q": new Set(["i", "ia", "ie", "iao", "iu", "ian", "in", "iang", "ing", "iong", "ü", "üe", "üan", "ün"]),
       "x": new Set(["i", "ia", "ie", "iao", "iu", "ian", "in", "iang", "ing", "iong", "ü", "üe", "üan", "ün"]),
-      "zh": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "u", "ua", "uo", "uai", "uan", "un", "uang"]),
-      "ch": new Set(["a", "e", "ai", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "u", "ua", "uo", "uai", "uan", "un", "uang"]),
-      "sh": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "i", "u", "ui", "ua", "uo", "uai", "uan", "un", "uang"]),
-      "r": new Set(["e", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "u", "ui", "uo", "uan", "un"]),
-      "z": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "u", "uo", "uan", "un"]),
-      "c": new Set(["a", "e", "ai", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "u", "uo", "uan", "un"]),
-      "s": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "u", "uo", "uan", "un"]),
-      "y": new Set(["a", "ao", "ou", "an", "in", "ang", "ing", "ong", "e", "van", "ve", "vn", "i", "u", "ü", "üe", "üan", "ün"]),
+      "zh": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "u", "ua", "uo", "uai", "ui", "uan", "un", "uang"]),
+      "ch": new Set(["a", "e", "ai", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "u", "ua", "uo", "uai", "ui", "uan", "un", "uang"]),
+      "sh": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "i", "u", "ua", "uo", "uai", "ui", "uan", "un", "uang"]),
+      "r": new Set(["e", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "u", "ua", "uo", "ui", "uan", "un"]),
+      "z": new Set(["a", "e", "ai", "ei", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "u", "uo", "ui", "uan", "un"]),
+      "c": new Set(["a", "e", "ai", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "u", "uo", "ui", "uan", "un"]),
+      "s": new Set(["a", "e", "ai", "ao", "ou", "an", "en", "ang", "eng", "ong", "i", "u", "uo", "ui", "uan", "un"]),
+      "y": new Set(["a", "o", "ao", "ou", "an", "in", "ang", "ing", "ong", "e", "i", "u", "ü", "üe", "üan", "ün"]),
       "w": new Set(["a", "o", "ai", "ei", "an", "en", "ang", "eng", "u"])
     };
 
@@ -8254,7 +8293,7 @@ ${scriptConstraint}
       "la": ["拉", "", "喇", "辣"],
       "ga": ["嘎", "", "尕", "尬"],
       "ka": ["咖", "", "卡", ""],
-      "ha": ["哈", "蛤", "", ""],
+      "ha": ["哈", "", "", ""],
       "zha": ["扎", "闸", "眨", "榨"],
       "cha": ["插", "茶", "镲", "岔"],
       "sha": ["沙", "啥", "傻", "煞"],
@@ -8270,7 +8309,7 @@ ${scriptConstraint}
       "te": ["", "", "", "特"],
       "ne": ["", "", "", ""],
       "le": ["", "", "", "乐"],
-      "ge": ["哥", "格", "葛", "个"],
+      "ge": ["哥", "格", "舸", "个"],
       "ke": ["科", "咳", "可", "课"],
       "he": ["喝", "河", "", "贺"],
       "zhe": ["遮", "折", "者", "这"],
@@ -8360,7 +8399,7 @@ ${scriptConstraint}
       "hui": ["灰", "回", "毁", "会"],
       "zhui": ["追", "", "", "坠"],
       "chui": ["吹", "垂", "", ""],
-      "shui": ["", "谁", "水", "睡"],
+      "shui": ["", "", "水", "睡"],
       "rui": ["", "", "蕊", "瑞"],
       "zui": ["", "", "嘴", "最"],
       "cui": ["催", "", "璀", "脆"],
@@ -8387,7 +8426,7 @@ ${scriptConstraint}
       "pou": ["剖", "", "", ""],
       "mou": ["", "谋", "某", ""],
       "fou": ["", "", "否", ""],
-      "dou": ["兜", "", "斗", "豆"],
+      "dou": ["兜", "", "抖", "豆"],
       "tou": ["偷", "头", "", "透"],
       "nou": ["", "", "", ""],
       "lou": ["搂", "楼", "篓", "漏"],
@@ -8413,14 +8452,14 @@ ${scriptConstraint}
       "pie": ["", "", "撇", ""],
       "mie": ["咩", "", "", "灭"],
       "die": ["爹", "蝶", "", ""],
-      "tie": ["贴", "", "铁", "帖"],
+      "tie": ["贴", "", "铁", ""],
       "nie": ["捏", "", "", "镍"],
       "lie": ["", "", "", "列"],
       "jie": ["街", "节", "姐", "借"],
       "qie": ["切", "茄", "且", "窃"],
       "xie": ["些", "鞋", "写", "谢"],
       "ye": ["椰", "爷", "也", "夜"],
-      "xue": ["靴", "学", "雪", "血"],
+      "xue": ["靴", "学", "雪", ""],
       "jue": ["撅", "决", "", ""],
       "que": ["缺", "瘸", "", "却"],
       "yue": ["约", "", "", "月"],
@@ -8452,8 +8491,8 @@ ${scriptConstraint}
       "diao": ["雕", "", "", "掉"],
       "tiao": ["挑", "条", "", "跳"],
       "niao": ["", "", "鸟", "尿"],
-      "liao": ["撩", "聊", "", "料"],
-      "jiao": ["蕉", "嚼", "饺", "叫"],
+      "liao": ["", "聊", "", "料"],
+      "jiao": ["蕉", "", "饺", "叫"],
       "qiao": ["跷", "桥", "巧", "俏"],
       "xiao": ["消", "", "小", "笑"],
       "bian": ["编", "", "扁", "变"],
@@ -8604,7 +8643,7 @@ ${scriptConstraint}
       "guan": ["关", "", "管", "惯"],
       "kuan": ["宽", "", "款", ""],
       "huan": ["欢", "环", "缓", "换"],
-      "zhuan": ["专", "", "", "赚"],
+      "zhuan": ["专", "", "转", "赚"],
       "chuan": ["穿", "船", "喘", "串"],
       "shuan": ["栓", "", "", "涮"],
       "ruan": ["", "", "软", ""],
@@ -8644,7 +8683,16 @@ ${scriptConstraint}
       "duo": ["多", "夺", "朵", "跺"],
       "tuo": ["拖", "驼", "妥", "拓"],
       "nuo": ["", "挪", "", "诺"],
-      "luo": ["啰", "罗", "裸", "洛"]
+      "luo": ["", "罗", "裸", "洛"],
+      "niang": ["", "娘", "", "酿"],
+      "run": ["", "", "", "润"],
+      "dia": ["", "", "嗲", ""],
+      "lo": ["咯", "", "", ""],
+      "me": ["", "", "", ""],
+      "den": ["", "", "", "扽"],
+      "kei": ["", "", "", ""],
+      "rua": ["", "挼", "", ""],
+      "chua": ["欻", "", "", ""]
     };
 
     const ZERO_INITIAL_MAP = {
@@ -8723,16 +8771,16 @@ ${scriptConstraint}
       }
     }
 
-    function hasExactMatchedHanzi(initial, final, tone, presetHanzi = "", presetTone = null) {
-      if (!isLegalCombination(initial, final)) return "";
+    function hasExactMatchedHanzi(initial, final, tone, presetHanzi = "", presetTone = null, presetPlainKey = "") {
       const plainKey = getPlainSyllableKey(initial, final);
+      // 1. 仅当声调与完整无调音节(plainKey)都严格一致时，才保留当前字卡点选汉字
+      if (presetHanzi && presetTone === tone && presetPlainKey && presetPlainKey === plainKey) {
+        return presetHanzi;
+      }
+      // 2. 查询标准汉语普通话音节字库
       const bank = SYLLABLE_CHAR_BANK[plainKey];
       if (bank && bank[tone - 1]) {
         return bank[tone - 1];
-      }
-      // 只有当当前声调与预设/取词的原始声调完全一致时，才使用其自带汉字
-      if (presetHanzi && presetTone === tone) {
-        return presetHanzi;
       }
       return "";
     }
@@ -8754,6 +8802,7 @@ ${scriptConstraint}
       tone: 3,
       hanzi: "水",
       presetTone: 3,
+      presetPlainKey: "shui",
       word: "喝水 · drink water"
     };
 
@@ -8856,28 +8905,25 @@ ${scriptConstraint}
         });
       }
 
-      const presetBox = document.getElementById("py-preset-syllables");
-      if (presetBox) {
-        presetBox.innerHTML = "";
-        PRESET_PINYIN_SYLLABLES.forEach((item) => {
-          const dispPy = formatNormalizedSyllable(item.initial, item.final, item.tone);
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-xs font-bold text-[#2C2C2C] flex items-center gap-1.5 cursor-pointer transition";
-          btn.innerHTML = `<span class="text-amber-800">${dispPy}</span><span class="font-kaiti text-sm">${toDisplayText(item.hanzi)}</span>`;
-          btn.onclick = () => {
-            pyBlockState = { ...item, presetTone: item.tone };
-            renderPinyinBlocksStage();
-            triggerPinyinMergeAnimation(true);
-          };
-          presetBox.appendChild(btn);
-        });
+      const chipsBox = document.getElementById("py-free-syllable-chips");
+      if (chipsBox && !chipsBox.classList.contains("hidden") && window._lastFreePinyinTokens) {
+        renderFreePinyinChips(window._lastFreePinyinTokens, window._lastFreePinyinActiveIdx || 0);
       }
     }
 
     function parseSyllableParts(rawSyllable) {
-      const clean = (rawSyllable || "").trim().toLowerCase();
+      let clean = (rawSyllable || "").trim().toLowerCase().replace(/u:/g, "ü").replace(/v/g, "ü");
       let tone = 1;
+      let hasExplicitTone = false;
+
+      // 支持末尾数字声调（如 shui3, ma1, nv3, lve4）
+      const numMatch = clean.match(/([1-4])$/);
+      if (numMatch) {
+        tone = parseInt(numMatch[1], 10);
+        hasExplicitTone = true;
+        clean = clean.slice(0, -1);
+      }
+
       let plain = "";
       for (const ch of clean) {
         let found = false;
@@ -8885,13 +8931,18 @@ ${scriptConstraint}
           const idx = arr.indexOf(ch);
           if (idx !== -1) {
             tone = idx + 1;
+            hasExplicitTone = true;
             plain += base;
             found = true;
             break;
           }
         }
-        if (!found) plain += ch;
+        if (!found && /[a-zü]/.test(ch)) {
+          plain += ch;
+        }
       }
+
+      if (!plain) return { initial: "", final: "a", tone: 1, valid: false };
 
       const doubleInitials = ["zh", "ch", "sh"];
       let initial = "";
@@ -8903,17 +8954,158 @@ ${scriptConstraint}
         initial = plain.slice(0, 1);
         final = plain.slice(1);
       }
-      return { initial, final: final || "a", tone };
+
+      // j/q/x/y 后接 u/ue/uan/un 时还原为 ü/üe/üan/ün 以便匹配韵母库与四声滑梯
+      if (["j", "q", "x", "y"].includes(initial)) {
+        if (final === "u") final = "ü";
+        else if (final === "ue") final = "üe";
+        else if (final === "uan") final = "üan";
+        else if (final === "un") final = "ün";
+      }
+
+      // 支持儿化音尾随 -r（如 huir / huìr -> hui / huì）
+      if (!FINALS_INFO[final] && final.length > 1 && final.endsWith("r") && FINALS_INFO[final.slice(0, -1)]) {
+        final = final.slice(0, -1);
+      }
+
+      // 整体认读音节 zhi/chi/shi/ri/zi/ci/si 韵母为 i
+      if (!final && ["zh", "ch", "sh", "r", "z", "c", "s"].includes(initial)) {
+        final = "i";
+      }
+
+      const valid = Boolean(FINALS_INFO[final]);
+      return { initial, final: final || "a", tone, hasExplicitTone, valid };
+    }
+
+    function renderFreePinyinChips(tokens, activeIdx = 0) {
+      const box = document.getElementById("py-free-syllable-chips");
+      if (!box) return;
+      if (!tokens || tokens.length <= 1) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      box.classList.remove("hidden");
+      box.innerHTML = `<span class="text-[11px] font-bold text-[#7A7267] mr-1">点击音节切换拼读：</span>`;
+      tokens.forEach((tok, idx) => {
+        const dispPy = formatNormalizedSyllable(tok.initial, tok.final, tok.tone);
+        const charHint = hasExactMatchedHanzi(tok.initial, tok.final, tok.tone);
+        const isAct = idx === activeIdx;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = isAct
+          ? "px-3 py-1 rounded-xl bg-amber-100 border-2 border-amber-500 text-xs font-extrabold text-amber-950 flex items-center gap-1 cursor-pointer transition"
+          : "px-3 py-1 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-xs font-bold text-[#5C554B] flex items-center gap-1 cursor-pointer transition";
+        btn.innerHTML = `<span>${dispPy}</span>${charHint ? `<span class="font-kaiti text-sm text-[#1F1F1F]">${toDisplayText(charHint)}</span>` : ""}`;
+        btn.onclick = () => {
+          window._lastFreePinyinActiveIdx = idx;
+          pyBlockState = {
+            initial: tok.initial,
+            final: tok.final,
+            tone: tok.tone,
+            hanzi: charHint || "",
+            presetTone: tok.tone,
+            presetPlainKey: getPlainSyllableKey(tok.initial, tok.final),
+            word: ""
+          };
+          renderFreePinyinChips(tokens, idx);
+          renderPinyinBlocksStage();
+          triggerPinyinMergeAnimation(true);
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function applyFreePinyinInput() {
+      const inp = document.getElementById("py-free-input");
+      if (!inp) return;
+      const raw = inp.value.trim();
+      if (!raw) {
+        showToast("请输入要练习的拼音，例如：shui3、shuǐ、nv3 或 ni3 hao3", "warn");
+        inp.focus();
+        return;
+      }
+
+      // 拆分为多个音节（支持空格、逗号或数字声调分隔如 ni3hao3）
+      const normalizedRaw = raw.replace(/([1-4])(?=[a-züvāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])/gi, "$1 ");
+      const rawTokens = normalizedRaw.split(/[\s,，、;；]+/).filter(Boolean);
+      const parsedTokens = rawTokens
+        .map((t) => parseSyllableParts(t))
+        .filter((p) => p.valid);
+
+      if (!parsedTokens.length) {
+        showToast(`未识别到有效拼音「${raw}」，请检查声母韵母拼写（ü 可用 v 代替，如 nv3）`, "warn");
+        inp.focus();
+        return;
+      }
+
+      window._lastFreePinyinTokens = parsedTokens;
+      window._lastFreePinyinActiveIdx = 0;
+      renderFreePinyinChips(parsedTokens, 0);
+
+      const first = parsedTokens[0];
+      const firstKey = getPlainSyllableKey(first.initial, first.final);
+      const matchedChar = hasExactMatchedHanzi(first.initial, first.final, first.tone);
+      pyBlockState = {
+        initial: first.initial,
+        final: first.final,
+        tone: first.tone,
+        hanzi: matchedChar || "",
+        presetTone: matchedChar ? first.tone : null,
+        presetPlainKey: matchedChar ? firstKey : "",
+        word: ""
+      };
+      renderPinyinBlocksStage();
+      triggerPinyinMergeAnimation(true);
+    }
+
+    function clearFreePinyinInput() {
+      const inp = document.getElementById("py-free-input");
+      const chipsBox = document.getElementById("py-free-syllable-chips");
+      window._lastFreePinyinTokens = null;
+      window._lastFreePinyinActiveIdx = 0;
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
+      if (chipsBox) {
+        chipsBox.classList.add("hidden");
+        chipsBox.innerHTML = "";
+      }
     }
 
     function loadSyllableIntoBlocks(syllable, hanzi, wordInfo = "") {
       const parts = parseSyllableParts(syllable);
+      const plainKey = getPlainSyllableKey(parts.initial, parts.final);
+      let resolvedTone = parts.tone;
+      let resolvedHanzi = hanzi || "";
+      let resolvedPresetTone = parts.tone;
+      let resolvedPresetKey = plainKey;
+
+      // 若来自词卡的音节不带声调（如轻声词“木头 mù tou / 大人 dà ren / 谢谢 xiè xie”），自动匹配该汉字本调
+      if (!parts.hasExplicitTone && resolvedHanzi) {
+        const offlineMap = getOfflineCharPinyinMap();
+        const simpHz = toSimplifiedText(resolvedHanzi);
+        const dictPy = offlineMap[resolvedHanzi] || offlineMap[simpHz] || "";
+        const dictParts = dictPy ? parseSyllableParts(dictPy) : null;
+        if (dictParts && dictParts.hasExplicitTone && getPlainSyllableKey(dictParts.initial, dictParts.final) === plainKey) {
+          resolvedTone = dictParts.tone;
+          resolvedPresetTone = dictParts.tone;
+        } else {
+          // 无法确定本调时，不把轻声字强行绑定到第一声，改由标准音节字库匹配对应声调的汉字
+          resolvedHanzi = "";
+          resolvedPresetTone = null;
+          resolvedPresetKey = "";
+        }
+      }
+
       pyBlockState = {
         initial: parts.initial,
         final: parts.final,
-        tone: parts.tone,
-        hanzi: hanzi || "",
-        presetTone: parts.tone,
+        tone: resolvedTone,
+        hanzi: resolvedHanzi,
+        presetTone: resolvedPresetTone,
+        presetPlainKey: resolvedPresetKey,
         word: wordInfo || ""
       };
       renderPinyinBlocksStage();
@@ -8954,7 +9146,40 @@ ${scriptConstraint}
       });
     }
 
+    function syncFinalOptionsForInitial(initialVal, preferredFinal = null) {
+      const finalSel = document.getElementById("py-select-final");
+      if (!finalSel) return;
+      const legalSet = LEGAL_FINALS_BY_INITIAL[initialVal] || new Set(Object.keys(FINALS_INFO));
+      const targetFinal = preferredFinal !== null ? preferredFinal : pyBlockState.final;
+      finalSel.innerHTML = "";
+      Object.keys(FINALS_INFO).forEach((k) => {
+        if (!legalSet.has(k)) return;
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = `韵母 ${k}`;
+        finalSel.appendChild(opt);
+      });
+      if (legalSet.has(targetFinal)) {
+        finalSel.value = targetFinal;
+        pyBlockState.final = targetFinal;
+      } else if (finalSel.options.length > 0) {
+        finalSel.selectedIndex = 0;
+        pyBlockState.final = finalSel.value;
+        pyBlockState.hanzi = "";
+        pyBlockState.presetTone = null;
+        pyBlockState.presetPlainKey = "";
+      }
+    }
+
     function renderPinyinBlocksStage() {
+      // 1. 先同步声母与韵母下拉选框（以 pyBlockState.final 为准，避免旧下拉值反向覆盖）
+      const initSel = document.getElementById("py-select-initial");
+      const finalSel = document.getElementById("py-select-final");
+      if (initSel && INITIALS_INFO[pyBlockState.initial]) initSel.value = pyBlockState.initial;
+      syncFinalOptionsForInitial(pyBlockState.initial, pyBlockState.final);
+      if (finalSel && FINALS_INFO[pyBlockState.final]) finalSel.value = pyBlockState.final;
+
+      // 2. 再统一计算当前声母+韵母+声调对应的拼音与汉字，确保全界面完全一致
       const initInfo = INITIALS_INFO[pyBlockState.initial] || { tip: "声母" };
       const finalInfo = FINALS_INFO[pyBlockState.final] || { tip: "韵母" };
       const toneInfo = TONE_META[pyBlockState.tone] || TONE_META[1];
@@ -8964,7 +9189,8 @@ ${scriptConstraint}
         pyBlockState.final,
         pyBlockState.tone,
         pyBlockState.hanzi,
-        pyBlockState.presetTone
+        pyBlockState.presetTone,
+        pyBlockState.presetPlainKey
       );
 
       document.getElementById("py-block-initial").textContent = pyBlockState.initial || "∅";
@@ -9031,12 +9257,6 @@ ${scriptConstraint}
         }
       }
 
-      const initSel = document.getElementById("py-select-initial");
-      const finalSel = document.getElementById("py-select-final");
-      if (initSel && INITIALS_INFO[pyBlockState.initial]) initSel.value = pyBlockState.initial;
-      syncFinalOptionsForInitial(pyBlockState.initial);
-      if (finalSel && FINALS_INFO[pyBlockState.final]) finalSel.value = pyBlockState.final;
-
       // 渲染四声调值滑梯 SVG
       document.getElementById("py-tone-pitch-desc").textContent = toneInfo.desc;
       const svgEl = document.getElementById("py-tone-slide-svg");
@@ -9067,7 +9287,8 @@ ${scriptConstraint}
             pyBlockState.final,
             tNum,
             pyBlockState.hanzi,
-            pyBlockState.presetTone
+            pyBlockState.presetTone,
+            pyBlockState.presetPlainKey
           ));
           const b = document.createElement("button");
           b.type = "button";
@@ -9092,36 +9313,16 @@ ${scriptConstraint}
       }
     }
 
-    function syncFinalOptionsForInitial(initialVal) {
-      const finalSel = document.getElementById("py-select-final");
-      if (!finalSel) return;
-      const legalSet = LEGAL_FINALS_BY_INITIAL[initialVal] || new Set(Object.keys(FINALS_INFO));
-      const prevFinal = finalSel.value || pyBlockState.final;
-      finalSel.innerHTML = "";
-      Object.keys(FINALS_INFO).forEach((k) => {
-        if (!legalSet.has(k)) return;
-        const opt = document.createElement("option");
-        opt.value = k;
-        opt.textContent = `韵母 ${k}`;
-        finalSel.appendChild(opt);
-      });
-      if (legalSet.has(prevFinal)) {
-        finalSel.value = prevFinal;
-      } else if (finalSel.options.length > 0) {
-        finalSel.selectedIndex = 0;
-        pyBlockState.final = finalSel.value;
-      }
-    }
-
     function updateCustomPinyinBlock() {
       const newInit = document.getElementById("py-select-initial").value;
       if (newInit !== pyBlockState.initial) {
         pyBlockState.initial = newInit;
-        syncFinalOptionsForInitial(newInit);
+        syncFinalOptionsForInitial(newInit, pyBlockState.final);
       }
       pyBlockState.final = document.getElementById("py-select-final").value;
       pyBlockState.hanzi = "";
       pyBlockState.presetTone = null;
+      pyBlockState.presetPlainKey = "";
       pyBlockState.word = "";
       renderPinyinBlocksStage();
       triggerPinyinMergeAnimation(true);
@@ -9162,7 +9363,8 @@ ${scriptConstraint}
         pyBlockState.final,
         pyBlockState.tone,
         pyBlockState.hanzi,
-        pyBlockState.presetTone
+        pyBlockState.presetTone,
+        pyBlockState.presetPlainKey
       );
       if (matchedChar) {
         speakText(matchedChar);
