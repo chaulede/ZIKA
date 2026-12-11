@@ -1366,12 +1366,13 @@
             <div class="flex flex-wrap sm:flex-col items-stretch justify-between gap-1.5 shrink-0">
               <button
                 type="button"
+                id="btn-bb-sync-primary"
                 onclick="syncBlackboardToSentenceAndImage()"
                 class="flex-1 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-2xs transition cursor-pointer"
                 title="将当前板书内容同步为左侧教学例句，并立即生成 16:9 场景配图"
               >
-                <span>🎨</span>
-                <span>同步例句并配图</span>
+                <span id="bb-sync-primary-icon">🎨</span>
+                <span id="bb-sync-primary-label">同步例句并配图</span>
               </button>
               <button
                 type="button"
@@ -1679,40 +1680,64 @@
     </div>
   </div>
 
-  <!-- ==================== 弹窗 3：部首模式 · 分层教学弹窗 (#radical-modal) ==================== -->
+  <!-- ==================== 弹窗 3：部首模式 · 分层教学与老师课堂板书弹窗 (#radical-modal) ==================== -->
   <div
     id="radical-modal"
     onclick="if(event.target === this) closeRadicalDetailModal()"
-    class="modal-backdrop"
+    class="modal-backdrop !p-1.5 sm:!p-3"
   >
-    <div class="modal-animate bg-[#FAF8F5] border border-[#E5DEC9] rounded-3xl shadow-2xl w-[min(840px,94vw)] max-h-[92vh] flex flex-col overflow-hidden">
+    <div
+      id="radical-modal-dialog"
+      class="modal-animate bg-white border border-[#E5DEC9] rounded-3xl shadow-2xl w-[min(1480px,98vw)] h-[96vh] max-h-[96vh] flex flex-col overflow-hidden transition-all duration-200"
+    >
       <!-- 1. 顶部栏 -->
-      <div class="bg-white px-6 py-4 border-b border-[#F0EBE1] flex items-center justify-between gap-3 shrink-0">
+      <div class="bg-white px-5 sm:px-6 py-3 border-b border-[#F0EBE1] flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-3.5 min-w-0">
-          <div id="rm-hanzi-media" class="w-16 h-16 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] flex items-center justify-center text-4xl shrink-0 overflow-hidden">
+          <div id="rm-hanzi-media" class="w-[54px] h-[54px] rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] flex items-center justify-center text-4xl shrink-0 overflow-hidden">
             🏞️
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2.5 flex-wrap">
-              <span id="rm-hanzi-pinyin" class="pinyin-node text-[28px] text-[#524B44] font-semibold leading-tight">hé</span>
+              <span id="rm-hanzi-pinyin" class="pinyin-node text-[22px] text-[#524B44] font-semibold leading-tight">hé</span>
               <span id="rm-radical-tag" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
                 偏旁「氵」· 与水有关
               </span>
             </div>
             <div class="flex items-baseline gap-2.5 flex-wrap">
-              <h2 id="rm-hanzi-char" class="font-kaiti text-[56px] font-bold text-[#1F1F1F] leading-tight">河</h2>
-              <span id="rm-hanzi-en" class="text-[23px] text-[#635D56] font-medium">(river)</span>
+              <h2 id="rm-hanzi-char" class="font-kaiti text-[38px] font-bold text-[#1F1F1F] leading-tight">河</h2>
+              <span id="rm-hanzi-en" class="text-[20px] text-[#635D56] font-medium">(river)</span>
             </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+          <button
+            type="button"
+            onclick="focusModalBlackboard()"
+            class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer"
+            title="定位到老师课堂板书输入区，边打字边生成拼音与翻译"
+          >
+            <span>📝</span>
+            <span>写板书</span>
+          </button>
+
           <button
             type="button"
             onclick="speakRadicalModalHanzi()"
             class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition cursor-pointer"
           >
             <span>🔊</span> <span class="hidden sm:inline">读字</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-rm-fullscreen-toggle"
+            onclick="toggleRadicalModalFullscreen()"
+            class="px-3 py-2 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer"
+            title="切换全屏窗口或还原"
+          >
+            <span id="rm-fs-icon">⛶</span>
+            <span id="rm-fs-label" class="hidden md:inline">全屏窗口</span>
           </button>
 
           <button
@@ -1726,49 +1751,55 @@
         </div>
       </div>
 
-      <!-- 2. 中部可滚动区 -->
-      <div class="flex-1 overflow-y-auto custom-scroll p-5 sm:p-6 space-y-5">
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-xs font-bold text-[#5C554B] flex items-center gap-1.5">
-              <span class="w-5 h-5 rounded-full bg-amber-500 text-white inline-flex items-center justify-center text-[11px]">1</span>
-              <span>点击下方常用词组，展开对应情景对话</span>
+      <!-- 2. 中部双栏主体：左侧（常用词组 + 情景对话） | 右侧（超大空间老师课堂板书） -->
+      <div id="radical-modal-scroll-body" class="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden p-4 sm:p-5 flex flex-col lg:flex-row gap-4 sm:gap-5 bg-[#FAF8F5]">
+        <!-- 左栏：分层词组与情景对话（专注板书时可一键隐藏） -->
+        <div id="rm-left-column" class="w-full lg:w-[430px] xl:w-[480px] shrink-0 flex flex-col gap-4 lg:overflow-y-auto custom-scroll">
+          <div class="bg-white rounded-2xl border border-[#EBE2D3] p-4 space-y-2.5 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-[#5C554B] flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-amber-500 text-white inline-flex items-center justify-center text-[11px]">1</span>
+                <span>点击下方常用词组，展开对应情景对话</span>
+              </div>
+              <span class="text-[11px] text-[#888888]">点击朗读</span>
             </div>
-            <span class="text-[11px] text-[#888888]">点击词组自动朗读</span>
-          </div>
-          <div id="rm-words-list" class="flex flex-wrap gap-2.5"></div>
-        </div>
-
-        <div id="rm-dialogue-section" class="bg-[#F6F1E7] rounded-2xl border border-[#E8DFCE] p-4 sm:p-5 space-y-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-5 h-5 rounded-full bg-amber-600 text-white inline-flex items-center justify-center text-[11px] font-bold">2</span>
-              <span class="text-xs sm:text-sm font-bold text-[#2C2C2C]">情景对话示范</span>
-              <span id="rm-dialogue-word-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-                河水
-              </span>
-            </div>
-            <span class="text-[11px] text-[#7A7267]">点击任意一句可单独慢速朗读</span>
+            <div id="rm-words-list" class="flex flex-wrap gap-2"></div>
           </div>
 
-          <div id="rm-dialogue-lines" class="space-y-2.5"></div>
+          <div id="rm-dialogue-section" class="flex-1 bg-[#F6F1E7] rounded-2xl border border-[#E8DFCE] p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-amber-600 text-white inline-flex items-center justify-center text-[11px] font-bold">2</span>
+                <span class="text-xs sm:text-sm font-bold text-[#2C2C2C]">情景对话示范</span>
+                <span id="rm-dialogue-word-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                  河水
+                </span>
+              </div>
+              <span class="text-[11px] text-[#7A7267]">点击单句可慢速朗读</span>
+            </div>
+
+            <div id="rm-dialogue-lines" class="space-y-2.5"></div>
+          </div>
         </div>
+
+        <!-- 右栏：挂载共享的「老师课堂板书」区域 -->
+        <div id="rm-blackboard-host" class="flex-1 min-w-0 min-h-0 flex flex-col"></div>
       </div>
 
       <!-- 3. 底部固定操作栏 -->
-      <div class="shrink-0 flex items-center justify-between flex-wrap gap-3 px-6 py-3.5 bg-white border-t border-[#F0EBE1]">
+      <div class="shrink-0 flex items-center justify-between flex-wrap gap-3 px-5 sm:px-6 py-3 bg-[#FAF8F5] border-t border-[#F0EBE1]">
         <div class="flex items-center gap-2">
           <button
             type="button"
             onclick="switchRadicalModalHanzi(-1)"
-            class="px-3.5 py-2 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] border border-[#E5DEC9] text-xs sm:text-sm font-semibold text-[#5C554B] whitespace-nowrap transition cursor-pointer"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#EFECE6] border border-[#E5DEC9] text-xs sm:text-sm font-semibold text-[#5C554B] whitespace-nowrap transition cursor-pointer"
           >
             ← 上一个字
           </button>
           <button
             type="button"
             onclick="switchRadicalModalHanzi(1)"
-            class="px-3.5 py-2 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] border border-[#E5DEC9] text-xs sm:text-sm font-semibold text-[#5C554B] whitespace-nowrap transition cursor-pointer"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#EFECE6] border border-[#E5DEC9] text-xs sm:text-sm font-semibold text-[#5C554B] whitespace-nowrap transition cursor-pointer"
           >
             下一个字 →
           </button>
@@ -1786,7 +1817,7 @@
             type="button"
             id="btn-rm-ai-dialogue"
             onclick="regenerateRadicalDialogue()"
-            class="px-3.5 py-2 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] hover:text-amber-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-[#5C554B] hover:text-amber-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer"
           >
             <span>✨</span> <span id="btn-rm-ai-dialogue-text">AI 换一段对话</span>
           </button>
@@ -3429,7 +3460,12 @@
         updateBlackboardLangBadge();
         if (bbCurrentText.trim()) handleBlackboardInput(bbCurrentText);
       }
-      if (activeRadicalHanziIndex !== null) renderRadicalDetailModal();
+      if (activeRadicalHanziIndex !== null) {
+        renderRadicalDetailModal();
+        updateBlackboardLangBadge();
+        if (bbCurrentText.trim()) handleBlackboardInput(bbCurrentText);
+        renderBbPinnedList();
+      }
       if (isEtymologyModalOpen) renderEtymologyTextFields();
       if (isPinyinModalOpen) {
         populatePinyinSelects();
@@ -6627,10 +6663,68 @@ ${scriptConstraint}
     // =========================================================================
     // 11. 弹窗 1：单字模式 · 例句教学与 16:9 场景配图
     // =========================================================================
+    function mountBlackboardToModal(targetMode = "char") {
+      const bbSection = document.getElementById("modal-blackboard-section");
+      const sentBody = document.getElementById("sentence-modal-scroll-body");
+      const rmHost = document.getElementById("rm-blackboard-host");
+      if (!bbSection) return;
+
+      if (targetMode === "radical" && rmHost) {
+        if (bbSection.parentElement !== rmHost) {
+          rmHost.appendChild(bbSection);
+        }
+      } else if (sentBody) {
+        if (bbSection.parentElement !== sentBody) {
+          sentBody.appendChild(bbSection);
+        }
+      }
+
+      // 同步专注板书按钮与左侧栏显示状态
+      const leftSentRow = document.getElementById("modal-media-sentence-row");
+      const leftRmCol = document.getElementById("rm-left-column");
+      const focusBtn = document.getElementById("btn-bb-focus-toggle");
+      if (leftSentRow) leftSentRow.classList.toggle("hidden", targetMode === "char" && isBbFocusMode);
+      if (leftRmCol) leftRmCol.classList.toggle("hidden", targetMode === "radical" && isBbFocusMode);
+      if (focusBtn) {
+        focusBtn.textContent = isBbFocusMode
+          ? (targetMode === "radical" ? "🪟 显示左侧词句" : "🪟 显示左侧图句")
+          : "◧ 专注板书";
+        focusBtn.className = isBbFocusMode
+          ? "px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-400 text-xs font-bold text-amber-900 transition cursor-pointer"
+          : "px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-xs font-bold text-[#5C554B] transition cursor-pointer";
+      }
+
+      // 同步主同步按钮与输入框提示文案
+      const syncBtn = document.getElementById("btn-bb-sync-primary");
+      const syncIcon = document.getElementById("bb-sync-primary-icon");
+      const syncLabel = document.getElementById("bb-sync-primary-label");
+      const bbInp = document.getElementById("bb-text-input");
+      if (targetMode === "radical") {
+        if (syncBtn) syncBtn.title = "将当前板书同步到左侧情景对话（写2行可同步A/B对话，写短词可新增词组）";
+        if (syncIcon) syncIcon.textContent = "✨";
+        if (syncLabel) syncLabel.textContent = "同步到对话";
+        if (bbInp) bbInp.placeholder = "老师在此直接打字写板书（支持回车换行写多行，如第一行写词组或A句，第二行写B句；按 Ctrl+Enter 留存到下方板书墙）…";
+      } else {
+        if (syncBtn) syncBtn.title = "将当前板书内容同步为左侧教学例句，并立即生成 16:9 场景配图";
+        if (syncIcon) syncIcon.textContent = "🎨";
+        if (syncLabel) syncLabel.textContent = "同步例句并配图";
+        if (bbInp) bbInp.placeholder = "老师在此直接打字写板书（支持回车换行写多行，如第一行：日出，第二行：日落；按 Ctrl+Enter 留存到下方板书墙）…";
+      }
+
+      if (isBbHandwritingOpen) {
+        setTimeout(() => {
+          initBbHandwritingCanvas();
+          redrawBbHandwriting();
+        }, 30);
+      }
+    }
+
     function openSentenceModal(index) {
       const w = currentCard.words[index];
       if (!w) return;
       activeModalWordIndex = index;
+      activeRadicalHanziIndex = null;
+      mountBlackboardToModal("char");
       document.getElementById("sentence-modal").classList.add("open");
       applyHideSentenceUI();
       renderSentenceModalContent(index);
@@ -7089,14 +7183,20 @@ ${scriptConstraint}
 
     function toggleBlackboardFocusMode() {
       isBbFocusMode = !isBbFocusMode;
-      const topRow = document.getElementById("modal-media-sentence-row");
+      const isRadMode = activeRadicalHanziIndex !== null;
+      const leftPanel = document.getElementById(isRadMode ? "rm-left-column" : "modal-media-sentence-row");
       const btn = document.getElementById("btn-bb-focus-toggle");
-      if (topRow) topRow.classList.toggle("hidden", isBbFocusMode);
+      if (leftPanel) leftPanel.classList.toggle("hidden", isBbFocusMode);
       if (btn) {
-        btn.textContent = isBbFocusMode ? "🪟 显示左侧图句" : "◧ 专注板书";
+        btn.textContent = isBbFocusMode
+          ? (isRadMode ? "🪟 显示左侧词句" : "🪟 显示左侧图句")
+          : "◧ 专注板书";
         btn.className = isBbFocusMode
           ? "px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-400 text-xs font-bold text-amber-900 transition cursor-pointer"
           : "px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-[#E5DEC9] text-xs font-bold text-[#5C554B] transition cursor-pointer";
+      }
+      if (isBbHandwritingOpen) {
+        setTimeout(redrawBbHandwriting, 30);
       }
       focusModalBlackboard();
     }
@@ -7289,8 +7389,8 @@ ${scriptConstraint}
               type="button"
               onclick="event.stopPropagation(); syncBlackboardToSentenceAndImage(${idx})"
               class="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] font-bold transition cursor-pointer"
-              title="将这一行同步到左侧例句卡并重新生成 16:9 场景图"
-            >🎨 配此句图</button>
+              title="${activeRadicalHanziIndex !== null ? "将此板书同步到左侧情景对话或词组" : "将这一行同步到左侧例句卡并重新生成 16:9 场景图"}"
+            >${activeRadicalHanziIndex !== null ? "✨ 同步对话" : "🎨 配此句图"}</button>
           </div>
           <div class="font-kaiti ${hzSizeClass} font-bold text-[#1F1F1F] leading-[1.28] tracking-[0.04em]">${escapeHtml(dispHanzi)}</div>
           ${trHtml}
@@ -7300,12 +7400,100 @@ ${scriptConstraint}
     }
 
     function syncBlackboardToSentenceAndImage(lineIdx = null) {
-      if (activeModalWordIndex === null) return;
       if (!bbCurrentLinesData.length) {
         showToast("请先在板书输入框中输入句子或词语", "warn");
         return;
       }
 
+      // 分支 A：部首模式弹窗（同步到左侧常用词组或情景对话）
+      if (activeRadicalHanziIndex !== null) {
+        const item = currentRadicalCard.chars?.[activeRadicalHanziIndex];
+        if (!item) return;
+        if (!Array.isArray(item.words)) item.words = [];
+        if (!item.words.length) {
+          item.words.push({ word: item.hanzi, pinyin: item.pinyin, en: item.en, dialogue: [] });
+          activeRadicalWordIndex = 0;
+        }
+        const activeWordObj = item.words[activeRadicalWordIndex] || item.words[0];
+
+        const resolveLineTr = (lineObj, idxInAll) => {
+          if (bbCurrentLinesData.length === 1 && idxInAll === 0 && bbIsManualTrEdited) {
+            return bbManualTranslationOverride.trim();
+          }
+          if (lineObj.translation && !lineObj.translation.startsWith("✨")) {
+            return lineObj.translation;
+          }
+          return "";
+        };
+
+        if (isBbFocusMode) {
+          toggleBlackboardFocusMode();
+        }
+
+        // 若老师写了多行且未指定单行，则将所有行同步为情景对话 A / B
+        if (lineIdx === null && bbCurrentLinesData.length >= 2) {
+          activeWordObj.dialogue = bbCurrentLinesData.map((lineObj, i) => ({
+            speaker: i % 2 === 0 ? "A" : "B",
+            text: lineObj.hanzi,
+            pinyin: lineObj.pinyin || autoChineseToPinyin(lineObj.hanzi, true),
+            en: resolveLineTr(lineObj, i)
+          }));
+          renderRadicalDetailModal();
+          showToast(`已将 ${bbCurrentLinesData.length} 行板书同步为「${toDisplayText(activeWordObj.word)}」的情景对话！`, "success");
+          return;
+        }
+
+        const targetIdx = (lineIdx !== null && bbCurrentLinesData[lineIdx]) ? lineIdx : 0;
+        const lineObj = bbCurrentLinesData[targetIdx];
+        if (!lineObj || !lineObj.hanzi) return;
+        const resolvedTr = resolveLineTr(lineObj, targetIdx);
+        const isShortWord = lineObj.hanzi.length <= 4 && !/[，。？！,?!]/.test(lineObj.hanzi);
+
+        if (isShortWord) {
+          const existIdx = item.words.findIndex((w) => w.word === lineObj.hanzi);
+          if (existIdx !== -1) {
+            activeRadicalWordIndex = existIdx;
+            if (resolvedTr) item.words[existIdx].en = resolvedTr;
+          } else {
+            const sampleSent = `我们一起学习“${lineObj.hanzi}”。`;
+            item.words.push({
+              word: lineObj.hanzi,
+              pinyin: lineObj.pinyin || autoChineseToPinyin(lineObj.hanzi, false),
+              en: resolvedTr,
+              dialogue: [
+                {
+                  speaker: "A",
+                  text: sampleSent,
+                  pinyin: autoChineseToPinyin(sampleSent, true),
+                  en: ""
+                }
+              ]
+            });
+            activeRadicalWordIndex = item.words.length - 1;
+          }
+          renderRadicalDetailModal();
+          showToast(`已添加并选中词组「${toDisplayText(lineObj.hanzi)}」！`, "success");
+        } else {
+          if (!Array.isArray(activeWordObj.dialogue) || !activeWordObj.dialogue.length) {
+            activeWordObj.dialogue = [
+              { speaker: "A", text: "", pinyin: "", en: "" },
+              { speaker: "B", text: "", pinyin: "", en: "" }
+            ];
+          }
+          activeWordObj.dialogue[0] = {
+            speaker: activeWordObj.dialogue[0]?.speaker || "A",
+            text: lineObj.hanzi,
+            pinyin: lineObj.pinyin || autoChineseToPinyin(lineObj.hanzi, true),
+            en: resolvedTr
+          };
+          renderRadicalDetailModal();
+          showToast(`已将板书同步到「${toDisplayText(activeWordObj.word)}」的对话 A！`, "success");
+        }
+        return;
+      }
+
+      // 分支 B：单字模式弹窗（同步为左侧教学例句并生成 16:9 场景配图）
+      if (activeModalWordIndex === null) return;
       const targetIdx = (lineIdx !== null && bbCurrentLinesData[lineIdx]) ? lineIdx : 0;
       const lineObj = bbCurrentLinesData[targetIdx];
       if (!lineObj || !lineObj.hanzi) return;
@@ -7327,7 +7515,6 @@ ${scriptConstraint}
       w._pendingSentenceTranslate = !resolvedTr && isAiConfigured();
       w.sentenceImg = "";
 
-      // 若当前处于专注板书隐藏了左侧图句，自动展开左侧以查看新例句与 16:9 场景配图
       if (isBbFocusMode) {
         toggleBlackboardFocusMode();
       }
@@ -7931,12 +8118,44 @@ ${scriptConstraint}
     // =========================================================================
     // 13. 弹窗 3：偏旁部首 · 汉字 → 词组 → 情景对话分层教学弹窗
     // =========================================================================
+    let isRadicalModalFullscreen = false;
+
+    function toggleRadicalModalFullscreen() {
+      isRadicalModalFullscreen = !isRadicalModalFullscreen;
+      const backdrop = document.getElementById("radical-modal");
+      const dialog = document.getElementById("radical-modal-dialog");
+      const icon = document.getElementById("rm-fs-icon");
+      const label = document.getElementById("rm-fs-label");
+      if (!backdrop || !dialog) return;
+
+      if (isRadicalModalFullscreen) {
+        backdrop.className = "modal-backdrop open !p-0";
+        dialog.className = "modal-animate bg-white border-0 rounded-none shadow-2xl w-screen h-screen max-w-none max-h-none flex flex-col overflow-hidden transition-all duration-200";
+        if (icon) icon.textContent = "🗗";
+        if (label) label.textContent = "还原窗口";
+      } else {
+        backdrop.className = "modal-backdrop open !p-1.5 sm:!p-3";
+        dialog.className = "modal-animate bg-white border border-[#E5DEC9] rounded-3xl shadow-2xl w-[min(1480px,98vw)] h-[96vh] max-h-[96vh] flex flex-col overflow-hidden transition-all duration-200";
+        if (icon) icon.textContent = "⛶";
+        if (label) label.textContent = "全屏窗口";
+      }
+      if (isBbHandwritingOpen) {
+        setTimeout(redrawBbHandwriting, 40);
+      }
+    }
+
     function openRadicalDetailModal(hanziIdx) {
       const item = currentRadicalCard.chars[hanziIdx];
       if (!item) return;
       activeRadicalHanziIndex = hanziIdx;
+      activeModalWordIndex = null;
       activeRadicalWordIndex = 0;
       isReadingDialogue = false;
+
+      mountBlackboardToModal("radical");
+      updateBlackboardLangBadge();
+      renderBlackboardStage();
+      renderBbPinnedList();
 
       document.getElementById("radical-modal").classList.add("open");
       renderRadicalDetailModal();
@@ -7944,6 +8163,7 @@ ${scriptConstraint}
     }
 
     function closeRadicalDetailModal() {
+      syncRetainedBoardToHost();
       activeRadicalHanziIndex = null;
       isReadingDialogue = false;
       document.getElementById("radical-modal").classList.remove("open");
